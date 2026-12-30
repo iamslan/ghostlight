@@ -125,6 +125,7 @@ asked = []; a = Assistant({"ha_url": "http://x", "ha_token": "t", "ha_agent": "c
 ok("the AI answers", a.answer("weather?") == "It is sunny. See a link" and a.answer("tomorrow?") and asked[1]["conversation_id"] == "c1" and asked[0]["agent_id"] == "conversation.ai")
 def down(b): raise OSError()
 ok("no Home Assistant", "can't reach" in Assistant({"ha_url": "h", "ha_token": "t", "ha_agent": ""}, down).answer("x"))
+ok("a strange answer does not crash", Assistant({"ha_url": "h", "ha_token": "t", "ha_agent": ""}, lambda b: ["unexpected"]).answer("x") == "I have no answer to that.")
 
 # --- everything together, on a pretend Ghost
 fake = FakeGhost(6055); cfg = S.Config(os.path.join(tempfile.mkdtemp(), "c.json")); cfg.update(ghost="127.0.0.1", port=8753, style="plain", game_lights=True)

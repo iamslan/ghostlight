@@ -26,6 +26,11 @@ class Meter:
         except OSError: self._free(d); raise
         self._free(self.meter); self._free(self.device); self.device, self.meter = d, m
     def read(self): f = ctypes.c_float(); self._call(self.meter, 3, ctypes.byref(f), types=(ctypes.c_void_p,)); return f.value
+    def close(self):
+        """Releases the COM objects and the apartment, on the thread that made them."""
+        self._free(self.meter); self._free(self.device); self._free(self.all); self.meter = self.device = self.all = None
+        try: self.ole.CoUninitialize()
+        except OSError: pass
 
 class Mixer:
     """Loudness in, three lights out: the eye follows every sound, the outer lights breathe with the scene, red marks sudden loud moments."""
@@ -74,7 +79,7 @@ class SoundLights:
                     v = round(v * 20) / 20
                     if n in g.lights and sent.get(n) != v: g.light(n, v > 0, max(v, 0.05), "None"); sent[n] = v
             except OSError: pass
-        put_back(); self.busy = False
+        put_back(); self.busy = False; getattr(meter, "close", lambda: None)()   # free the COM objects, or each restart leaks them
 
 if __name__ == "__main__":
     m = Meter()

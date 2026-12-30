@@ -16,7 +16,7 @@ class Assistant:
             try: d = self.fetch(body)
             except urllib.error.HTTPError as e: return "Home Assistant does not accept my key." if e.code == 401 else "Home Assistant did not understand me."
             except (OSError, ValueError): return "I can't reach Home Assistant right now."
-            self.talk = d.get("conversation_id")
+            self.talk = d.get("conversation_id") if isinstance(d, dict) else None
         try: s = d["response"]["speech"]["plain"]["speech"]
         except (KeyError, TypeError): s = ""
         s = re.sub(r"https?://\S+", "a link", re.sub(r"[*_#`]+", "", s)); return re.sub(r"\s+", " ", s).strip()[:900] or "I have no answer to that."
