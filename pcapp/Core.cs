@@ -2,7 +2,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Net; using System.Net.NetworkInformation; using System.Net.Sockets;
 using System.Security.Cryptography; using System.Text; using System.Text.RegularExpressions; using System.Threading; using System.Threading.Tasks;
 
-public class Friendly : Exception { public Friendly(string m) : base(m) { } }      // a message meant for the person using the app
+public class Friendly : Exception { public readonly Msg Text; public Friendly(Msg m) : base(m.ToString()) { Text = m; } }      // a message meant for the person using the app
 
 public static class Bytes {
     static readonly uint[] table = Enumerable.Range(0, 256).Select(i => { uint c = (uint)i; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320 ^ (c >> 1) : c >> 1; return c; }).ToArray();
@@ -99,7 +99,7 @@ public class GhostLink : IDisposable {
     /// false: another key belongs to this Ghost
     public bool Send(byte[] key, byte[] code, Action<int> percent) {
         code = Pad(code); var h = new byte[4]; Bytes.Put(h, 0, (uint)code.Length); h = Bytes.Join(h, Bytes.Sha256(code)); Write(Bytes.Join(Encoding.ASCII.GetBytes("GHUP"), h, Bytes.Mac(key, Encoding.ASCII.GetBytes("ghost-update-1"), nonce, h)));
-        var r = Line(); if (r.Contains("wrong key")) return false; if (r != "OK") throw new Friendly("The Ghost refused the firmware: " + r);
+        var r = Line(); if (r.Contains("wrong key")) return false; if (r != "OK") throw new Friendly(Lang.F("The Ghost refused the firmware: {0}", r));
         int i = 0, n = 4096 - 512; r = "+";
         while (i < code.Length && r == "+") { int k = Math.Min(n, code.Length - i); Write(code, i, k); i += k; n = 4096; r = Line(); percent(100 * i / code.Length); }
         if (r != "DONE") throw new IOException("The Ghost stopped: " + r); return true;
@@ -107,7 +107,7 @@ public class GhostLink : IDisposable {
     public bool NewWifi(byte[] key, string name, string pass) {
         var plain = new byte[98]; Encoding.UTF8.GetBytes(name).CopyTo(plain, 0); Encoding.UTF8.GetBytes(pass).CopyTo(plain, 33);
         for (int i = 0; i < 98; i++) if (i % 32 == 0) { var pad = Bytes.Mac(key, Encoding.ASCII.GetBytes("ghost-wifi-x"), nonce, new[] { (byte)(i / 32) }); for (int k = 0; k < 32 && i + k < 98; k++) plain[i + k] ^= pad[k]; }
-        Write(Bytes.Join(Encoding.ASCII.GetBytes("GHWF"), plain, Bytes.Mac(key, Encoding.ASCII.GetBytes("ghost-wifi-1"), nonce, plain))); var r = Line(); if (r.Contains("wrong key")) return false; if (r != "DONE") throw new Friendly("The Ghost refused the Wi-Fi details: " + r); return true;
+        Write(Bytes.Join(Encoding.ASCII.GetBytes("GHWF"), plain, Bytes.Mac(key, Encoding.ASCII.GetBytes("ghost-wifi-1"), nonce, plain))); var r = Line(); if (r.Contains("wrong key")) return false; if (r != "DONE") throw new Friendly(Lang.F("The Ghost refused the Wi-Fi details: {0}", r)); return true;
     }
     public static byte[] Pad(byte[] code) { return Bytes.Join(code, Enumerable.Repeat((byte)0xFF, -code.Length & 15).ToArray()); }
     public static string SetupPassword(byte[] key) { return Bytes.Hex(Bytes.Mac(key, Encoding.ASCII.GetBytes("ghost-setup-net"))).Substring(0, 16); }

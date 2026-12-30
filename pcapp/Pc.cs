@@ -6,7 +6,7 @@ static class Await {      // so that building needs no Windows SDK
     public static async Task<T> AsTask<T>(this IAsyncOperation<T> o) { while (o.Status == AsyncStatus.Started) await Task.Delay(50); return o.GetResults(); }
     public static async Task AsTask(this IAsyncAction o) { while (o.Status == AsyncStatus.Started) await Task.Delay(50); o.GetResults(); }
 }
-public interface IPc { string HomeWifi(); string Problem(); Task HotspotOn(string name, string password); int Guests(); Task HotspotOff(); Task RedirectOn(); Task RedirectOff(); IPAddress Address { get; } int WebPort { get; } }
+public interface IPc { string HomeWifi(); Msg Problem(); Task HotspotOn(string name, string password); int Guests(); Task HotspotOff(); Task RedirectOn(); Task RedirectOff(); IPAddress Address { get; } int WebPort { get; } }
 
 public class RealPc : IPc {
     static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ghostlight"), Saved = Path.Combine(Dir, "hotspot.dat");
@@ -16,7 +16,7 @@ public class RealPc : IPc {
         return NetworkOperatorTetheringManager.CreateFromConnectionProfile(p);
     }
     public string HomeWifi() { try { var p = NetworkInformation.GetInternetConnectionProfile(); return p != null && p.IsWlanConnectionProfile ? p.WlanConnectionProfileDetails.GetConnectedSsid() : ""; } catch (Exception) { return ""; } }
-    public string Problem() {
+    public Msg Problem() {
         try {
             if (!NetworkInterface.GetAllNetworkInterfaces().Any(n => n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)) return "This PC has no Wi-Fi, or its Wi-Fi is switched off. Switch it on, or use a PC with Wi-Fi.";
             var p = NetworkInformation.GetInternetConnectionProfile(); if (p == null) return "Connect this PC to your Wi-Fi or network first, then try again.";
@@ -26,7 +26,7 @@ public class RealPc : IPc {
                 case TetheringCapability.DisabledByHardwareLimitation: return "The Wi-Fi of this PC cannot open a hotspot. Use another PC.";
                 default: return "Windows does not allow a hotspot on this PC right now. Check that its Wi-Fi is switched on.";
             }
-        } catch (Exception e) { return "Windows does not say whether it can open a hotspot (" + e.Message + ")."; }
+        } catch (Exception e) { return Lang.F("Windows does not say whether it can open a hotspot ({0}).", e.Message); }
     }
     public int Guests() { try { return (int)Manager().ClientCount; } catch (Exception) { return 0; } }
     public async Task HotspotOn(string name, string password) {
@@ -39,7 +39,7 @@ public class RealPc : IPc {
         if (m.TetheringOperationalState != TetheringOperationalState.Off) await m.StopTetheringAsync().AsTask();
         c.Ssid = name; c.Passphrase = password; c.Band = TetheringWiFiBand.TwoPointFourGigahertz;                          // the Ghost has no 5 GHz
         await m.ConfigureAccessPointAsync(c).AsTask(); try { await NetworkOperatorTetheringManager.DisableNoConnectionsTimeoutAsync().AsTask(); } catch (Exception) { }
-        var r = await m.StartTetheringAsync().AsTask(); if (r.Status != TetheringOperationStatus.Success) throw new Friendly("Windows could not open the hotspot (" + r.Status + "). Switch the PC's Wi-Fi off and on, then try again.");
+        var r = await m.StartTetheringAsync().AsTask(); if (r.Status != TetheringOperationStatus.Success) throw new Friendly(Lang.F("Windows could not open the hotspot ({0}). Switch the PC's Wi-Fi off and on, then try again.", r.Status));
         for (int i = 0; i < 40; i++) { if (NetworkInterface.GetAllNetworkInterfaces().SelectMany(n => n.GetIPProperties().UnicastAddresses).Any(a => a.Address.Equals(Address))) return; await Task.Delay(500); }
         throw new Friendly("The hotspot opened, but not with its usual address. Restart the PC and try again.");
     }

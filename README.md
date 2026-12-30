@@ -90,6 +90,7 @@ void app_main(void)                                 // red light on while someth
 | [Home Assistant](docs/home-assistant.md) | speech, lights, ready-made automations, and an AI in character |
 | [Destiny 2](docs/destiny.md) | the PC program: your game, sound lights, focus, Twitch |
 | [Writing apps](docs/apps.md) and [building](docs/building.md) | for your own firmware |
+| [How we got in](docs/how-we-got-in.md) | opening the Ghost, the unsigned update, and how we replaced its firmware |
 | [Hardware](docs/hardware.md) | the pins, the memory and the chips, as we found them |
 
 ## License

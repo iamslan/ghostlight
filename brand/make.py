@@ -65,10 +65,28 @@ def svg(view, body, label): return '<svg xmlns="http://www.w3.org/2000/svg" view
 def lockup(ink, shell, light): b, w = word(ink); return svg("0 0 %g 96" % (124 + w * 4.4), '<g transform="translate(0 2) scale(.178) translate(-222 -38)">%s</g><g transform="translate(118 26) scale(4.4)">%s</g>' % (mark(shell, light), b), "Ghostlight")
 def banner():
     b, w = word(INK); return svg("0 0 1280 480", '<defs><linearGradient id="shell" x2="0" y2="1"><stop stop-color="#F7F8FA"/><stop offset="1" stop-color="#D3D8E0"/></linearGradient></defs><rect width="1280" height="480" rx="14" fill="url(#shell)"/><g transform="translate(72 210) scale(5.7)">%s</g><svg x="672" y="6" width="560" height="468" viewBox="%s">%s</svg>' % (b, VIEW, ghost()), "Ghostlight, and the Ghost speaker with its lights on")
+def texts():
+    """lang/texts.txt as {English: {language: text}}"""
+    out, t = {}, None
+    for l in open(os.path.join(H, "..", "lang", "texts.txt"), encoding="utf-8").read().splitlines():
+        if l.startswith("= "): t = out[l[2:]] = {}
+        elif l and l[0] != "#": t[l[:2]] = l[3:]
+    return out
+def web_i18n():
+    """The shared and web-page texts from lang/texts.txt, as JS: const I18N and const LANGS."""
+    import json
+    section, cur, keep = None, None, {}
+    for l in open(os.path.join(H, "..", "lang", "texts.txt"), encoding="utf-8").read().splitlines():
+        if l.startswith("# --- the Windows app"): section = "app"
+        elif l.startswith("# --- the web page"): section = "web"
+        elif l.startswith("= "): cur = l[2:]; keep[cur] = {} if section in (None, "web") else None
+        elif l and l[0] != "#" and len(l) > 3 and cur and keep.get(cur) is not None: keep[cur][l[:2]] = l[3:]
+    names = keep.pop("English"); langs = [["en", "English"]] + [[c, n] for c, n in names.items()]
+    return "const I18N=%s,LANGS=%s;" % (json.dumps(keep, ensure_ascii=False), json.dumps(langs, ensure_ascii=False))
 def page_parts(): b, w = word(INK); return '<svg class="word" viewBox="-1 -1 %g 12" role="img" aria-label="Ghostlight">%s</svg>' % (w + 2, b), '<svg viewBox="%s" id="ghost">%s</svg>' % (VIEW, ghost(False, ' role="button" tabindex="0"').replace("\n", ""))
 if __name__ == "__main__":
     for n, t in {"ghost": svg(VIEW, ghost(), "The Ghost speaker with its lights on"), "banner": banner(), "icon": svg("205 20 590 552", mark(INK), "Ghostlight"), "logo-on-light": lockup(INK, INK, WHITE), "logo-on-dark": lockup(PAPER, PAPER, BLUE)}.items():
         open(os.path.join(H, n + ".svg"), "w", newline="\n").write(t)
     w, g = page_parts()
     for src, to in (("../apps/page.src.html", "../apps/page.html"), ("site.src.html", "../docs/index.html")):
-        t = open(os.path.join(H, src), encoding="utf-8").read(); open(os.path.join(H, to), "w", encoding="utf-8", newline="\n").write(t.replace("<!--WORD-->", w).replace("<!--GHOST-->", g))
+        t = open(os.path.join(H, src), encoding="utf-8").read(); open(os.path.join(H, to), "w", encoding="utf-8", newline="\n").write(t.replace("<!--WORD-->", w).replace("<!--GHOST-->", g).replace("/*I18N*/", web_i18n()))

@@ -4,7 +4,7 @@ public class Demo : IPc {
     TcpListener ghost; uint crc = 1; int guests; int runs; public bool Finished; public string[] Home = { "127.0.0.1" };
     public Demo() { Finder.Port = 0; }
     public IPAddress Address { get { return IPAddress.Loopback; } } public int WebPort { get { return 0; } }
-    public string HomeWifi() { return "My home Wi-Fi"; } public string Problem() { return null; } public int Guests() { return guests; }
+    public string HomeWifi() { return "My home Wi-Fi"; } public Msg Problem() { return null; } public int Guests() { return guests; }
     public Task HotspotOn(string n, string p) { return Task.Delay(1500); } public Task HotspotOff() { return Task.Delay(700); } public Task RedirectOn() { return Task.Delay(500); } public Task RedirectOff() { return Task.FromResult(0); }
     /// what the original firmware does once it is on the hotspot
     public void GhostArrives(UpdateServer s) {

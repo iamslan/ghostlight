@@ -21,6 +21,17 @@ def pictures():
     for n, shape, glow, lit in parts: picture(n, S % (make.VIEW, make.DEFS + '<g fill="%s" filter="url(#g-glow)">%s</g><g fill="%s">%s</g>' % (glow, shape, lit, shape)), 1180, 1044)
     w, x = make.word(make.INK); picture("word.png", S % ("-1 -1 %g 12" % (x + 2), w), int((x + 2) * 8), 96)
     i = picture("icon.png", S % ("205 0 590 590", make.mark(make.INK)), 256, 256); i.save(out("icon.ico"), sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)])
+def texts():
+    """Every text of the code must be in lang/texts.txt, in every language, with the same *bold* and {0} marks."""
+    T, bad = make.texts(), []; langs = list(T["English"])
+    for k, t in T.items():
+        for l in langs:
+            v = t.get(l, ""); same = lambda s: sorted(re.findall(r"\{\d\}", s)) + [s.count("*"), s.count("\\n")]
+            if not v or same(v) != same(k): bad.append("%s: %s" % (l, k))
+    code = "".join(open(os.path.join(H, f), encoding="utf-8").read() for f in ("App.cs", "Core.cs", "Pc.cs")); fine = ("not a", "the Ghost closed", "wrong key", "The Ghost stopped", "no answer", "Not Found", "Ghostlight (demo", "Ghostlight keys", "Ghostlight app", "delete rule", "add rule", "advfirewall", "\\\" dir=in", "Bahnschrift", "Segoe", "Cascadia", "<Style", " dir=in", "Upload done")
+    for s in re.findall(r'"((?:[^"\\]|\\.)*)"', code):
+        if re.search(r"[A-Za-z]{2,} [a-zA-Z]+", s) and not s.startswith(fine) and s.lstrip("-") not in T: bad.append("not in texts.txt: " + s)
+    if bad: sys.exit("\n".join(bad))
 def compile(target, sources, kind, extra=()):
     sdk = [l.split(" [") for l in subprocess.run(["dotnet", "--list-sdks"], capture_output=True, text=True).stdout.splitlines()]; v, d = max(sdk, key=lambda x: [int(n) for n in re.findall(r"\d+", x[0])[:3]]); csc = os.path.join(d.rstrip("]"), v, "Roslyn", "bincore", "csc.dll")
     F = r"C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.7.2"; W = r"C:\Windows\System32\WinMetadata"
@@ -28,12 +39,13 @@ def compile(target, sources, kind, extra=()):
     r = subprocess.run(["dotnet", csc, "-nologo", "-noconfig", "-nostdlib", "-langversion:latest", "-optimize", "-deterministic", "-pathmap:%s=." % H, "-nowarn:1701,1702,1685", "-target:" + kind, "-out:" + target] + ["-r:" + x for x in refs] + list(extra) + sources, capture_output=True, text=True); print(r.stdout[-4000:], end="")
     if r.returncode: sys.exit("the compiler refused")
 def main():
+    texts()
     loader, code = (open(os.path.join(R, *p), "rb").read() for p in (("loader", "loader.bin"), ("firmware", "build", "ghost.bin")))
     package.build(loader, code, package.settings_block("n", "x" * 8, bytes(16)))                       # its checks: sizes, right loader
     open(out("firmware.part"), "wb").write(package.pack(loader.ljust(package.APP - package.LOADER, b"\xff") + package.app_image(code))); open(out("ghost.bin"), "wb").write(code)
     v = re.search(rb"Ghost firmware (\d+\.\d+\.\d+)", code)[1].decode(); open(out("version.txt"), "w").write(v); pictures()
     open(out("Info.cs"), "w").write('using System.Reflection;[assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2")][assembly:AssemblyTitle("Ghostlight")][assembly:AssemblyProduct("Ghostlight")][assembly:AssemblyDescription("New firmware for the 2017 Destiny 2 Ghost speaker")][assembly:AssemblyCopyright("Copyright iamslan. PolyForm Noncommercial 1.0.0")][assembly:AssemblyVersion("%s.0")]' % v)
-    core = [os.path.join(H, "Core.cs"), os.path.join(H, "Pc.cs")]; res = ["-res:%s,%s" % (out(n), n) for n in ("firmware.part", "ghost.bin", "version.txt", "ghost.png", "lamp0.png", "lamp1.png", "lamp2.png", "word.png", "icon.png")]
+    core = [os.path.join(H, "Lang.cs"), os.path.join(H, "Core.cs"), os.path.join(H, "Pc.cs")]; res = ["-res:%s,%s" % (out(n), n) for n in ("firmware.part", "ghost.bin", "version.txt", "ghost.png", "lamp0.png", "lamp1.png", "lamp2.png", "word.png", "icon.png")] + ["-res:%s,texts.txt" % os.path.join(R, "lang", "texts.txt")]
     compile(out("Ghostlight.exe"), core + [os.path.join(H, "App.cs"), os.path.join(H, "Demo.cs"), out("Info.cs")], "winexe", res + ["-win32icon:" + out("icon.ico"), "-win32manifest:" + os.path.join(H, "app.manifest")])
     if os.path.exists(os.path.join(H, "test", "Test.cs")): compile(out("test.exe"), core + [os.path.join(H, "test", "Test.cs")], "exe")
     print("build/Ghostlight.exe, %d KB, firmware %s" % (os.path.getsize(out("Ghostlight.exe")) // 1024, v))
