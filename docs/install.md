@@ -20,7 +20,8 @@ Wi-Fi and gives a Ghost new Wi-Fi details. The [read me](../README.md#install-it
 - Build it with `python pcapp/build.py`, test it with `python pcapp/test/run.py`.
 - **Waking the original firmware's setup mode:** the switch next to the micro USB port cuts the power,
   and the firmware counts starts that last less than two seconds. After three, it opens
-  the network `GHOST_COMPANION`. Five start an update, **ten erase its settings**.
+  the network `GHOST_COMPANION`. Five start an update, ten reset it to its factory settings. A Ghost without a saved Wi-Fi opens
+  `GHOST_COMPANION` by itself, so ten also help when three do not.
 
 The rest of this page is for those who open the Ghost or prefer the command line.
 
