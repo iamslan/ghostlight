@@ -4,6 +4,7 @@ Found by examining one Ghost. No warranty that yours is the same.
 
 - **Processor:** MediaTek MT7697 (Cortex-M4F, 192 MHz) with a separate Wi-Fi processor, and 4 MB of flash (GD25Q32).
 - **Sound:** a VS1053-type decoder chip and an I2S amplifier. It decodes MP3, AAC, Ogg Vorbis and WAV, but not FLAC.
+- **Switch:** next to the micro USB port. It switches the power.
 - **Microphone:** a recording test returned nothing, and the original firmware contains no recording code.
 
 | Pin | Use |

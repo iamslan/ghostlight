@@ -18,7 +18,8 @@ Wi-Fi and gives a Ghost new Wi-Fi details. The [read me](../README.md#install-it
 - `Ghostlight.exe --demo` shows every page with a pretend Ghost and changes nothing.
 - The app is not signed, so Windows shows a blue warning at the first start: *More info*, then *Run anyway*.
 - Build it with `python pcapp/build.py`, test it with `python pcapp/test/run.py`.
-- **Waking the original firmware's setup mode:** it counts starts that last less than two seconds. After three, it opens
+- **Waking the original firmware's setup mode:** the switch next to the micro USB port cuts the power,
+  and the firmware counts starts that last less than two seconds. After three, it opens
   the network `GHOST_COMPANION`. Five start an update, **ten erase its settings**.
 
 The rest of this page is for those who open the Ghost or prefer the command line.
