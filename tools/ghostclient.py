@@ -72,19 +72,21 @@ class Ghost:
         try:
             while not self.closed:
                 try:
-                    if not self.buf: self.buf = self.s.recv(4096); 
+                    if not self.buf: self.buf = self.s.recv(4096);
                     if not self.buf: break
                 except socket.timeout: self._send(7); continue
                 if self._exact(1) != b"\0": raise ValueError("not an ESPHome device")
                 n, t = self._varint(), self._varint(); self._on(t, parse(self._exact(n)))
-        except (OSError, ValueError, IndexError): pass
-        self.closed = True
+        except Exception: pass                                   # any error ends the connection; catch all so the thread cannot die with closed still False
+        finally: self.close()                                    # always mark it closed and shut the socket, so the daemon reconnects
     def _on(self, t, m):
         if t == 2: self.hello = m
-        elif t == 10: self.info = {"name": text(m, 2), "mac": text(m, 3), "version": text(m, 9), "raw": m}
+        elif t == 10: self.info = {"name": text(m, 2), "mac": text(m, 3), "version": text(m, 9), "model": text(m, 6), "project": text(m, 8), "raw": m}
         elif t == 15: self.keys[u32(m, 2)] = text(m, 3); self.lights[text(m, 3)] = {"effects": [e.decode() for e in m.get(11, [])], "modes": m.get(12)}
         elif t == 63: self.media = m; self.player_key = u32(m, 2)
-        elif t == 24: self.lights[self.keys[u32(m)]].update(on=bool(m.get(2, [0])[0]), brightness=f32(m, 3), effect=text(m, 9))
+        elif t == 24:
+            name = self.keys.get(u32(m)) if 1 in m else None     # a light's state can arrive before its description: skip until we know the light
+            if name in self.lights: self.lights[name].update(on=bool(m.get(2, [0])[0]), brightness=f32(m, 3), effect=text(m, 9))
         elif t == 64:
             self.player = {"state": m.get(2, [0])[0], "volume": f32(m, 3), "muted": bool(m.get(4, [0])[0])}; self._ready.set()
         elif t == 7: self._send(8)

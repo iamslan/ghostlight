@@ -1,5 +1,5 @@
 """python test_destiny.py   (no network: Bungie is played by a small table)"""
-import re, random
+import http.client, re, random, urllib.request
 from datetime import datetime, timedelta
 from destiny import *
 D = lambda *a: datetime(*a, tzinfo=UTC); n = 0
@@ -23,6 +23,7 @@ fri = D(2027, 1, 2, 12); d = Destiny("k", "Someone#0042", fetch, lambda: fri)
 ok("Xur's wares", d.answer("What is Xûr selling?").endswith("He is selling Test Cannon and Test Helm."))
 ok("Nightfall", d.answer("what's the nightfall") == "This week's Nightfall is The Glass Gate.")
 ok("power", d.answer("What's my power?") == "Your Hunter is at 450 power." and d.answer("power of my titan") == "Your Titan is at 400 power.")
+ok("a home command is not captured by 'power'", d.answer("turn off the power strip").startswith(UNKNOWN))
 ok("hours", "110 hours" in d.answer("how many hours have I played"))
 c = len(calls); d.answer("what is xur selling"); ok("answers are kept", len(calls) == c)
 no = Destiny(now=lambda: wed)
@@ -31,6 +32,17 @@ def broken(code): return lambda p, b: {"ErrorCode": code, "Message": "x"}
 ok("Bungie trouble", Destiny("k", "", broken(5), lambda: wed).answer("nightfall") == "Bungie is doing maintenance." and "key" in Destiny("k", "", broken(2101), lambda: wed).answer("nightfall"))
 def off(p, b): raise TimeoutError("slow")
 ok("no network", Destiny("k", "", off, lambda: wed).answer("nightfall") == "I can't reach Bungie right now." and Destiny("k", "A#1", lambda p, b: {"ErrorCode": 1, "Response": {}}, lambda: wed).answer("my power") != "")
+# a reply that drops mid-body (IncompleteRead) is a network error, not an uncaught crash
+class CutResp:
+    def read(self, n=0): raise http.client.IncompleteRead(b"half")
+_save_open = urllib.request.urlopen; urllib.request.urlopen = lambda *a, **k: CutResp()
+try:
+    b = Bungie("k", "x")
+    try: b._fetch("/x/", None); cut = "no error"
+    except OSError: cut = "network"
+    except Exception as e: cut = type(e).__name__
+finally: urllib.request.urlopen = _save_open
+ok("a cut-off reply is a network error, not a crash", cut == "network")
 ok("news once", no.news(D(2027, 1, 5, 16, 59), D(2027, 1, 5, 17, 0, 1)) == ["The weekly reset is here, Guardian. New challenges are waiting."] and no.news(D(2027, 1, 5, 17, 0, 1), D(2027, 1, 5, 17, 5)) == [] and "Xûr" in no.news(D(2027, 1, 1, 16, 59), D(2027, 1, 1, 17))[0] and len(no.news(D(2027, 1, 5, 15, 59), D(2027, 1, 5, 16))) == 1)
 R = random.Random(1)
 for i in range(500): assert d.answer("".join(chr(R.choice((R.randrange(32, 127), R.randrange(0x250), 0x1F47B))) for _ in range(R.randrange(60))))

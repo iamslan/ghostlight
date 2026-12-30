@@ -4,7 +4,7 @@ The weekly and daily resets and Xûr's visits follow a fixed clock, so they need
 With a Bungie API key (free, from bungie.net/en/Application) it also answers about Xûr's wares, this week's
 Nightfall and your own Guardian.  python destiny.py "when is the reset?"
 """
-import json, random, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import http.client, json, random, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 UTC = timezone.utc
 API = "https://www.bungie.net/Platform"
@@ -41,8 +41,10 @@ class Bungie:
     def _fetch(self, path, body):
         r = urllib.request.Request(API + path, None if body is None else json.dumps(body).encode(), {"X-API-Key": self.key, "Content-Type": "application/json", "User-Agent": "Ghostlight"}); t = self.token()
         if t: r.add_header("Authorization", "Bearer " + t)
-        try: raw = urllib.request.urlopen(r, timeout=8).read(4_000_000)
-        except urllib.error.HTTPError as e: raw = e.read(100_000)
+        try:
+            try: raw = urllib.request.urlopen(r, timeout=8).read(4_000_000)
+            except urllib.error.HTTPError as e: raw = e.read(100_000)
+        except http.client.HTTPException as e: raise OSError("Bungie's answer was cut off") from e   # a dropped body is a network problem, not a crash
         return json.loads(raw)
     def ask(self, path, body=None, fresh=False):
         if not self.key: raise NoKey()
@@ -95,7 +97,7 @@ class Destiny:
                 n = self.api.nightfall(); return "This week's Nightfall is %s." % n if n else "I see no Nightfall this week."
             if has("daily") and has("reset", "when"): t = daily_reset(now); return "The daily reset is %s, %s." % (until(t, now), moment(t, now))
             if has("reset", "weekly"): t = weekly_reset(now); return "The weekly reset is %s, %s." % (until(t, now), moment(t, now))
-            if has("power", "light level", "my guardian", "my character\\w*", "my (titan|hunter|warlock)", "played"):
+            if has("my power", "power level", "light level", "my guardian", "my character\\w*", "my (titan|hunter|warlock)", "played"):
                 g = self.api.guardians()
                 if has("hours", "played", "long"): return "You have spent %s as a Guardian. I counted every one." % plural(sum(x[2] for x in g), "hour")
                 want = next((x for x in g if has(x[0].lower())), g[0]); return "Your %s is at %d power." % (want[0], want[1])

@@ -58,17 +58,23 @@ def _open(service):
 class Scanner:
     """Listens for Ghost announcements. poll() returns every address heard so far; it never raises."""
     def __init__(self, service="_esphomelib._tcp.local"):
-        self.service = service; self.seen = []; self.s = _open(service)
+        self.service = service; self.seen = []; self.s = None; self.ips = []; self.last = 0.0; self._reopen()
+    def _reopen(self):
+        self.close(); self.s = _open(self.service); self.ips = _local_ips(); self.last = time.monotonic()
     def poll(self):
-        if self.s is None: self.s = _open(self.service)          # the network came up, or an earlier error: try again
+        if self.s is None or _local_ips() != self.ips or time.monotonic() - self.last > 60:   # first try, the network changed, or it has gone quiet: (re)join the group
+            self._reopen()
         s = self.s
         if s is None: return list(self.seen)
+        heard = False
         while True:
-            try: data = s.recvfrom(4096)[0]
+            try: data = s.recvfrom(65535)[0]                     # a full datagram: Windows errors on an under-sized buffer instead of truncating
             except (BlockingIOError, socket.timeout): break
             except OSError: self.close(); break
+            heard = True
             for ip in _a_records(data):
                 if ip not in self.seen: self.seen.append(ip)
+        if heard: self.last = time.monotonic()
         return list(self.seen)
     def close(self):
         if self.s:

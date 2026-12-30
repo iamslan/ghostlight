@@ -22,6 +22,17 @@ ok("mDNS finds the Ghost's address", discover._a_records(head + a_record("192.16
 ok("mDNS trusts only private addresses", discover._a_records(head + a_record("8.8.8.8")) == [])
 ok("mDNS reads a cache-flush answer too", discover._a_records(head + a_record("10.0.0.7", cls=0x0001)) == ["10.0.0.7"])
 
+# the scanner rejoins the group when this PC's addresses change (moved network, or Wi-Fi came up after a late start)
+_real_open, _real_ips = discover._open, discover._local_ips
+class DummySock:
+    def recvfrom(self, n): raise BlockingIOError()
+    def close(self): pass
+opens = [0]; addrs = ["1.1.1.1"]
+discover._open = lambda svc: (opens.__setitem__(0, opens[0] + 1), DummySock())[1]; discover._local_ips = lambda: list(addrs)
+sc = discover.Scanner(); sc.poll(); before = opens[0]; addrs[:] = ["2.2.2.2"]; sc.poll()
+ok("the scanner rejoins when the network changes", opens[0] == before + 1)
+discover._open, discover._local_ips = _real_open, _real_ips
+
 class Link:
     def __init__(self): self.closed = False; self.info = {"version": "test"}
     def close(self): self.closed = True
@@ -58,6 +69,13 @@ ok("tries every candidate", until(lambda: app4.ghost and c4["ghost"] == "192.168
 c3, app3 = world({"192.168.1.88"}); c3["ghost"] = "192.168.1.50"; heard(["192.168.1.88"])
 threading.Thread(target=app3.keep_connected, daemon=True).start()
 ok("follows the Ghost to a new address", until(lambda: c3["ghost"] == "192.168.1.88" and app3.ghost, 20)); app3.stop = True
+
+# a discovered device that says it is not a Ghost is never adopted or saved
+class NotGhost(Link):
+    def __init__(self): super().__init__(); self.info = {"model": "Thermostat", "project": "esphome.generic"}
+c7 = server.Config(os.path.join(tempfile.mkdtemp(), "c.json")); c7["ghost"] = ""; app7 = server.Ghostlight(c7, connect=lambda ip: NotGhost()); heard(["10.0.0.5"])
+threading.Thread(target=app7.keep_connected, daemon=True).start()
+ok("a device that is not a Ghost is refused", not until(lambda: c7["ghost"] or (app7.ghost and not app7.ghost.closed), 1)); app7.stop = True
 
 # --- the page can set or clear the address, only from this PC, and only a real address
 c5, app5 = world(set()); g0 = app5._gen

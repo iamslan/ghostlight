@@ -39,6 +39,11 @@ class Ghostlight:
     def _try(self, ip):
         try: self.ghost = self.connect(ip); print("Connected to the Ghost, version %s." % self.ghost.info["version"]); return True
         except OSError: self.ghost = None; return False
+    def _is_ghost(self, g):
+        """True when the device we reached calls itself a Ghost, so a stray ESPHome device on the network is not adopted."""
+        getattr(g, "wait", lambda *a, **k: None)(lambda: getattr(g, "info", None), 2)   # its description arrives just after the handshake
+        marks = ((getattr(g, "info", None) or {}).get("project", "") + " " + (getattr(g, "info", None) or {}).get("model", "")).lower()
+        return "ghost" in marks or not marks.strip()                                     # it says it is a Ghost, or said nothing, so we do not reject it
     def keep_connected(self):
         scan = None
         while not self.stop:
@@ -54,6 +59,7 @@ class Ghostlight:
                         if scan is None: scan = discover.Scanner()  # otherwise listen for the Ghost's announcements
                         for ip in scan.poll():                      # try every address heard, since another device may answer too
                             if ip == want or not self._try(ip): continue
+                            if not self._is_ghost(self.ghost): self.ghost.close(); self.ghost = None; continue   # some other ESPHome device: do not adopt or save it
                             if self._gen == gen:
                                 if ip != self.c["ghost"]: self.c["ghost"] = ip; self.c.save()   # remember it (also follows a move)
                             elif self.ghost:
