@@ -43,7 +43,7 @@ IDLE, PLAYING, PAUSED, ANNOUNCING = 1, 2, 3, 4
 
 class Ghost:
     def __init__(self, host, port=6053, timeout=8):
-        self.s = socket.create_connection((host, port), timeout); self.buf = b""; self.lock = threading.Lock()
+        self.s = socket.create_connection((host, port), timeout); self.s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1); self.buf = b""; self.lock = threading.Lock()
         self.info, self.lights, self.player, self.keys, self.media, self.closed = {}, {}, {}, {}, {}, False
         self._ready = threading.Event(); self._send(1, field(1, "ghostclient") + field(2, 1) + field(3, 14))
         for t in (9, 11, 20): self._send(t)

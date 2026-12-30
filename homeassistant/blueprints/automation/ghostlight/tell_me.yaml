@@ -1,0 +1,59 @@
+blueprint:
+  name: "Ghostlight: tell me when something happens"
+  description: "A doorbell rings, somebody comes home, a leak is found: the Ghost says so."
+  domain: automation
+  author: Ghostlight
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    entity:
+      name: What to watch
+      selector: { entity: {} }
+    state:
+      name: The state that matters
+      description: "For example: on, home, open. Leave it empty for any change, such as a doorbell event."
+      default: ""
+      selector: { text: {} }
+    message:
+      name: What it says
+      default: "Somebody is at the door, Guardian."
+      selector: { text: {} }
+    ghost_voice:
+      name: Use the Ghost-like voice
+      description: Needs the Ghostlight program on a PC and the rest_command from the guide. Turn it off to use a Home Assistant voice.
+      default: true
+      selector: { boolean: {} }
+    ghost:
+      name: Ghost (only for a Home Assistant voice)
+      default: ""
+      selector: { entity: { filter: [{ domain: media_player }] } }
+    voice:
+      name: Home Assistant voice
+      default: ""
+      selector: { entity: { filter: [{ domain: tts }] } }
+mode: single
+max_exceeded: silent
+variables:
+  line: !input message
+  ghost_voice: !input ghost_voice
+  ghost: !input ghost
+  voice: !input voice
+  wanted: !input state
+triggers:
+  - trigger: state
+    entity_id: !input entity
+conditions:
+  - "{{ trigger.to_state is not none and trigger.from_state is not none }}"
+  - "{{ trigger.to_state.state not in ['unknown', 'unavailable'] and trigger.from_state.state != 'unavailable' }}"
+  - "{{ trigger.to_state.state != trigger.from_state.state }}"
+  - "{{ not wanted or trigger.to_state.state == wanted }}"
+actions:
+  - if: "{{ ghost_voice }}"
+    then:
+      - action: rest_command.ghost_say
+        data: { text: "{{ line }}" }
+    else:
+      - action: tts.speak
+        target: { entity_id: "{{ voice }}" }
+        data: { media_player_entity_id: "{{ ghost }}", message: "{{ line }}" }
+  - delay: 5

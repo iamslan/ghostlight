@@ -1,0 +1,22 @@
+"""Hands a question to Home Assistant, and so to whichever AI you chose there. Its answer comes back as text."""
+import json, re, threading, urllib.error, urllib.request
+
+class Assistant:
+    def __init__(self, config, fetch=None): self.c, self.fetch, self.talk, self.lock = config, fetch or self._fetch, None, threading.Lock()
+    @property
+    def ready(self): return bool(self.c["ha_url"] and self.c["ha_token"])
+    def _fetch(self, body):
+        r = urllib.request.Request(self.c["ha_url"].rstrip("/") + "/api/conversation/process", json.dumps(body).encode(), {"Authorization": "Bearer " + self.c["ha_token"], "Content-Type": "application/json"})
+        return json.loads(urllib.request.urlopen(r, timeout=45).read(1_000_000))
+    def answer(self, text):
+        body = {"text": text}
+        if self.c["ha_agent"]: body["agent_id"] = self.c["ha_agent"]
+        with self.lock:
+            if self.talk: body["conversation_id"] = self.talk             # so that "and tomorrow?" makes sense
+            try: d = self.fetch(body)
+            except urllib.error.HTTPError as e: return "Home Assistant does not accept my key." if e.code == 401 else "Home Assistant did not understand me."
+            except (OSError, ValueError): return "I can't reach Home Assistant right now."
+            self.talk = d.get("conversation_id")
+        try: s = d["response"]["speech"]["plain"]["speech"]
+        except (KeyError, TypeError): s = ""
+        s = re.sub(r"https?://\S+", "a link", re.sub(r"[*_#`]+", "", s)); return re.sub(r"\s+", " ", s).strip()[:900] or "I have no answer to that."

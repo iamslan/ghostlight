@@ -1,0 +1,68 @@
+blueprint:
+  name: "Ghostlight: the machine is done"
+  description: "The washing machine or dishwasher used power, and now it does not."
+  domain: automation
+  author: Ghostlight
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    power:
+      name: Power sensor of the machine
+      selector: { entity: { filter: [{ domain: sensor, device_class: power }] } }
+    running:
+      name: It is running above
+      default: 10
+      selector: { number: { min: 1, max: 500, unit_of_measurement: W } }
+    finished:
+      name: It is done below
+      default: 5
+      selector: { number: { min: 0, max: 100, unit_of_measurement: W } }
+    quiet:
+      name: For how long
+      default: 3
+      selector: { number: { min: 1, max: 30, unit_of_measurement: min } }
+    message:
+      name: What it says
+      default: "The laundry is done, Guardian. I would help, but: no hands."
+      selector: { text: {} }
+    ghost_voice:
+      name: Use the Ghost-like voice
+      description: Needs the Ghostlight program on a PC and the rest_command from the guide. Turn it off to use a Home Assistant voice.
+      default: true
+      selector: { boolean: {} }
+    ghost:
+      name: Ghost (only for a Home Assistant voice)
+      default: ""
+      selector: { entity: { filter: [{ domain: media_player }] } }
+    voice:
+      name: Home Assistant voice
+      default: ""
+      selector: { entity: { filter: [{ domain: tts }] } }
+mode: single
+max_exceeded: silent
+variables:
+  line: !input message
+  ghost_voice: !input ghost_voice
+  ghost: !input ghost
+  voice: !input voice
+triggers:
+  - trigger: numeric_state
+    entity_id: !input power
+    above: !input running
+    for: { minutes: 1 }
+actions:
+  - wait_for_trigger:
+      - trigger: numeric_state
+        entity_id: !input power
+        below: !input finished
+        for: { minutes: !input quiet }
+    timeout: { hours: 8 }
+    continue_on_timeout: false
+  - if: "{{ ghost_voice }}"
+    then:
+      - action: rest_command.ghost_say
+        data: { text: "{{ line }}" }
+    else:
+      - action: tts.speak
+        target: { entity_id: "{{ voice }}" }
+        data: { media_player_entity_id: "{{ ghost }}", message: "{{ line }}" }

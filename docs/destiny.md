@@ -16,8 +16,48 @@ Windows may ask whether other devices may reach the program. The Ghost must, to 
 | What is Xûr selling? What's this week's Nightfall? | a Bungie API key |
 | What's my power? How many hours have I played? | a Bungie API key and your Bungie name |
 
-A key is free: create an application at bungie.net/en/Application (OAuth: *Not Applicable*). Put it in `apps/config.json`
-as `bungie_key`, and your name with its number as `bungie_name`, then restart the program.
+| Who is online? Put on my raid loadout. | also signing in with Bungie |
+| Focus for 25 minutes. Remind me in ten minutes to check the oven. | nothing |
+| Anything else | an [AI in Home Assistant](home-assistant.md#talk-with-an-ai-in-character) |
+
+A key is free: create an application at bungie.net/en/Application and enter the key and your Bungie name, with its number, on
+the page under *Accounts and keys*.
+
+## It follows your game
+
+Turn on *Follow my Destiny 2 game*. It works for PC, PlayStation and Xbox, because it asks Bungie and never touches the game.
+
+- **Arrivals:** it names the raid, dungeon or match, and the lights fit: calm in the Tower, red in a raid.
+- **Debriefs:** time, kills and deaths, once Bungie has filed the report.
+- **Between activities**, when signed in: a postmaster that is almost full, weekly rewards you have not collected.
+- **Loadouts**, when signed in: by number or name. Bungie allows it in orbit, in social places and while you are offline.
+
+Bungie does not share health, ammunition or kills while you play, so the Ghost does not know them either.
+
+### Signing in
+
+1. At bungie.net/en/Application choose OAuth client type *Confidential*, redirect URL `https://localhost/`, and tick the scopes to
+   read your Destiny vault and inventory, to move or equip items, and to read your user data (for friends).
+2. Enter the key, client_id and client_secret on the page, on the PC that runs Ghostlight, and choose *Sign in*.
+3. Bungie then sends you to a page that does not open. That is expected: copy its whole address into the box and choose *Finish*.
+
+Never give anybody `apps/config.json` or that address. *Sign out* makes Ghostlight forget the pass.
+
+## Lights follow this PC's sound
+
+On Windows, explosions, music and films move the lights. Windows itself keeps a loudness meter and Ghostlight reads that number.
+It records nothing, and works with every game.
+
+## Focus, reminders and raid nights
+
+The outer lights shrink as your focus time runs out, then the Ghost sends you on a break. Reminders survive a restart. A raid
+night is a day and a time: the Ghost calls half an hour before and at the start and, when signed in, says which friends are there.
+
+## Twitch
+
+Enter your channel under *Accounts and keys*. The Ghost celebrates subscriptions, gifts, raids and cheers, and reads messages that
+start with `!ghost`, without links and at most one every 15 seconds. It reads the public chat, so it needs no Twitch account.
+New followers do not appear in chat, so it cannot announce them.
 
 *Speak up by itself* announces the weekly reset (an hour before, and when it comes) and Xûr's arrival, except during `quiet` hours.
 
@@ -31,7 +71,7 @@ python apps/server.py --ghost 127.0.0.1
 ## For other programs
 
 `POST /api/say {"text": "...", "chime": true}`, `/api/ask {"text": "..."}`, `/api/light {"name": "Red light", "on": true,
-"brightness": 0.5, "effect": "Sound"}`, `/api/volume {"level": 0.4}`, `/api/stop {}`, all JSON. Programs on other devices
+"brightness": 0.5, "effect": "Sound"}`, `/api/volume {"level": 0.4}`, `/api/focus {"minutes": 25}`, `/api/stop {}`, all JSON. Programs on other devices
 add the header `X-Ghostlight-Code`. `tools/ghostclient.py` talks to the Ghost directly, without this program.
 
 ## The voice

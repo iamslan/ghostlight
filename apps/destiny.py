@@ -37,20 +37,22 @@ def spoken_list(names): return names[0] if len(names) == 1 else ", ".join(names[
 class NoKey(Exception): pass
 class Bungie:
     """The few public questions we ask bungie.net. Answers are kept for ten minutes, names for good."""
-    def __init__(self, key="", player="", fetch=None): self.key, self.player, self.kept, self.names, self.fetch, self.lock = key, player, {}, {}, fetch or self._fetch, threading.Lock()
+    def __init__(self, key="", player="", fetch=None): self.token = lambda: None; self.key, self.player, self.kept, self.names, self.fetch, self.lock = key, player, {}, {}, fetch or self._fetch, threading.Lock()
     def _fetch(self, path, body):
-        r = urllib.request.Request(API + path, None if body is None else json.dumps(body).encode(), {"X-API-Key": self.key, "Content-Type": "application/json", "User-Agent": "Ghostlight"})
+        r = urllib.request.Request(API + path, None if body is None else json.dumps(body).encode(), {"X-API-Key": self.key, "Content-Type": "application/json", "User-Agent": "Ghostlight"}); t = self.token()
+        if t: r.add_header("Authorization", "Bearer " + t)
         try: raw = urllib.request.urlopen(r, timeout=8).read(4_000_000)
         except urllib.error.HTTPError as e: raw = e.read(100_000)
         return json.loads(raw)
-    def ask(self, path, body=None):
+    def ask(self, path, body=None, fresh=False):
         if not self.key: raise NoKey()
         k = path + json.dumps(body)
         with self.lock:
-            if k in self.kept and self.kept[k][0] > time.monotonic(): return self.kept[k][1]
+            if not fresh and k in self.kept and self.kept[k][0] > time.monotonic(): return self.kept[k][1]
         d = self.fetch(path, body)
         if d.get("ErrorCode") != 1: raise OSError({5: "Bungie is doing maintenance", 2101: "Bungie does not accept the key", 2102: "Bungie does not accept the key"}.get(d.get("ErrorCode"), "Bungie said: %s" % d.get("Message", "nothing useful")))
-        with self.lock: self.kept[k] = (time.monotonic() + 600, d["Response"])
+        if not fresh:
+            with self.lock: self.kept[k] = (time.monotonic() + 600, d["Response"])
         return d["Response"]
     def define(self, kind, h):
         if (kind, h) not in self.names: self.names[kind, h] = self.ask("/Destiny2/Manifest/Destiny%sDefinition/%d/" % (kind, int(h)))
@@ -67,17 +69,21 @@ class Bungie:
             d = self.define("Activity", a["activityHash"]); name = d["displayProperties"].get("description") or d["displayProperties"]["name"]
             if name: return name.split("\n")[0]
         return None
-    def guardians(self):
+    def member(self):
+        """(platform, id) of the player"""
         m = re.fullmatch(r"(.+)#(\d{1,4})", self.player.strip())
         if not m: raise LookupError("I need your Bungie name, with its number, in my settings.")
         found = self.ask("/Destiny2/SearchDestinyPlayerByBungieName/-1/", {"displayName": m[1], "displayNameCode": int(m[2])})
         if not found: raise LookupError("I can't find a Guardian with that Bungie name.")
         p = next((x for x in found if x.get("crossSaveOverride") in (0, x["membershipType"])), found[0])
-        c = self.ask("/Destiny2/%d/Profile/%s/?components=200" % (p["membershipType"], urllib.parse.quote(p["membershipId"]))).get("characters", {}).get("data")
+        return p["membershipType"], p["membershipId"]
+    def guardians(self):
+        t, i = self.member(); c = self.ask("/Destiny2/%d/Profile/%s/?components=200" % (t, urllib.parse.quote(i))).get("characters", {}).get("data")
         if not c: raise LookupError("Your Guardians are hidden by your privacy settings on bungie dot net.")
         return sorted(((CLASSES.get(x["classType"], "Guardian"), x["light"], int(x["minutesPlayedTotal"]) // 60, x["dateLastPlayed"]) for x in c.values()), key=lambda x: x[3], reverse=True)
 
-HELP = "You can ask me about the weekly reset, the daily reset, Xûr, the Nightfall, or your Guardian."
+UNKNOWN = "I don't know that one yet. "
+HELP = "You can ask me about the weekly reset, Xûr, the Nightfall, your Guardian, your loadouts or your friends. I can also keep time: say, focus for twenty-five minutes, or remind me in ten minutes."
 class Destiny:
     def __init__(self, key="", player="", fetch=None, now=lambda: datetime.now(UTC)): self.api, self.now = Bungie(key, player, fetch), now
     def answer(self, question):
@@ -88,20 +94,20 @@ class Destiny:
             if has("nightfall", "strike"):
                 n = self.api.nightfall(); return "This week's Nightfall is %s." % n if n else "I see no Nightfall this week."
             if has("daily") and has("reset", "when"): t = daily_reset(now); return "The daily reset is %s, %s." % (until(t, now), moment(t, now))
-            if has("reset", "week", "weekly"): t = weekly_reset(now); return "The weekly reset is %s, %s." % (until(t, now), moment(t, now))
-            if has("power", "light level", "my guardian", "my character\\w*", "my (titan|hunter|warlock)", "hours", "played"):
+            if has("reset", "weekly"): t = weekly_reset(now); return "The weekly reset is %s, %s." % (until(t, now), moment(t, now))
+            if has("power", "light level", "my guardian", "my character\\w*", "my (titan|hunter|warlock)", "played"):
                 g = self.api.guardians()
                 if has("hours", "played", "long"): return "You have spent %s as a Guardian. I counted every one." % plural(sum(x[2] for x in g), "hour")
                 want = next((x for x in g if has(x[0].lower())), g[0]); return "Your %s is at %d power." % (want[0], want[1])
-            if has("time") and has("what", "tell"): return "It is " + now.astimezone().strftime("%H:%M") + "."
+            if has("what time is it", "what's the time", "tell me the time", "what is the time"): return "It is " + now.astimezone().strftime("%H:%M") + "."
             if has("who are you", "your name"): return "I'm your Ghost. The old network went dark, so somebody gave me a new light."
-            if has("hello", "hi", "hey", "good (morning|evening|night)", "there"): return random.choice(["Hello, Guardian.", "I'm here, Guardian.", "Guardian. Good to hear from you."])
+            if has("hello", "hi", "hey", "good (morning|evening|night)", "are you there") and len(q.split()) < 5: return random.choice(["Hello, Guardian.", "I'm here, Guardian.", "Guardian. Good to hear from you."])
             if has("thanks?", "thank you"): return random.choice(["Any time, Guardian.", "That's what I'm here for."])
             if has("help", "what can (you|i)"): return HELP
         except NoKey: return "For that I need a Bungie key. You can add one in my settings."
         except LookupError as e: return str(e) if e.args and " " in str(e) else "Bungie's answer made no sense to me."
         except (OSError, ValueError, TypeError) as e: return "I can't reach Bungie right now." if not str(e).startswith("Bungie") else str(e) + "."
-        return "I don't know that one yet. " + HELP
+        return UNKNOWN + HELP
     def xur(self, now, wares):
         here, t = xur(now)
         if not here: return "Xûr is away. He arrives %s, %s." % (until(t, now), moment(t, now))

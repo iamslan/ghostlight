@@ -1,0 +1,20 @@
+blueprint:
+  name: "Ghostlight: ask your Ghost aloud"
+  description: "Say \"ask Ghost ...\" to any Home Assistant voice device. The answer comes from the Ghost: Destiny 2, reminders, or your AI."
+  domain: automation
+  author: Ghostlight
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    phrases:
+      name: What you say
+      default: ["ask [my] ghost {question}", "[hey] ghost {question}"]
+      selector: { text: { multiple: true } }
+mode: queued
+triggers:
+  - trigger: conversation
+    command: !input phrases
+actions:
+  - set_conversation_response: ""
+  - action: rest_command.ghost_ask
+    data: { text: "{{ trigger.slots.question }}" }

@@ -1,0 +1,66 @@
+blueprint:
+  name: "Ghostlight: something was left open"
+  description: "The garage, the fridge or a window has been open for too long. It repeats until it is closed."
+  domain: automation
+  author: Ghostlight
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    door:
+      name: Door, window or cover
+      selector: { entity: { filter: [{ domain: [binary_sensor, cover] }] } }
+    wait:
+      name: Open for longer than
+      default: 10
+      selector: { number: { min: 1, max: 240, unit_of_measurement: min } }
+    again:
+      name: Say it again every
+      default: 15
+      selector: { number: { min: 5, max: 240, unit_of_measurement: min } }
+    times:
+      name: At most this many times
+      default: 3
+      selector: { number: { min: 1, max: 10 } }
+    message:
+      name: What it says
+      default: "You left the garage open, Guardian. The Fallen will be delighted."
+      selector: { text: {} }
+    ghost_voice:
+      name: Use the Ghost-like voice
+      description: Needs the Ghostlight program on a PC and the rest_command from the guide. Turn it off to use a Home Assistant voice.
+      default: true
+      selector: { boolean: {} }
+    ghost:
+      name: Ghost (only for a Home Assistant voice)
+      default: ""
+      selector: { entity: { filter: [{ domain: media_player }] } }
+    voice:
+      name: Home Assistant voice
+      default: ""
+      selector: { entity: { filter: [{ domain: tts }] } }
+mode: restart
+variables:
+  line: !input message
+  ghost_voice: !input ghost_voice
+  ghost: !input ghost
+  voice: !input voice
+  door: !input door
+  times: !input times
+triggers:
+  - trigger: state
+    entity_id: !input door
+    to: ["on", "open"]
+    for: { minutes: !input wait }
+actions:
+  - repeat:
+      while: "{{ repeat.index <= times | int and states(door) in ['on', 'open'] }}"
+      sequence:
+        - if: "{{ ghost_voice }}"
+          then:
+            - action: rest_command.ghost_say
+              data: { text: "{{ line }}" }
+          else:
+            - action: tts.speak
+              target: { entity_id: "{{ voice }}" }
+              data: { media_player_entity_id: "{{ ghost }}", message: "{{ line }}" }
+        - delay: { minutes: !input again }

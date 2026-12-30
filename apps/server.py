@@ -5,23 +5,35 @@
 import argparse, hmac, http.server, ipaddress, json, os, secrets, socket, socketserver, sys, threading, time
 from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "tools"))
-from destiny import Destiny
+from assistant import Assistant
+from companion import Account, Companion, scene
+from desk import Desk
+from destiny import UNKNOWN, Destiny, NoKey, spoken_list
+from gamesound import SoundLights
 from ghostclient import Ghost
+from twitch import Twitch
 from voice import STYLES, Voice
+SWITCHES = ("speak_up", "follow_game", "game_lights", "pc_sound", "twitch_chat")
+SETUP = ("bungie_key", "bungie_name", "bungie_client", "bungie_secret", "ha_url", "ha_token", "ha_agent", "twitch")
 
 class Config(dict):
     def __init__(self, path):
-        self.path = path; super().__init__(ghost="", port=8750, code="", bungie_key="", bungie_name="", style="ghost", voices={}, speak_up=False, quiet=[22, 8])
+        self.path = path; super().__init__(ghost="", port=8750, code="", bungie_key="", bungie_name="", style="ghost", voices={}, speak_up=False, quiet=[22, 8],
+                         follow_game=False, game_lights=True, pc_sound=False, twitch="", twitch_chat=True, bungie_client="", bungie_secret="", bungie_pass={}, ha_url="", ha_token="", ha_agent="", reminders=[], raid_nights=[]); self.lock = threading.RLock()
         if os.path.exists(path): self.update(json.load(open(path, encoding="utf-8")))
         if not self["code"]: self["code"] = secrets.token_urlsafe(9)
     def save(self):
-        with open(self.path + ".new", "w", encoding="utf-8") as f: json.dump(self, f, indent=1, ensure_ascii=False)
-        os.replace(self.path + ".new", self.path)
+        with self.lock:
+            with open(self.path + ".new", "w", encoding="utf-8") as f: json.dump(self, f, indent=1, ensure_ascii=False)
+            os.replace(self.path + ".new", self.path)
 
 class Ghostlight:
     def __init__(self, config, connect=Ghost, voice=None):
         self.c, self.connect, self.ghost, self.sounds, self.lock, self.stop = config, connect, None, {}, threading.Lock(), False
         self.voice, self.said = voice or Voice(config["style"], config["voices"]), ""; self.destiny = Destiny(config["bungie_key"], config["bungie_name"])
+        self.account = Account(config, config.save); self.destiny.api.token = self.account.token; self.companion = Companion(self.destiny.api, self.account); self.desk = Desk(config, config.save); self.assistant = Assistant(config)
+        self.sound = SoundLights(lambda: self.ghost, lambda: self.wish is None and self.painted is None); self.wish = self.painted = self.base = None; self.twitch = None; self.problem = ""; self.queue, self.more = [], threading.Condition(); self.speaker = None
+        self.now = lambda: datetime.now().astimezone()
     def keep_connected(self):
         while not self.stop:
             g = self.ghost
@@ -41,24 +53,100 @@ class Ghostlight:
             while len(self.sounds) > 12: self.sounds.pop(next(iter(self.sounds)))
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect((self.c["ghost"], 9)); me = s.getsockname()[0]; s.close()
         g.say("http://%s:%d/sound/%s.wav" % (me, self.c["port"], name)); self.said = text
+    def tell(self, text, minutes=5):
+        """Says it when the Ghost is free: lines wait for each other, and for a Ghost that is away for a moment."""
+        with self.more:
+            if len(self.queue) < 10: self.queue.append((time.monotonic() + minutes * 60, text)); self.more.notify()
+            if self.speaker is None: self.speaker = threading.Thread(target=self._speak, daemon=True); self.speaker.start()
+    def _speak(self):
+        while not self.stop:
+            with self.more:
+                while not self.queue: self.more.wait()
+                end, text = self.queue[0]
+            if time.monotonic() < end:
+                try: self.say(text, True)
+                except (ConnectionError, OSError): time.sleep(1); continue
+                except Exception as e: print("Could not say it:", repr(e)[:200])
+                time.sleep(0.6); g = self.ghost
+                if g: g.wait(lambda: g.closed or g.player.get("state") != 4, 60)
+            with self.more: self.queue.pop(0)
+    def follow(self, pause=15):
+        """The game companion: asks Bungie every quarter of a minute, less often when that fails."""
+        while not self.stop:
+            wait = pause
+            if self.c["follow_game"]:
+                try:
+                    for line in self.companion.look(datetime.now(timezone.utc)): self.tell(line)
+                    self.problem = ""
+                except NoKey: self.problem = "Following your game needs a Bungie key."
+                except LookupError as e: self.problem = str(e) if " " in str(e) else "Bungie's answer made no sense."; wait = pause * 4
+                except (OSError, ValueError, TypeError, AttributeError) as e: self.problem = str(e) + "." if str(e).startswith("Bungie") else "Bungie does not answer."; wait = pause * 4
+            elif self.companion.where or self.companion.show: self.companion.reset()
+            time.sleep(wait)
+    def lights_wanted(self, now):
+        left = self.desk.left(now)
+        if left is not None: return {"Outer lights": (max(.05, round(left * 20) / 20), "None"), "Inner light": (.3, "None"), "Red light": (0, "None")}
+        if self.sound.on or not (self.c["follow_game"] and self.c["game_lights"]) or not self.companion.show: return None
+        return dict(zip(("Outer lights", "Inner light", "Red light"), scene(self.companion.show)))
+    def paint(self):
+        """Shows the focus timer or the game on the lights, and puts them back afterwards. The sound lights wait meanwhile."""
+        g = self.ghost; self.wish = want = self.lights_wanted(self.now())
+        if g is None or g.closed: self.painted = self.base = None; return
+        if want == self.painted or want and self.sound.busy: return
+        if want and self.base is None: self.base = {n: (l.get("on"), l.get("brightness"), l.get("effect")) for n, l in g.lights.items()}
+        if want:
+            for n, (b, e) in want.items():
+                if n in g.lights: g.light(n, b > 0, max(b, .05), e)
+        elif self.base:
+            for n, (on, b, e) in self.base.items(): g.light(n, bool(on), b or 1.0, e or "None")
+            self.base = None; time.sleep(.3)                             # the Ghost confirms before anybody else looks at the lights
+        self.painted = want
+    def tick(self):
+        before = self.now()
+        while not self.stop:
+            time.sleep(.5); now = self.now()
+            try:
+                for line in self.desk.tick(now): self.tell(line, 60)
+                r = self.desk.raid(now, before) if (now - before).total_seconds() < 3600 else None
+                if r:
+                    try: f = self.companion.friends()
+                    except Exception: f = None
+                    self.tell(("Raid night, Guardian. We leave in thirty minutes." if r == "soon" else "It's time. The raid is waiting.") + (" %s already online." % (spoken_list(f[:6]) + (" is" if len(f) == 1 else " are")) if f else ""))
+                self.paint()
+            except (OSError, KeyError, StopIteration) as e: print("Problem:", repr(e)[:200])
+            before = now
+    def listen(self):
+        """Joins or leaves the Twitch channel in the settings."""
+        if self.twitch: self.twitch.stop(); self.twitch = None
+        if self.c["twitch"]: self.twitch = Twitch(self.c["twitch"], self.tell, self.c["twitch_chat"]); self.twitch.start()
+    def answer(self, q):
+        a = self.desk.answer(q, self.now())
+        if a: return a
+        if self.c["bungie_key"]:
+            try: a = self.companion.answer(q)
+            except LookupError as e: a = str(e) if " " in str(e) else "Bungie's answer made no sense to me."
+            except (OSError, ValueError, TypeError) as e: a = str(e) + "." if str(e).startswith("Bungie") else "I can't reach Bungie right now."
+            if a: return a
+        a = self.destiny.answer(q); return self.assistant.answer(q) if a.startswith(UNKNOWN) and self.assistant.ready else a
     def quiet_now(self, now): a, b = self.c["quiet"]; h = now.astimezone().hour; return (a <= h or h < b) if a > b else a <= h < b
     def watch(self, clock=lambda: datetime.now(timezone.utc), pause=20):
         before = clock()
         while not self.stop:
             time.sleep(pause); now = clock()
             if self.c["speak_up"] and not self.quiet_now(now) and (now - before).total_seconds() < 3600:      # after sleep mode, old news stays unsaid
-                for line in self.destiny.news(before, now):
-                    try: self.say(line, True)
-                    except Exception as e: print("Could not say it:", e)
+                for line in self.destiny.news(before, now): self.tell(line)
             before = now
     def state(self):
-        g = self.ghost; on = g is not None and not g.closed
+        g = self.ghost; on = g is not None and not g.closed; f = self.desk.focus; c = self.companion
         return {"connected": on, "version": g.info.get("version") if on else None, "lights": g.lights if on else {}, "player": g.player if on else {}, "said": self.said,
-                "speak_up": self.c["speak_up"], "bungie": bool(self.c["bungie_key"]), "style": self.voice.style, "styles": list(STYLES)}
-    def do(self, what, a):
+                "speak_up": self.c["speak_up"], "bungie": bool(self.c["bungie_key"]), "style": self.voice.style, "styles": list(STYLES),
+                **{k: self.c[k] for k in SWITCHES}, "set": [k for k in SETUP if self.c[k]], "bungie_name": self.c["bungie_name"], "twitch": self.c["twitch"], "twitch_joined": bool(self.twitch and self.twitch.joined),
+                "focus": f and {"left": max(0, int((f["end"] - self.now()).total_seconds())), "rest": f["rest"]}, "reminders": sorted(self.c["reminders"], key=lambda r: r["at"]), "raid_nights": self.c["raid_nights"],
+                "game": {"where": c.name, "kind": c.show, "problem": self.problem, "behind": c.lag, "signed_in": self.account.signed_in}, "sound_problem": self.sound.problem}
+    def do(self, what, a, here=True):
         if what == "say": self.say(str(a["text"]), bool(a.get("chime"))); return {"said": self.said}
         if what == "ask":
-            answer = self.destiny.answer(str(a["text"])[:300]); r = {"answer": answer, "spoken": True}
+            answer = self.answer(str(a["text"])[:300]); r = {"answer": answer, "spoken": True}
             try: self.say(answer)
             except ConnectionError: r["spoken"] = False
             return r
@@ -70,9 +158,27 @@ class Ghostlight:
         if what == "volume": self.need().volume(min(1.0, max(0.0, float(a["level"])))); return {}
         if what == "stop": self.need().command("stop"); return {}
         if what == "settings":
-            if "speak_up" in a: self.c["speak_up"] = bool(a["speak_up"])
+            for k in SWITCHES:
+                if k in a: self.c[k] = bool(a[k])
+            if "pc_sound" in a: self.sound.start() if self.c["pc_sound"] else self.sound.stop()
+            if "twitch_chat" in a and self.twitch: self.twitch.chat = self.c["twitch_chat"]
+            if "raid_nights" in a: self.c["raid_nights"] = [{"day": str(r["day"])[:9], "time": time.strftime("%H:%M", time.strptime(str(r["time"]), "%H:%M"))} for r in a["raid_nights"][:7]]
             if a.get("style") in STYLES: self.c["style"] = self.voice.style = a["style"]
             self.c.save(); return {}
+        if what == "focus":
+            r = self.desk.start_focus(self.now(), int(a["minutes"])) if a.get("minutes") else self.desk.stop_focus(); self.tell(r); return {"answer": r}
+        if what == "forget": self.c["reminders"][:] = [r for r in self.c["reminders"] if r != a["reminder"]]; self.c.save(); return {}
+        if what in ("setup", "signin", "signout"):
+            if not here: raise ValueError("Keys and accounts can only be changed on the PC that runs Ghostlight.")
+            if what == "signout": self.account.forget(); return {}
+            if what == "signin":
+                if "address" in a: self.account.finish(str(a["address"])); return {}
+                return {"open": self.account.link()}
+            new = {k: str(a[k]).strip()[:600] for k in SETUP if k in a}
+            if new.get("ha_url") and not new["ha_url"].startswith(("http://", "https://")): raise ValueError("The Home Assistant address starts with http:// or https://")
+            self.c.update(new); self.c.save(); self.destiny.api.key, self.destiny.api.player = self.c["bungie_key"], self.c["bungie_name"]
+            if "twitch" in new: self.listen()
+            return {}
         raise LookupError(what)
 
 def handler(app):
@@ -116,7 +222,7 @@ def handler(app):
                 if not 0 <= n <= 8192: return self.reply(413, {"error": "That is too long."})
                 a = json.loads(self.rfile.read(n) or b"{}")
                 if not isinstance(a, dict): raise ValueError("That request makes no sense.")
-                self.reply(200, app.do(self.path[5:], a))
+                self.reply(200, app.do(self.path[5:], a, ipaddress.ip_address(self.client_address[0]).is_loopback))
             except ConnectionError as e: self.reply(503, {"error": str(e)})
             except KeyError as e: self.reply(400, {"error": "Missing: %s" % e})
             except LookupError: self.reply(404, {"error": "There is nothing here."})
@@ -132,7 +238,9 @@ def main():
     if a.port: c["port"] = a.port
     if not c["ghost"]: p.error("tell me the Ghost's address once: --ghost 192.168.1.50")
     c.save(); app = Ghostlight(c); s = Server(("0.0.0.0", c["port"]), handler(app))
-    for t in (app.keep_connected, app.watch): threading.Thread(target=t, daemon=True).start()
+    for t in (app.keep_connected, app.watch, app.tick, app.follow): threading.Thread(target=t, daemon=True).start()
+    app.listen()
+    if c["pc_sound"]: app.sound.start()
     print("Ghostlight is running.\n  On this PC:            http://localhost:%d\n  On your phone:         http://%s:%d/?code=%s" % (c["port"], socket.gethostbyname(socket.gethostname()), c["port"], c["code"]), flush=True)
     try: s.serve_forever()
     except KeyboardInterrupt: pass
