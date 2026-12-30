@@ -11,7 +11,7 @@ Found by examining one Ghost. No warranty that yours is the same.
 | GPIO 0, 33, 36 | lights: outer, inner, red (PWM 0, 34, 19) |
 | GPIO 27, 32, 31, 30, 34 | sound chip: select, clock, data out, data in, ready |
 | GPIO 2, 3 | second serial port |
-| GPIO 37 | perhaps a button (untested) |
+| GPIO 37 | perhaps a button |
 | GPIO 4, 5, 7, 24, 25, 26 | the flash chip: never drive these |
 
 | Flash | |

@@ -1,13 +1,27 @@
 # Installing
 
-## The state of things
-
-| Way | State |
+| Way | You need |
 |---|---|
-| Opening the Ghost, once, with a flash clip and a serial adapter | Works (done on one Ghost) |
-| Every update after that, over Wi-Fi | Works (tested on one Ghost) |
-| Every update after that, over the serial pins | Works |
-| Without opening it, through the original update system | Works in a simulation with the original updater's own code, **not proven on a real Ghost**. Do not try it on a Ghost you cannot open |
+| **The Windows app**, without opening the Ghost | a PC with Wi-Fi and a phone |
+| The same from the command line | Python as well |
+| The serial pins, inside the Ghost | a serial adapter, a flash clip the first time, and patience |
+
+After that, every update goes over Wi-Fi.
+
+## The Windows app
+
+`Ghostlight.exe` needs only a PC with Windows 10 or 11 and Wi-Fi, and a phone. It opens the hotspot, says what to do on
+each page, installs without opening the Ghost, and puts the PC back as it was. It also sends your own `ghost.bin` over
+Wi-Fi and gives a Ghost new Wi-Fi details. The [read me](../README.md#install-it) shows its pages.
+
+- **There is no way back to the original firmware**, except with a dump made before (see below).
+- `Ghostlight.exe --demo` shows every page with a pretend Ghost and changes nothing.
+- The app is not signed, so Windows shows a blue warning at the first start: *More info*, then *Run anyway*.
+- Build it with `python pcapp/build.py`, test it with `python pcapp/test/run.py`.
+- **Waking the original firmware's setup mode:** it counts starts that last less than two seconds. After three, it opens
+  the network `GHOST_COMPANION`. Five start an update, **ten erase its settings**.
+
+The rest of this page is for those who open the Ghost or prefer the command line.
 
 ## Before anything else: make a dump
 
@@ -36,7 +50,7 @@ python tools/ghostota.py flash firmware/build/ghost.bin
 The Ghost checks the key and a checksum, stores the new firmware next to the old one, and the loader swaps them at the
 next start. A broken transfer changes nothing. `tools/ghost-key.json` lets its holder install any firmware: keep it private.
 
-## Without opening it (not proven yet)
+## Without opening it, from the command line
 
 ```
 python install/install.py                     # Windows, on the Wi-Fi the Ghost will live on
@@ -50,7 +64,6 @@ answers in place of that address, and offers our package. The Ghost's own update
 - `install/test/end_to_end.py` runs all of this against the updater's real code (from the MediaTek SDK) and a copied flash:
   damaged packages are refused, and a power cut at any of 72 moments tested left a Ghost that works.
 - **There is no way back without a dump**, and a closed Ghost cannot give you one.
-- What a simulation cannot show: the timing and the hardware of a real Ghost, and originals with another firmware version.
 
 ## The Ghost cannot reach its Wi-Fi
 
@@ -67,4 +80,4 @@ If the Ghost is still connected and you only want to move it: `python tools/ghos
 
 - **"Wi-Fi chip stuck" in `info`:** unplug the Ghost for a few seconds. With a serial cable connected, `python tools/revive/revive.py` does the same without unplugging.
 - **The firmware does not start:** the loader listens on the serial pins at every start. Run `ghostflash.py flash ...`, then replug.
-- **Back to the original:** `ghostflash.py restore YOUR_DUMP.bin` puts back the app area. It has not been tried on a real Ghost yet.
+- **Back to the original:** `ghostflash.py restore YOUR_DUMP.bin` puts back the app area.

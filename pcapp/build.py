@@ -1,0 +1,40 @@
+"""Builds build/Ghostlight.exe: the Windows app that owners download. Needs the .NET SDK, its 4.7.2 reference assemblies and
+Microsoft Edge (for the pictures); the firmware must be built first. The app itself needs only Windows 10 or 11.
+
+The exe contains the compiled firmware, and with it parts of MediaTek's SDK in compiled form."""
+import glob, io, os, re, subprocess, sys, tempfile
+H = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(H); sys.path[:0] = [os.path.join(R, "install"), os.path.join(R, "brand")]
+import package, make
+from PIL import Image
+O = os.path.join(H, "build"); os.makedirs(O, exist_ok=True); out = lambda n: os.path.join(O, n)
+EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+def picture(name, svg, w, h):
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+        open(t + "/p.html", "w", encoding="utf-8").write('<!DOCTYPE html><style>body{margin:0;background:transparent}svg{display:block;width:%dpx;height:%dpx}</style>%s' % (w, h, svg))
+        subprocess.run([EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--user-data-dir=" + t + "/e", "--default-background-color=00000000", "--window-size=%d,%d" % (w, h + 200), "--screenshot=" + out(name), "file:///" + t.replace("\\", "/") + "/p.html"], capture_output=True, timeout=60)
+    i = Image.open(out(name)).convert("RGBA").crop((0, 0, w, h)); i.save(out(name), optimize=True); return i
+def pictures():
+    stamp = os.path.getmtime(os.path.join(R, "brand", "make.py"))
+    if all(os.path.exists(out(n)) and os.path.getmtime(out(n)) > stamp for n in ("ghost.png", "lamp0.png", "lamp1.png", "lamp2.png", "word.png", "icon.ico")): return
+    S = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s">%s</svg>'; parts = [("lamp0.png", make.OUTER, make.BLUE, make.WHITE), ("lamp1.png", make.EYE, make.BLUE, make.WHITE), ("lamp2.png", make.DOT, make.RED, make.RED)]
+    picture("ghost.png", S % (make.VIEW, make.ghost(False).replace("<style>", "<style>.lit,.halo{opacity:0}", 1)), 1180, 1044)
+    for n, shape, glow, lit in parts: picture(n, S % (make.VIEW, make.DEFS + '<g fill="%s" filter="url(#g-glow)">%s</g><g fill="%s">%s</g>' % (glow, shape, lit, shape)), 1180, 1044)
+    w, x = make.word(make.INK); picture("word.png", S % ("-1 -1 %g 12" % (x + 2), w), int((x + 2) * 8), 96)
+    i = picture("icon.png", S % ("205 0 590 590", make.mark(make.INK)), 256, 256); i.save(out("icon.ico"), sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)])
+def compile(target, sources, kind, extra=()):
+    sdk = [l.split(" [") for l in subprocess.run(["dotnet", "--list-sdks"], capture_output=True, text=True).stdout.splitlines()]; v, d = max(sdk, key=lambda x: [int(n) for n in re.findall(r"\d+", x[0])[:3]]); csc = os.path.join(d.rstrip("]"), v, "Roslyn", "bincore", "csc.dll")
+    F = r"C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.7.2"; W = r"C:\Windows\System32\WinMetadata"
+    refs = [os.path.join(F, n + ".dll") for n in "mscorlib System System.Core System.Security System.Xaml WindowsBase PresentationCore PresentationFramework UIAutomationTypes".split()] + glob.glob(F + r"\Facades\*.dll") + [os.path.join(W, "Windows.%s.winmd" % n) for n in ("Foundation", "Networking")]
+    r = subprocess.run(["dotnet", csc, "-nologo", "-noconfig", "-nostdlib", "-langversion:latest", "-optimize", "-deterministic", "-pathmap:%s=." % H, "-nowarn:1701,1702,1685", "-target:" + kind, "-out:" + target] + ["-r:" + x for x in refs] + list(extra) + sources, capture_output=True, text=True); print(r.stdout[-4000:], end="")
+    if r.returncode: sys.exit("the compiler refused")
+def main():
+    loader, code = (open(os.path.join(R, *p), "rb").read() for p in (("loader", "loader.bin"), ("firmware", "build", "ghost.bin")))
+    package.build(loader, code, package.settings_block("n", "x" * 8, bytes(16)))                       # its checks: sizes, right loader
+    open(out("firmware.part"), "wb").write(package.pack(loader.ljust(package.APP - package.LOADER, b"\xff") + package.app_image(code))); open(out("ghost.bin"), "wb").write(code)
+    v = re.search(rb"Ghost firmware (\d+\.\d+\.\d+)", code)[1].decode(); open(out("version.txt"), "w").write(v); pictures()
+    open(out("Info.cs"), "w").write('using System.Reflection;[assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2")][assembly:AssemblyTitle("Ghostlight")][assembly:AssemblyProduct("Ghostlight")][assembly:AssemblyDescription("New firmware for the 2017 Destiny 2 Ghost speaker")][assembly:AssemblyCopyright("Copyright iamslan. PolyForm Noncommercial 1.0.0")][assembly:AssemblyVersion("%s.0")]' % v)
+    core = [os.path.join(H, "Core.cs"), os.path.join(H, "Pc.cs")]; res = ["-res:%s,%s" % (out(n), n) for n in ("firmware.part", "ghost.bin", "version.txt", "ghost.png", "lamp0.png", "lamp1.png", "lamp2.png", "word.png", "icon.png")]
+    compile(out("Ghostlight.exe"), core + [os.path.join(H, "App.cs"), os.path.join(H, "Demo.cs"), out("Info.cs")], "winexe", res + ["-win32icon:" + out("icon.ico"), "-win32manifest:" + os.path.join(H, "app.manifest")])
+    if os.path.exists(os.path.join(H, "test", "Test.cs")): compile(out("test.exe"), core + [os.path.join(H, "test", "Test.cs")], "exe")
+    print("build/Ghostlight.exe, %d KB, firmware %s" % (os.path.getsize(out("Ghostlight.exe")) // 1024, v))
+if __name__ == "__main__": main()

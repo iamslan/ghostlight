@@ -16,3 +16,5 @@ SDK functions that hang this board? `firmware/test/all.sh`, `apps/test_server.py
 without a Ghost. `loader/test/` plays the recovery loader against a simulated flash chip and needs `GHOST_DUMP`, your own dump.
 
 Do not replace the recovery loader unless you can open the Ghost and use a flash clip.
+
+To send `build/ghost.bin` to your Ghost, use the Windows app ("Put firmware on my Ghost") or `tools/ghostota.py`: see [install.md](install.md).

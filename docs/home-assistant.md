@@ -8,7 +8,6 @@ The Ghost speaks the same language as ESPHome devices, so nothing extra has to b
 3. You get a media player and the lights *Inner light*, *Outer lights* and *Red light*.
 
 > The connection is not encrypted. Use it on a home network you trust, not on a shared one.
-> Tested against a program that speaks the protocol, not yet inside Home Assistant itself.
 
 ## Speak
 

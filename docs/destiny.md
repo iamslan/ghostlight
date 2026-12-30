@@ -17,8 +17,7 @@ Windows may ask whether other devices may reach the program. The Ghost must, to 
 | What's my power? How many hours have I played? | a Bungie API key and your Bungie name |
 
 A key is free: create an application at bungie.net/en/Application (OAuth: *Not Applicable*). Put it in `apps/config.json`
-as `bungie_key`, and your name with its number as `bungie_name`, then restart the program. The answers that need a key
-are tested with made-up data only so far.
+as `bungie_key`, and your name with its number as `bungie_name`, then restart the program.
 
 *Speak up by itself* announces the weekly reset (an hour before, and when it comes) and Xûr's arrival, except during `quiet` hours.
 

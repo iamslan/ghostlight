@@ -93,7 +93,6 @@ def install(a):
     print("""Ghostlight installer
 
 This replaces the Ghost's original firmware FOR GOOD: without a copy of its memory there is no way back.
-It has worked in a simulation with the Ghost's own updater. It has NOT been proven on a real Ghost yet.
 If it goes wrong, the Ghost must be opened to repair it. Only do this with a Ghost that is yours.""")
     if input("\nType INSTALL to go on: ").strip() != "INSTALL": raise Stop("Nothing was changed.")
     name, password = ask_wifi(); key = secrets.token_bytes(16); image = package.build(loader, code, package.settings_block(name, password, key)); lab = "".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(10))

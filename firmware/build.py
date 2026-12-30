@@ -33,7 +33,7 @@ def main():
     if m.missing: sys.exit("missing SDK files: %s" % m.missing)
     machine = m.words("ALLFLAGS") + m.words("FPUFLAGS")
     flags = [f.replace("\\", "") for f in m.words("CFLAGS") if f not in DROP and (not f.startswith("-I") or os.path.isdir(f[2:]))]
-    flags = ["-I" + HERE + "/src/lwip"] + flags + ["-I" + HERE + "/src"]
+    flags = ["-I" + HERE + "/src/lwip"] + flags + ["-I" + HERE + "/src"] + ["-Wno-builtin-macro-redefined"]
 
     jobs = [(sdk + "/" + f, f) for f in m.words("C_FILES") if not SKIP.search("/" + f)]
     jobs += [(sdk + "/" + f, f) for f in m.words("S_FILES")]
@@ -42,12 +42,12 @@ def main():
     jobs += [(sdk + "/" + f, f) for f in EXTRA if f not in m.words("C_FILES")]
     tag = hashlib.sha1(" ".join(flags).encode()).hexdigest()
 
-    def compile_one(j):
+    def compile_one(j):                      # __FILE__ without its folder: the firmware must not carry the builder's user name
         src, name = j; ours = name.startswith("ghost/")
         obj = "%s/obj/%s_%s.o" % (out, os.path.basename(name)[:-2][:24], hashlib.sha1(name.encode()).hexdigest()[:6]); stamp = obj + ".tag"   # short: Windows path limit
         if not ours and os.path.exists(stamp) and open(stamp).read() == tag and os.path.getmtime(obj) > os.path.getmtime(src):
             return obj, "", 0
-        cmd = [tool + "gcc"] + (machine if src.endswith(".s") else flags) + (["-Wextra"] if ours else ["-w"]) + ["-c", src, "-o", obj]
+        cmd = [tool + "gcc"] + (machine if src.endswith(".s") else flags) + (["-Wextra"] if ours else ["-w"]) + ['-D__FILE__="%s"' % os.path.basename(src), "-c", src, "-o", obj]
         r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode == 0: open(stamp, "w").write(tag)
         return obj, r.stderr, r.returncode

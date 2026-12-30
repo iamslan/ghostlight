@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!-- Made by brand/make.py from brand/site.src.html: change that file. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ghostlight: new firmware for the Destiny 2 Ghost speaker</title>
+<meta name="description" content="The 2017 Destiny 2 Ghost speaker lost its service. Ghostlight brings it back, over Wi-Fi and without opening it."><meta property="og:title" content="Ghostlight"><meta property="og:description" content="Bring your 2017 Destiny 2 Ghost speaker back."><meta property="og:image" content="https://iamslan.github.io/ghostlight/pictures/social.png"><link rel="icon" href="pictures/icon.png">
+<style>
+:root{--paper:#FBFCFD;--ink:#26282C;--soft:#5C636E;--line:#C9CED6;--wave:#4A67F0;--red:#D9282C;--shell:linear-gradient(#F7F8FA,#D3D8E0);--head:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",sans-serif;--text:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,Menlo,monospace;--pad:clamp(20px,5vw,76px)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--text)}
+a{color:inherit;text-decoration-color:var(--wave);text-underline-offset:4px;text-decoration-thickness:2px}a:hover{color:var(--wave)}:focus-visible{outline:3px solid var(--wave);outline-offset:3px;border-radius:2px}
+h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:-.01em;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(2.7rem,6.2vw,5.2rem)}h2{font-size:clamp(1.9rem,3.6vw,2.9rem)}h3{font-size:1.4rem}p{margin:0;max-width:62ch}
+.hero{background:var(--shell);padding:28px var(--pad) 0;min-height:min(100vh,860px);display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+nav{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}nav .word{height:21px;margin-right:auto}
+.stage{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,64px);align-items:center;padding:32px 0 48px}.intro{display:grid;gap:24px}.intro p{font-size:1.16rem;max-width:34ch}
+.button{display:inline-block;justify-self:start;background:var(--wave);color:#fff;text-decoration:none;font-weight:600;padding:13px 24px;border-radius:3px}.button:hover{background:#3A55D8;color:#fff}
+.demo{display:grid;gap:18px;min-width:0}#ghost{width:100%;height:auto;display:block;overflow:visible}
+.lamp{cursor:pointer;--v:0}.lamp:focus{outline:none}.lit{fill:#EAF0FF;opacity:var(--v);transition:opacity .12s}.halo{fill:var(--c);opacity:var(--v);transition:opacity .12s}.lamp[data-n="Red light"] .lit{fill:#F0332F}.lamp:hover .g-off{fill:#B4BAC5}.hit{fill:transparent}.lamp:focus-visible .hit{stroke:var(--wave);stroke-width:4}
+.line{background:var(--ink);color:#E8EBF2;font:15px/1.5 var(--mono);padding:13px 18px;border-radius:3px;overflow-x:auto;white-space:pre;min-height:49px}.hint{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:.95rem;color:var(--soft)}
+select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:3px;padding:6px 10px}
+section{padding:clamp(56px,8vw,112px) var(--pad)}.does{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:32px clamp(24px,6vw,96px)}dl{margin:0;display:grid;grid-template-columns:minmax(8.5rem,auto) 1fr;gap:16px 28px}dt{font:600 1.2rem/1.4 var(--head)}dd{margin:0;max-width:56ch}
+.install{background:#EDF0F4}.install>p{margin:18px 0 0}.note{border-left:4px solid var(--red);padding-left:16px}
+ol{list-style:none;margin:56px 0 0;padding:0;display:grid;gap:clamp(40px,6vw,72px);counter-reset:s}ol li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px clamp(24px,6vw,96px);align-items:center;counter-increment:s}ol .say{display:grid;gap:12px;align-content:center}ol h3{font-size:1.7rem}ol h3::before{content:counter(s);color:var(--wave);display:inline-block;width:1.5ch}ol p{padding-left:0}
+ol img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px;background:var(--paper)}
+.build{background:var(--ink);color:#E8EBF2}.build>p{margin:18px 0 0;color:#C3C8D2}.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(24px,5vw,72px);margin:48px 0 40px}.ways>div{display:grid;gap:14px;align-content:start;min-width:0}.ways p{color:#C3C8D2}pre{margin:0;background:#1B1D20;border-radius:4px;padding:20px;overflow-x:auto;font:14.5px/1.65 var(--mono)}pre i{font-style:normal;color:#8FA2FF}code{font-family:var(--mono);font-size:.92em}
+.guides{display:grid;gap:28px}.guides ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}footer{border-top:1px solid var(--line);padding:32px var(--pad) 56px;color:var(--soft);font-size:.93rem;display:grid;gap:10px}footer p{max-width:86ch}
+@media(max-width:860px){.stage,.does,ol li,.ways{grid-template-columns:minmax(0,1fr)}.hero{min-height:0}.stage{gap:40px}.demo{order:-1}.stage{padding-top:20px}nav .word{flex-basis:100%;width:auto;margin:0;height:19px}nav .word{max-width:150px}}
+@media(max-width:480px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lit,.halo{transition:none}}
+</style></head><body>
+<header class="hero"><nav aria-label="Main"><!--WORD--><a href="#install">Install</a><a href="#build">Build</a><a href="https://github.com/iamslan/ghostlight">GitHub</a></nav>
+<div class="stage"><div class="intro"><h1>Bring your Ghost back</h1><p>The 2017 Destiny 2 Ghost speaker lost its service. Ghostlight gives it new firmware over Wi-Fi, without opening it.</p><a class="button" href="#install">See how to install it</a></div>
+<div class="demo"><!--GHOST--><div class="line" id="code" aria-live="polite"></div><div class="hint"><span>Tap a light. This is the line of Python that does it.</span><label>Effect <select id="fx"><option>None</option><option>Pulse</option><option>Blink</option><option>Flicker</option></select></label></div></div></div></header>
+<main>
+<section class="does"><h2>A speaker with three lights, and yours to program</h2><dl>
+<dt>Sound</dt><dd>Plays music and announcements from any web address: MP3, AAC, Ogg Vorbis and WAV.</dd>
+<dt>Lights</dt><dd>While the Ghost speaks, its eye follows each syllable and the outer lights swell with the sentence.</dd>
+<dt>Home</dt><dd>Appears in Home Assistant as an ESPHome device: one media player and three lights.</dd>
+<dt>Voice</dt><dd>An original, slightly metallic Ghost-like voice reads any text.</dd>
+<dt>Destiny 2</dt><dd>Ask about resets, Xûr, the Nightfall or your Guardian. The Ghost answers aloud.</dd>
+<dt>Updates</dt><dd>Over Wi-Fi, signed with a key that only you have.</dd></dl></section>
+<section class="install" id="install"><h2>Install it in five steps</h2><p>You need the speaker, a Windows 10 or 11 PC with Wi-Fi, a phone, and about 15 minutes. <a href="https://github.com/iamslan/ghostlight/releases">Get Ghostlight.exe</a>, open it, and it leads you through. Windows asks first, because the app is not signed: choose <em>More info</em>, then <em>Run anyway</em>.</p><p class="note">This replaces the original firmware for good. The app cannot put it back.</p>
+<ol>
+<li><div class="say"><h3>Name your Wi-Fi</h3><p>The Ghost will live on this network. It needs 2.4 GHz, which most routers offer under the same name.</p></div><img src="pictures/wifi.png" width="888" height="640" loading="lazy" alt="The app asks for the name and password of your Wi-Fi"></li>
+<li><div class="say"><h3>Let the app prepare your PC</h3><p>It opens a small hotspot for the Ghost. Windows asks for permission: choose Yes. The app puts everything back at the end.</p></div><img src="pictures/prepare.png" width="888" height="640" loading="lazy" alt="The app prepares the PC"></li>
+<li><div class="say"><h3>Wake the setup mode</h3><p>Plug the Ghost in and out in time with the blue mark. The third time, leave it in. Your phone then sees a network called GHOST_COMPANION.</p></div><img src="pictures/wake.png" width="888" height="640" loading="lazy" alt="Plug in, unplug, plug in, unplug, plug in and leave"></li>
+<li><div class="say"><h3>Connect the Ghost to your PC</h3><p>Join that network with the phone and open 192.168.0.1. Choose GHOSTLIGHT-INSTALL and type the password that the app shows.</p></div><img src="pictures/connect.png" width="888" height="640" loading="lazy" alt="The app shows the network and the password for the Ghost"></li>
+<li><div class="say"><h3>Wait for your Ghost</h3><p>It fetches its new firmware, restarts and joins your Wi-Fi. Do not unplug it. Then save a copy of its key: only this key can change the firmware again.</p></div><img src="pictures/done.png" width="888" height="640" loading="lazy" alt="Your Ghost is back"></li></ol></section>
+<section class="build" id="build"><h2>Put your own idea on it</h2><p>The base handles Wi-Fi, sound, lights and updates. You write the part that is yours.</p><div class="ways">
+<div><h3>From a computer, in Python</h3><p>No firmware to build.</p><pre><i>from</i> ghostclient <i>import</i> Ghost
+
+<i>with</i> Ghost("192.168.1.50") <i>as</i> g:
+    g.light("Red light", effect="Pulse")
+    g.say("http://192.168.1.10:8000/hello.wav")</pre></div>
+<div><h3>On the Ghost, in C</h3><p>One function, sent over Wi-Fi with the app.</p><pre><i>void</i> app_main(<i>void</i>)      // red while something plays
+{
+    <i>for</i> (;;) {
+        lights[RED] = (light_t){ .bright = 128,
+            .on = player_state() != PLAYER_IDLE };
+        vTaskDelay(pdMS_TO_TICKS(200));
+    }
+}</pre></div></div><p>Build it with <code>python build.py --app my_app.c</code>, open the Windows app and choose <em>Put firmware on my Ghost</em>. A recovery program stays inside if your code breaks.</p></section>
+<section class="guides"><h2>Read on</h2><ul>
+<li><a href="https://github.com/iamslan/ghostlight/blob/main/docs/install.md">Installing</a>, and what to do when something is wrong</li><li><a href="https://github.com/iamslan/ghostlight/blob/main/docs/home-assistant.md">Home Assistant</a>: speech, lights, asking by voice</li><li><a href="https://github.com/iamslan/ghostlight/blob/main/docs/destiny.md">Destiny 2</a>: the questions and the voice</li><li><a href="https://github.com/iamslan/ghostlight/blob/main/docs/apps.md">Writing apps</a> and <a href="https://github.com/iamslan/ghostlight/blob/main/docs/building.md">building the firmware</a></li><li><a href="https://github.com/iamslan/ghostlight/blob/main/docs/hardware.md">The hardware</a>: pins, memory and chips</li></ul></section></main>
+<footer><p>Free for noncommercial use under the <a href="https://github.com/iamslan/ghostlight/blob/main/LICENSE.md">PolyForm Noncommercial license</a>. Copyright iamslan.</p><p>Ghostlight is a fan project, not made, approved or supported by Bungie, MediaTek, Amazon or the maker of the speaker. The drawing is our own. The design it shows, Destiny and its Ghost belong to Bungie. You change your own device at your own risk.</p></footer>
+<script>
+const L={"Outer lights":{on:false,fx:"None"},"Inner light":{on:true,fx:"None"},"Red light":{on:false,fx:"None"}},HIT={"Outer lights":[[262,198,72,52],[262,344,72,50],[580,190,48,48],[580,340,48,54]],"Inner light":[[396,240,100,110]],"Red light":[[426,196,32,30]]},$=i=>document.getElementById(i),still=matchMedia("(prefers-reduced-motion:reduce)").matches;let now="Inner light";
+const level=(fx,t)=>still||fx=="None"?1:fx=="Pulse"?.15+.85*(.5-.5*Math.cos(t/480)):fx=="Blink"?(t%1000<500?1:0):.55+.45*Math.sin(t/61)*Math.sin(t/37+1);
+function show(){const l=L[now];$("code").textContent=`g.light("${now}", `+(l.on?l.fx=="None"?"on=True)":`effect="${l.fx}")`:"on=False)");$("fx").value=l.fx;for(const g of document.querySelectorAll(".lamp"))g.setAttribute("aria-pressed",L[g.dataset.n].on)}
+for(const g of document.querySelectorAll(".lamp")){const n=g.dataset.n;for(const[x,y,w,h]of HIT[n]){const r=document.createElementNS("http://www.w3.org/2000/svg","rect");for(const[k,v]of Object.entries({class:"hit",x,y,width:w,height:h,rx:12}))r.setAttribute(k,v);g.append(r)}const go=()=>{now=n;L[n].on=!L[n].on;show()};g.onclick=go;g.onkeydown=e=>{if(e.key==" "||e.key=="Enter"){e.preventDefault();go()}}}
+$("fx").onchange=e=>{L[now].fx=e.target.value;L[now].on=true;show()};
+function tick(t){for(const g of document.querySelectorAll(".lamp")){const l=L[g.dataset.n];g.style.setProperty("--v",l.on?level(l.fx,t).toFixed(2):0)}requestAnimationFrame(tick)}show();requestAnimationFrame(tick);
+</script></body></html>

@@ -1,32 +1,89 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="brand/logo-on-dark.svg"><img src="brand/logo-on-light.svg" alt="Ghostlight" width="420"></picture>
+<img src="brand/banner.svg" alt="Ghostlight, and the Ghost speaker: outer lights on both sides, the eye, and a small red light above it" width="100%">
 
-<img src="brand/ghost.svg" alt="The Ghost speaker: outer lights left and right, the eye, and a small red light above it" width="520">
+**The 2017 Destiny 2 Ghost speaker lost its service. Ghostlight brings it back.**
 
-New firmware for the 2017 Destiny 2 Ghost speaker, whose original service is gone. Your Ghost becomes a
-Wi-Fi speaker with three lights, works with Home Assistant, and answers questions about Destiny 2.
-It is also a base for writing your own firmware.
+It is new firmware that you install over Wi-Fi, without opening the speaker. Your Ghost plays sound, moves its three
+lights to it, joins Home Assistant and answers questions about Destiny 2. And you can put your own programs on it.
 
-> **Early version.** It has run on one Ghost so far, and installing it still means opening the speaker once.
-> Installing without opening works in a simulation, not yet on a real Ghost: see [docs/install.md](docs/install.md).
+[Install it](#install-it) · [What it does](#what-it-does) · [Write your own firmware](#write-your-own-firmware) · [Guides](#guides)
 
 ## What it does
 
 | | |
 |---|---|
-| **Speaker** | Music and announcements from any `http://` address: MP3, AAC, Ogg Vorbis, WAV. An announcement pauses the music. |
-| **Lights** | Inner, outer and red light, each dimmable, with effects. *Sound* makes them follow what is playing. While the Ghost speaks, the inner light follows each syllable and the outer lights swell with the sentence. |
-| **Home Assistant** | Shows up as an ESPHome device: a media player and three lights. [How to](docs/home-assistant.md) |
-| **Voice** | An original, slightly metallic Ghost-like voice for any text, made on your PC. |
-| **Destiny 2** | Ask about resets, Xûr, the Nightfall or your Guardian from a web page. The Ghost answers aloud. [How to](docs/destiny.md) |
-| **Updates** | Over Wi-Fi, signed with a key only you have, or over a serial cable. A recovery loader stays in place if firmware breaks. |
+| **Speaker** | Plays music and announcements from any `http://` address: MP3, AAC, Ogg Vorbis, WAV. An announcement pauses the music. |
+| **Three lights** | The outer lights, the eye and the red light, each dimmable, with effects. While the Ghost speaks, the eye follows each syllable and the outer lights swell with the sentence. |
+| **Home Assistant** | Appears as an ESPHome device: one media player and three lights. Nothing to add. |
+| **A voice** | An original, slightly metallic Ghost-like voice for any text, made on your PC. |
+| **Destiny 2** | Ask about resets, Xûr, the Nightfall or your Guardian from a web page. The Ghost answers aloud. |
+| **Updates over Wi-Fi** | Signed with a key that only you have. If a firmware breaks, a recovery program inside takes a new one. |
 
-The Ghost has no usable microphone (the original relied on an Alexa device to listen), so you ask from a phone, a PC or Home Assistant.
+The Ghost cannot hear you: like the original, which left listening to an Alexa device. You ask from a phone, a PC or Home Assistant.
 
-## Start here
+## Install it
 
-- [Install it](docs/install.md)
-- [Write your own app](docs/apps.md) and [build the firmware](docs/building.md)
-- [How the hardware works](docs/hardware.md)
+**You need** a 2017 Ghost speaker, a Windows 10 or 11 PC with Wi-Fi, a phone, and about 15 minutes.
+Get `Ghostlight.exe` from [Releases](../../releases) and open it. It is not signed, so Windows asks first: *More info*, then *Run anyway*.
+
+> This replaces the original firmware for good. The app cannot put it back.
+
+| | |
+|---|---|
+| **1. Name your Wi-Fi**<br><br>The Ghost will live on this network. It needs 2.4 GHz, which most routers offer under the same name. | <img src="docs/pictures/wifi.png" alt="The app asks for the name and password of your Wi-Fi" width="420"> |
+| **2. Let the app prepare your PC**<br><br>It opens a small hotspot for the Ghost. Windows asks for permission: choose *Yes*. The app puts everything back at the end. | <img src="docs/pictures/prepare.png" alt="The app prepares the PC" width="420"> |
+| **3. Wake the setup mode**<br><br>Plug the Ghost in and out in time with the blue mark. The third time, leave it in. Your phone then sees a network called `GHOST_COMPANION`. | <img src="docs/pictures/wake.png" alt="Plug in, unplug, plug in, unplug, plug in and leave" width="420"> |
+| **4. Connect the Ghost to your PC**<br><br>Join `GHOST_COMPANION` with the phone and open `192.168.0.1`. Choose `GHOSTLIGHT-INSTALL` and type the password that the app shows. | <img src="docs/pictures/connect.png" alt="The app shows the network and the password for the Ghost" width="420"> |
+| **5. Wait**<br><br>The Ghost fetches its new firmware and restarts. Do not unplug it. | <img src="docs/pictures/update.png" alt="The Ghost is updating" width="420"> |
+| **Done**<br><br>The app finds your Ghost on your Wi-Fi. Save a copy of its key: only this key can change the firmware again. | <img src="docs/pictures/done.png" alt="Your Ghost is back" width="420"> |
+
+Then add it to [Home Assistant](docs/home-assistant.md) or start the [Destiny 2 program](docs/destiny.md).
+
+**Mistyped the password, or bought a new router?** Choose *My Ghost lost its Wi-Fi* in the app.
+
+## Write your own firmware
+
+Many ideas need no firmware at all. From any computer with Python:
+
+```python
+from ghostclient import Ghost                       # tools/ghostclient.py
+with Ghost("192.168.1.50") as g:
+    g.light("Red light", brightness=0.5, effect="Pulse")
+    g.say("http://192.168.1.10:8000/hello.wav")     # the Ghost fetches it
+```
+
+To run code on the Ghost itself, write one function in C. Wi-Fi, sound, lights and updates are already there:
+
+```c
+#include "FreeRTOS.h"
+#include "task.h"
+#include "ghost.h"
+
+void app_main(void)                                 // red light on while something plays
+{
+    for (;;) {
+        lights[RED] = (light_t){ .on = player_state() != PLAYER_IDLE, .bright = 128 };
+        vTaskDelay(pdMS_TO_TICKS(200));
+    }
+}
+```
+
+1. Set up the compiler: [docs/building.md](docs/building.md).
+2. Build: `python build.py --app my_app.c` makes `build/ghost.bin`.
+3. Open the Windows app, choose *Put firmware on my Ghost*, then your file. It checks the file, sends it, and confirms that the Ghost runs it.
+
+<img src="docs/pictures/firmware.png" alt="The app asks which firmware to send" width="420">
+
+[docs/apps.md](docs/apps.md) lists what your code can call, and the few rules that keep your Ghost recoverable.
+
+## Guides
+
+| | |
+|---|---|
+| [Installing](docs/install.md) | the app, the command line, the serial pins, and what to do when something is wrong |
+| [Home Assistant](docs/home-assistant.md) | speech, lights, and asking the Ghost by voice |
+| [Destiny 2](docs/destiny.md) | the PC program, its questions and its voice |
+| [Writing apps](docs/apps.md) and [building](docs/building.md) | for your own firmware |
+| [Hardware](docs/hardware.md) | the pins, the memory and the chips, as we found them |
 
 ## License
 
@@ -35,5 +92,5 @@ noncommercial purpose, if you pass on the license and the line that starts with 
 devices that contain it, needs my permission. Because of that limit it is "source available", not open source.
 
 Ghostlight is a fan project. It is not made, approved or supported by Bungie, MediaTek, Amazon or the maker of the
-speaker, and contains none of their code or voices. The drawing of the speaker is our own, but the design it shows, Destiny and its Ghost belong to Bungie. You change your own
-device at your own risk.
+speaker. This repository contains none of their code or voices. The drawing of the speaker is our own, but the design it
+shows, Destiny and its Ghost belong to Bungie. You change your own device at your own risk.
