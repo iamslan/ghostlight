@@ -119,8 +119,8 @@ public class App : Window {
             var other = new[] { "Put firmware on my Ghost", "My Ghost lost its Wi-Fi" };
             var c = await Show(null, known ? "Your Ghost runs Ghostlight" : "Bring your Ghost back", known ? new Page[] { P("Send it a new version or your own firmware over Wi-Fi, or give it other Wi-Fi details.") } : new Page[] {
                 P("Its original service is gone. This app gives your 2017 Destiny 2 Ghost new firmware over Wi-Fi, without opening it. It becomes a speaker with lights for your home."),
-                P("You need this PC with Wi-Fi, your phone, and about 15 minutes.") }, known ? new[] { other[0], other[1], "Set up another Ghost" } : new[] { "Set up my Ghost", other[0] }, id: "Start");
-            try { if (c == other[0]) await Upload(); else if (c == other[1]) await Rescue(); else await Install(); }
+                P("You need this PC with Wi-Fi, your phone, and about 15 minutes.") }, known ? new[] { "Run Ghostlight on this PC", other[0], other[1], "-Set up another Ghost", "-My key" } : new[] { "Set up my Ghost", other[0], "-My key" }, id: "Start");
+            try { if (c == "Run Ghostlight on this PC") await RunOnPc(); else if (c == "My key") await MyKey(); else if (c == other[0]) await Upload(); else if (c == other[1]) await Rescue(); else await Install(); }
             catch (OperationCanceledException) { if (closing) return; }
             finally { busyWithGhost = false; }
             if (closing) return; if (shots != null && demo.Finished) { File.WriteAllLines(Path.Combine(shots, "untranslated.txt"), Lang.Missing); Close(); return; }
@@ -131,6 +131,34 @@ public class App : Window {
     }
     async Task PutBack() { if (server != null) { server.Dispose(); server = null; } if (!changed) return; Exception bad = null; try { await pc.RedirectOff(); } catch (Exception e) { bad = e; } await pc.HotspotOff(); changed = false; if (bad != null) throw bad; }
     async Task Tidy() { if (!changed) return; await Do(null, "Putting this PC back", "Closing the hotspot and restoring your settings.", PutBack); }
+
+    // --- the PC program (GhostlightCompanion.exe): the Destiny companion, lights and voice as a quiet background app
+    string Companion() {
+        var dir = Path.GetDirectoryName(System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName);
+        foreach (var p in new[] { Path.Combine(dir, "GhostlightCompanion.exe"), Path.Combine(dir, "GhostlightCompanion", "GhostlightCompanion.exe") })
+            if (File.Exists(p)) return p;
+        return null;
+    }
+    async Task RunOnPc() {
+        if (shots == null) {                                              // the demo skips launching and just shows the result
+            var exe = Companion();
+            if (exe == null) { Lights(0, 1, 1); await Show(null, "Run Ghostlight on this PC", new Page[] { P("The PC program, GhostlightCompanion.exe, is not next to this app. Download Ghostlight again to get it.") }, new[] { "Back" }); return; }
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "--install") { UseShellExecute = true }); }
+            catch (Exception e) { Lights(0, 1, 1); await Show(null, "Run Ghostlight on this PC", new Page[] { P(Lang.F("Windows says: {0}", e.Message)) }, new[] { "Back" }); return; }
+        }
+        Lights(1, 1, 0); await Show(null, "Ghostlight runs on this PC", new Page[] { P("It now starts with Windows and runs in the background. Its page has opened in your browser, and a *Ghostlight* shortcut is in your Start menu.") }, new[] { "Finish" });
+    }
+    async Task MyKey() {
+        while (true) {
+            bool has = keys.All().Count > 0; Lights(0, 1, 0);
+            var c = await Show(null, "My key", new Page[] { P(has ? "Your Ghost's key lives on this PC. Save a copy somewhere safe — on a new PC, restore it here. *Anyone with this file can change your Ghost.*"
+                                                                 : "This PC has no Ghost key yet. If you saved a copy when the Ghost was set up, restore it here. *Anyone with this file can change your Ghost.*") },
+                has ? new[] { "Save a copy", "Restore from a file", "Back" } : new[] { "Restore from a file", "Back" });
+            if (c == "Back" || c == "" || shots != null) return;          // in the demo, stop at the screen: a file dialog cannot be shown
+            if (c == "Save a copy") { var d = new Microsoft.Win32.SaveFileDialog { FileName = "ghostlight-key.txt", Filter = Lang.T("Text file") + "|*.txt" }; if (d.ShowDialog(this) == true) File.Copy(keys.File, d.FileName, true); }
+            else { var k = new Microsoft.Win32.OpenFileDialog { Filter = Lang.T("Key files") + "|*.txt;*.json" }; if (k.ShowDialog(this) == true) MessageBox.Show(this, keys.Import(k.FileName) > 0 ? Lang.T("Your key is ready. You can change your Ghost's firmware now.") : Lang.T("There is no Ghost key in that file."), "Ghostlight"); }
+        }
+    }
 
     // --- 1. from the original firmware to Ghostlight
     async Task Install() {

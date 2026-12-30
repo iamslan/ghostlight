@@ -27,6 +27,8 @@ The Ghost cannot hear you: like the original, which left listening to an Alexa d
 - **At your desk:** a focus timer in light, reminders, raid nights, and cheers for your Twitch channel.
 - **At home:** doorbell, laundry, the garage left open, and an AI that answers in character, through Home Assistant.
 
+Open the app and choose **Run Ghostlight on this PC**: it runs quietly in the background, starts with Windows, and opens its control page. No Python to install.
+
 ## Install it
 
 **You need** a 2017 Ghost speaker, a Windows 10 or 11 PC with Wi-Fi, a phone, and about 15 minutes.

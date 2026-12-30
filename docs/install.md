@@ -54,6 +54,14 @@ python tools/ghostota.py flash firmware/build/ghost.bin
 The Ghost checks the key and a checksum, stores the new firmware next to the old one, and the loader swaps them at the
 next start. A broken transfer changes nothing. `tools/ghost-key.json` lets its holder install any firmware: keep it private.
 
+### Back up your key, and move it to a new PC
+
+Only your key can change your Ghost's firmware over Wi-Fi, and it lives on the PC that set the Ghost up. In the app, open
+**My key** to save a copy to a file, or to restore one on another PC — open that file and this PC can change your Ghost
+again. The file (`ghostlight-key.txt`, or the tooling's `ghost-key.json`) is the key itself: keep it private, because
+whoever holds it can replace your Ghost's firmware. If you ever lose every copy, you can still re-pair over serial with
+`ghostota.py pair`, which reads the key the Ghost already holds.
+
 ## Without opening it, from the command line
 
 ```

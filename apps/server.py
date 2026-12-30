@@ -5,6 +5,8 @@
 import argparse, hmac, http.server, ipaddress, json, os, secrets, socket, socketserver, sys, threading, time
 from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+FROZEN = getattr(sys, "frozen", False); DATA = getattr(sys, "_MEIPASS", HERE)     # the page and icon live here when frozen into the companion
+import discover
 from assistant import Assistant
 from companion import Account, Companion, scene
 from desk import Desk
@@ -28,17 +30,23 @@ class Config(dict):
             os.replace(self.path + ".new", self.path)
 
 class Ghostlight:
-    def __init__(self, config, connect=Ghost, voice=None):
-        self.c, self.connect, self.ghost, self.sounds, self.lock, self.stop = config, connect, None, {}, threading.Lock(), False
+    def __init__(self, config, connect=Ghost, voice=None, exe=None):
+        self.c, self.connect, self.ghost, self.sounds, self.lock, self.stop, self.exe = config, connect, None, {}, threading.Lock(), False, exe
         self.voice, self.said = voice or Voice(config["style"], config["voices"]), ""; self.destiny = Destiny(config["bungie_key"], config["bungie_name"])
         self.account = Account(config, config.save); self.destiny.api.token = self.account.token; self.companion = Companion(self.destiny.api, self.account); self.desk = Desk(config, config.save); self.assistant = Assistant(config)
         self.sound = SoundLights(lambda: self.ghost, lambda: self.wish is None and self.painted is None); self.wish = self.painted = self.base = None; self.twitch = None; self.problem = ""; self.queue, self.more = [], threading.Condition(); self.speaker = None
         self.now = lambda: datetime.now().astimezone()
     def keep_connected(self):
+        tried = 0
         while not self.stop:
             g = self.ghost
             if g is None or g.closed:
                 self.ghost = None
+                if not self.c["ghost"]:                                    # nobody told us where the Ghost is: ask the network
+                    if time.monotonic() - tried < 20: time.sleep(1); continue
+                    tried = time.monotonic(); found = discover.find()
+                    if found: self.c["ghost"] = found; self.c.save()
+                    else: time.sleep(2); continue
                 try: self.ghost = self.connect(self.c["ghost"]); print("Connected to the Ghost, version %s." % self.ghost.info["version"])
                 except OSError: pass
             time.sleep(3)
@@ -142,7 +150,8 @@ class Ghostlight:
                 "speak_up": self.c["speak_up"], "bungie": bool(self.c["bungie_key"]), "style": self.voice.style, "styles": list(STYLES),
                 **{k: self.c[k] for k in SWITCHES}, "set": [k for k in SETUP if self.c[k]], "bungie_name": self.c["bungie_name"], "twitch": self.c["twitch"], "twitch_joined": bool(self.twitch and self.twitch.joined),
                 "focus": f and {"left": max(0, int((f["end"] - self.now()).total_seconds())), "rest": f["rest"]}, "reminders": sorted(self.c["reminders"], key=lambda r: r["at"]), "raid_nights": self.c["raid_nights"],
-                "game": {"where": c.name, "kind": c.show, "problem": self.problem, "behind": c.lag, "signed_in": self.account.signed_in}, "sound_problem": self.sound.problem}
+                "game": {"where": c.name, "kind": c.show, "problem": self.problem, "behind": c.lag, "signed_in": self.account.signed_in}, "sound_problem": self.sound.problem,
+                "on_pc": self.exe and {"autostart": __import__("onpc").autostart_on(self.exe)}}
     def do(self, what, a, here=True):
         if what == "say": self.say(str(a["text"]), bool(a.get("chime"))); return {"said": self.said}
         if what == "ask":
@@ -168,6 +177,11 @@ class Ghostlight:
         if what == "focus":
             r = self.desk.start_focus(self.now(), int(a["minutes"])) if a.get("minutes") else self.desk.stop_focus(); self.tell(r); return {"answer": r}
         if what == "forget": self.c["reminders"][:] = [r for r in self.c["reminders"] if r != a["reminder"]]; self.c.save(); return {}
+        if what in ("autostart", "quit"):
+            if not here or not self.exe: raise ValueError("That can only be done on the PC that runs Ghostlight.")
+            import onpc
+            if what == "autostart": onpc.set_autostart(bool(a["on"]), self.exe); return {}
+            threading.Thread(target=lambda: (time.sleep(0.4), os._exit(0)), daemon=True).start(); return {}
         if what in ("setup", "signin", "signout"):
             if not here: raise ValueError("Keys and accounts can only be changed on the PC that runs Ghostlight.")
             if what == "signout": self.account.forget(); return {}
@@ -182,7 +196,7 @@ class Ghostlight:
         raise LookupError(what)
 
 def handler(app):
-    page = open(os.path.join(HERE, "page.html"), encoding="utf-8").read().encode(); icon = open(os.path.join(HERE, "..", "brand", "icon.svg"), "rb").read()
+    page = open(os.path.join(DATA, "page.html"), encoding="utf-8").read().encode(); icon = open(os.path.join(DATA, "icon.svg") if FROZEN else os.path.join(HERE, "..", "brand", "icon.svg"), "rb").read()
     class H(http.server.BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"; timeout = 30; server_version = "Ghostlight"; sys_version = ""
         def log_message(self, *a): pass
@@ -231,17 +245,23 @@ def handler(app):
     return H
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True; allow_reuse_address = os.name != "nt"
 
+def serve(c, exe=None):
+    """Starts the web page and the background workers, and returns the server to run. Binding fails if one is already up."""
+    app = Ghostlight(c, exe=exe); s = Server(("0.0.0.0", c["port"]), handler(app))
+    for t in (app.keep_connected, app.watch, app.tick, app.follow): threading.Thread(target=t, daemon=True).start()
+    app.listen()
+    if c["pc_sound"]: app.sound.start()
+    where = "On your phone:         http://%s:%d/?code=%s" % (socket.gethostbyname(socket.gethostname()), c["port"], c["code"])
+    print("Ghostlight is running.\n  On this PC:            http://localhost:%d\n  %s" % (c["port"], where), flush=True)
+    return s, app
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("--ghost"); p.add_argument("--port", type=int); p.add_argument("--config", default=os.path.join(HERE, "config.json"))
     a = p.parse_args(); c = Config(a.config)
     if a.ghost: c["ghost"] = str(ipaddress.ip_address(a.ghost))
     if a.port: c["port"] = a.port
-    if not c["ghost"]: p.error("tell me the Ghost's address once: --ghost 192.168.1.50")
-    c.save(); app = Ghostlight(c); s = Server(("0.0.0.0", c["port"]), handler(app))
-    for t in (app.keep_connected, app.watch, app.tick, app.follow): threading.Thread(target=t, daemon=True).start()
-    app.listen()
-    if c["pc_sound"]: app.sound.start()
-    print("Ghostlight is running.\n  On this PC:            http://localhost:%d\n  On your phone:         http://%s:%d/?code=%s" % (c["port"], socket.gethostbyname(socket.gethostname()), c["port"], c["code"]), flush=True)
+    if not c["ghost"] and not FROZEN: p.error("tell me the Ghost's address once: --ghost 192.168.1.50  (or let it find the Ghost on its own)")
+    c.save(); s, app = serve(c)
     try: s.serve_forever()
     except KeyboardInterrupt: pass
 if __name__ == "__main__": main()

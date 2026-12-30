@@ -1,12 +1,20 @@
 # Destiny 2 and the PC program
 
+The simple way, with nothing to install: open **Ghostlight.exe** and choose **Run Ghostlight on this PC**. It puts a small
+background program in place, starts it every time you sign in to Windows, opens the control page, and adds a *Ghostlight*
+shortcut to your Start menu. No Python, no ffmpeg — they travel inside it. It finds the Ghost on your network by itself.
+
+On the page, under *On this PC*, you can turn *Start with Windows* off, or quit the program. The phone link it shows
+carries a code: do not post it. Windows may ask whether other devices may reach the program; the Ghost must, to fetch what it says.
+
+### From the source (for development)
+
 ```
 python apps/server.py --ghost 192.168.1.50
 ```
 
 Needs Python 3.9 or newer and `ffmpeg`. Voices come from Windows; elsewhere install `espeak-ng`, or `piper` with a voice file.
-It prints a link for this PC and one for your phone. The phone's link contains a code: do not post it.
-Windows may ask whether other devices may reach the program. The Ghost must, to fetch what it says.
+It prints a link for this PC and one for your phone.
 
 ## What you can ask
 

@@ -633,6 +633,46 @@ fr Un réglage de Windows n'est pas encore rétabli. Fermez Ghostlight et rouvre
 de Eine Windows-Einstellung ist noch nicht wiederhergestellt. Schließe Ghostlight und öffne es wieder: Beim Start räumt es auf.
 es Un ajuste de Windows aún no se ha restaurado. Cierra Ghostlight y vuelve a abrirlo: al arrancar lo deja todo en orden.
 
+= Run Ghostlight on this PC
+fr Lancer Ghostlight sur ce PC
+de Ghostlight auf diesem PC starten
+es Ejecutar Ghostlight en este PC
+= My key
+fr Ma clé
+de Mein Schlüssel
+es Mi clave
+= Ghostlight runs on this PC
+fr Ghostlight tourne sur ce PC
+de Ghostlight läuft auf diesem PC
+es Ghostlight funciona en este PC
+= It now starts with Windows and runs in the background. Its page has opened in your browser, and a *Ghostlight* shortcut is in your Start menu.
+fr Il démarre maintenant avec Windows et tourne en arrière-plan. Sa page s'est ouverte dans votre navigateur, et un raccourci *Ghostlight* se trouve dans le menu Démarrer.
+de Es startet jetzt mit Windows und läuft im Hintergrund. Seine Seite hat sich im Browser geöffnet, und im Startmenü liegt eine *Ghostlight*-Verknüpfung.
+es Ahora se inicia con Windows y funciona en segundo plano. Su página se ha abierto en el navegador, y hay un acceso directo *Ghostlight* en el menú Inicio.
+= The PC program, GhostlightCompanion.exe, is not next to this app. Download Ghostlight again to get it.
+fr Le programme pour PC, GhostlightCompanion.exe, n'est pas à côté de cette application. Téléchargez à nouveau Ghostlight pour l'obtenir.
+de Das PC-Programm GhostlightCompanion.exe liegt nicht neben dieser App. Laden Sie Ghostlight erneut herunter, um es zu erhalten.
+es El programa para PC, GhostlightCompanion.exe, no está junto a esta aplicación. Descarga Ghostlight de nuevo para obtenerlo.
+= Save a copy
+fr Enregistrer une copie
+de Kopie speichern
+es Guardar una copia
+= Restore from a file
+fr Restaurer depuis un fichier
+de Aus einer Datei wiederherstellen
+es Restaurar desde un archivo
+= Your Ghost's key lives on this PC. Save a copy somewhere safe — on a new PC, restore it here. *Anyone with this file can change your Ghost.*
+fr La clé de votre Spectre se trouve sur ce PC. Enregistrez-en une copie en lieu sûr — sur un nouveau PC, restaurez-la ici. *Quiconque possède ce fichier peut modifier votre Spectre.*
+de Der Schlüssel deines Geists liegt auf diesem PC. Speichere eine Kopie an einem sicheren Ort — auf einem neuen PC stellst du sie hier wieder her. *Wer diese Datei hat, kann deinen Geist ändern.*
+es La clave de tu Espectro está en este PC. Guarda una copia en un lugar seguro — en un PC nuevo, restáurala aquí. *Cualquiera que tenga este archivo puede cambiar tu Espectro.*
+= This PC has no Ghost key yet. If you saved a copy when the Ghost was set up, restore it here. *Anyone with this file can change your Ghost.*
+fr Ce PC n'a pas encore de clé de Spectre. Si vous en avez enregistré une copie lors de la configuration, restaurez-la ici. *Quiconque possède ce fichier peut modifier votre Spectre.*
+de Dieser PC hat noch keinen Geist-Schlüssel. Wenn du beim Einrichten eine Kopie gespeichert hast, stelle sie hier wieder her. *Wer diese Datei hat, kann deinen Geist ändern.*
+es Este PC aún no tiene clave de Espectro. Si guardaste una copia al configurarlo, restáurala aquí. *Cualquiera que tenga este archivo puede cambiar tu Espectro.*
+= Your key is ready. You can change your Ghost's firmware now.
+fr Votre clé est prête. Vous pouvez maintenant modifier le firmware de votre Spectre.
+de Dein Schlüssel ist bereit. Du kannst jetzt die Firmware deines Geists ändern.
+es Tu clave está lista. Ahora puedes cambiar el firmware de tu Espectro.
 # --- the web page
 = Lights
 fr Lumières
@@ -1034,3 +1074,27 @@ es Tu partida está oculta por tus ajustes de privacidad en bungie.net. Iniciar 
 fr Aucun Gardien ne porte ce nom Bungie.
 de Es gibt keinen Hüter mit diesem Bungie-Namen.
 es No hay ningún guardián con ese nombre de Bungie.
+= On this PC
+fr Sur ce PC
+de Auf diesem PC
+es En este PC
+= Ghostlight runs quietly in the background and answers on this address.
+fr Ghostlight tourne discrètement en arrière-plan et répond à cette adresse.
+de Ghostlight läuft unauffällig im Hintergrund und antwortet unter dieser Adresse.
+es Ghostlight funciona discretamente en segundo plano y responde en esta dirección.
+= Start with Windows
+fr Démarrer avec Windows
+de Mit Windows starten
+es Iniciar con Windows
+= Opens by itself each time you sign in.
+fr S'ouvre tout seul à chaque connexion.
+de Öffnet sich bei jeder Anmeldung von selbst.
+es Se abre solo cada vez que inicias sesión.
+= Quit Ghostlight
+fr Quitter Ghostlight
+de Ghostlight beenden
+es Salir de Ghostlight
+= Ghostlight has stopped on this PC.
+fr Ghostlight s'est arrêté sur ce PC.
+de Ghostlight wurde auf diesem PC beendet.
+es Ghostlight se ha detenido en este PC.

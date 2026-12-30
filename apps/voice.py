@@ -46,7 +46,7 @@ def speak(text, style="ghost", name=None, lang=None):
         (_windows if os.name == "nt" else _other)(text, lang, raw, name)
         fx = EFFECT.format(**STYLES[style]) if STYLES[style] else "aresample=%d" % RATE
         # the short silence gives the sound chip time to open up, and the lights time to fall back
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-filter_complex", fx + ",adelay=120:all=1,apad=pad_dur=0.25", "-ac", "1", "-ar", str(RATE),
+        subprocess.run([os.environ.get("GHOST_FFMPEG", "ffmpeg"), "-v", "error", "-y", "-i", raw, "-filter_complex", fx + ",adelay=120:all=1,apad=pad_dur=0.25", "-ac", "1", "-ar", str(RATE),
                         "-c:a", "pcm_s16le", "-map_metadata", "-1", "-fflags", "+bitexact", out], check=True, capture_output=True, timeout=60)
         return open(out, "rb").read()
 
