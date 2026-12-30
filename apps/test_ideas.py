@@ -61,6 +61,25 @@ g.friends = [{"bungieGlobalDisplayName": "Ana", "onlineStatus": 1}, {"bungieGlob
 hidden = Companion(Bungie("k", "Me#0001", lambda p, b: {"ErrorCode": 1, "Response": [{"membershipType": 3, "membershipId": "9"}] if "Search" in p else {}}), acc)
 try: hidden.look(T0); ok("hidden profile", False)
 except LookupError as e: ok("hidden profile", "privacy" in str(e))
+# a transient Bungie error must not lose an arrival or leave a debrief owed for ever
+boom = [True]; g2 = Game()
+def flaky(path, body):
+    if "ActivityDefinition/1/" in path and boom[0]: boom[0] = False; raise OSError("Bungie hiccup")
+    return g2(path, body)
+co2 = Companion(Bungie("k", "Me#0001", flaky), Account(conf()))
+g2.h, g2.began = ORBIT, at(1); co2.look(at(1)); g2.h, g2.began = 1, at(2)
+try: co2.look(at(2)); landed = False
+except OSError: landed = True
+ok("a failed lookup keeps the old place", landed and co2.where[1] == ORBIT)
+r = co2.look(at(3)); ok("the arrival still comes on the next look", r and r[0].startswith("The Glass Vault") and co2.show == "raid")
+boom2 = [True]; g3 = Game()
+def flaky2(path, body):
+    if "Stats/Activities" in path and boom2[0]: raise OSError("Bungie hiccup")
+    return g3(path, body)
+co3 = Companion(Bungie("k", "Me#0001", flaky2), Account(conf()))
+g3.h, g3.began = 1, at(0); co3.look(at(0)); g3.h, g3.began = ORBIT, at(5); co3.look(at(5))
+ok("a failing debrief neither crashes nor forgets it is owed", isinstance(co3.look(at(10)), list) and co3.owed is not None)
+ok("owing clears once its window passes", co3.look(at(20)) == [] and co3.owed is None)
 
 # --- signing in
 posts = []; acc = Account(conf(), post=lambda f: posts.append(f) or {"access_token": "A%d" % len(posts), "expires_in": 3600, "refresh_token": "R%d" % len(posts)}); link = acc.link()
@@ -80,6 +99,8 @@ ok("a reminder's own words are not a command", "remind you" in d2.answer("remind
 d2.start_focus(L, 25); d2.answer("remind me in 10 minutes to stop the oven timer", L)
 ok("'stop the timer' inside a reminder leaves focus alone", d2.focus is not None and len(d2.c["reminders"]) == 3)
 r0 = d2.answer("remind me in 0 minutes to stretch", L); ok("no-time reminder is refused, not a crash", isinstance(r0, str) and "remind you" not in r0 and len(d2.c["reminders"]) == 3)
+ok("a decimal number of hours is read whole", d2.answer("remind me in 1.5 hours to log off", L) == "I'll remind you at 17:30.")
+d2.answer("focus for 1.5 hours", L); ok("a decimal focus length too", d2.focus["minutes"] == 90)
 from twitch import Twitch
 ok("a channel URL with a trailing slash still works", Twitch("https://twitch.tv/MyStream/", lambda t: None).channel == "mystream")
 c["raid_nights"] = [{"day": "tuesday", "time": "21:00"}, {"day": "?", "time": "x"}]; ok("raid night", [d.raid(m(a), m(a - 1)) for a in (269, 270, 271, 300, 301)] == [None, "soon", None, "now", None])

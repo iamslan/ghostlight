@@ -71,16 +71,20 @@ class Companion:
         char, a = max(data.items(), key=lambda x: x[1].get("dateActivityStarted", "")); h = a.get("currentActivityHash") or 0
         out = []; began = a.get("dateActivityStarted", ""); here = (char, h, began) if h else None
         if here != self.where:
+            d = self.api.define("Activity", h) if h and h != ORBIT else None   # fetch the name before we change any state, so a failure here leaves the arrival to be caught next time
             if self.where and self.where[1] != ORBIT and self.fought: self.owed = {"char": self.where[0], "began": self.where[2], "until": now + timedelta(minutes=8)}
             self.where, self.fought, self.name = here, False, None
             if not h: self.show = None
             elif h == ORBIT: self.show, self.name = "orbit", "Orbit"; out += self.warnings(p, char, now)
             else:
-                d = self.api.define("Activity", h); modes = a.get("currentActivityModeTypes") or d.get("activityModeTypes") or []; self.show = kind(modes); self.fought = self.show != "calm"
+                modes = a.get("currentActivityModeTypes") or d.get("activityModeTypes") or []; self.show = kind(modes); self.fought = self.show != "calm"
                 n = d.get("displayProperties", {}).get("name") or ""; self.name = n or "Somewhere unknown"
                 if n and not self.first and self.show != "calm": out.append(random.choice(ARRIVE[self.show]).format(name=n.split(":")[0].strip()))
         self.first = False
-        if self.owed: out += self.debrief(now)
+        if self.owed:
+            try: out += self.debrief(now)
+            except Exception:                                                  # a report that won't load must not drop the rest, nor keep us owing a debrief for ever
+                if self.owed and now > self.owed["until"]: self.owed = None
         return out
     def debrief(self, now):
         o = self.owed; t, i = self.me()

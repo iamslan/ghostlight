@@ -7,15 +7,15 @@ import re, threading
 from datetime import datetime, timedelta
 
 WORDS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "ten": 10, "fifteen": 15, "twenty": 20, "twenty five": 25, "thirty": 30, "forty five": 45, "fifty": 50}
-NUMBER = r"(\d{1,4}|" + "|".join(sorted((w.replace(" ", "[ -]") for w in WORDS), key=len, reverse=True)) + r")"
+NUMBER = r"(\d{1,4}(?:\.\d+)?|" + "|".join(sorted((w.replace(" ", "[ -]") for w in WORDS), key=len, reverse=True)) + r")"
 DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
-def number(s): return int(s) if s.isdigit() else WORDS[s.replace("-", " ")]
+def number(s): return float(s) if s.replace(".", "", 1).isdigit() else WORDS[s.replace("-", " ")]
 def length(q):
     """'an hour', '25 minutes', '1 hour and 30 minutes' as minutes, or None"""
     if re.search(r"\bhalf an hour\b", q): return 30
     m = 0
     for n, u in re.findall(r"\b" + NUMBER + r"[ -]*(hours?|h|minutes?|mins?|m)\b", q): m += number(n) * (60 if u[0] == "h" else 1)
-    return m or None
+    return round(m) or None
 def minutes(n): return "%d minute%s" % (n, "" if n == 1 else "s")
 
 class Desk:
