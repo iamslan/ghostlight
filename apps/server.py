@@ -85,6 +85,7 @@ class Ghostlight:
                 end, text = self.queue[0]
             if time.monotonic() < end:
                 try: self.say(text, True)
+                except FileNotFoundError as e: print("The voice needs ffmpeg, which was not found; dropping the line:", e)   # a missing program will not appear: do not retry it forever
                 except (ConnectionError, OSError): time.sleep(1); continue
                 except Exception as e: print("Could not say it:", repr(e)[:200])
                 time.sleep(0.6); g = self.ghost
@@ -101,6 +102,7 @@ class Ghostlight:
                 except NoKey: self.problem = "Following your game needs a Bungie key."
                 except LookupError as e: self.problem = str(e) if " " in str(e) else "Bungie's answer made no sense."; wait = pause * 4
                 except (OSError, ValueError, TypeError, AttributeError) as e: self.problem = str(e) + "." if str(e).startswith("Bungie") else "Bungie does not answer."; wait = pause * 4
+                except Exception: self.problem = "Bungie does not answer."; wait = pause * 4      # a cut-off reply or the like must not kill this thread
             elif self.companion.where or self.companion.show: self.companion.reset()
             time.sleep(wait)
     def lights_wanted(self, now):

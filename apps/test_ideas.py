@@ -75,15 +75,23 @@ c = conf(); d = Desk(c); L = datetime(2027, 1, 5, 16, 0).astimezone(); m = lambd
 d.answer("focus for half an hour", L); ok("focus", d.left(m(15)) == .5 and d.tick(m(29)) == [] and "30 minutes done" in d.tick(m(30))[0] and d.left(m(31)) is None and "Break's over" in d.tick(m(35))[0] and d.focus is None)
 ok("reminders", d.answer("Remind me in 10 minutes to check the oven", L) == "I'll remind you at 16:10." and d.answer("remind me at 9 am to run", L) == "I'll remind you tomorrow at 09:00." and d.tick(m(9)) == [] and d.tick(m(10)) == ["Reminder, Guardian: check the oven."] and len(c["reminders"]) == 1)
 ok("bad times", "know that time" in d.answer("remind me at 27:00 to x", L) and "When" in d.answer("remind me", L) and d.answer("turn on the kitchen lights", L) is None)
+d2 = Desk(conf()); d2.answer("remind me at 18:00 to call Ana", L)
+ok("a reminder's own words are not a command", "remind you" in d2.answer("remind me at 18:30 to delete the old reminder", L) and len(d2.c["reminders"]) == 2)
+d2.start_focus(L, 25); d2.answer("remind me in 10 minutes to stop the oven timer", L)
+ok("'stop the timer' inside a reminder leaves focus alone", d2.focus is not None and len(d2.c["reminders"]) == 3)
+r0 = d2.answer("remind me in 0 minutes to stretch", L); ok("no-time reminder is refused, not a crash", isinstance(r0, str) and "remind you" not in r0 and len(d2.c["reminders"]) == 3)
+from twitch import Twitch
+ok("a channel URL with a trailing slash still works", Twitch("https://twitch.tv/MyStream/", lambda t: None).channel == "mystream")
 c["raid_nights"] = [{"day": "tuesday", "time": "21:00"}, {"day": "?", "time": "x"}]; ok("raid night", [d.raid(m(a), m(a - 1)) for a in (269, 270, 271, 300, 301)] == [None, "soon", None, "now", None])
 
 # --- Twitch
 P = lambda s: (lambda r: r and r[0])(TW.react(*TW.parse(s)))
 ok("Twitch events", P("@msg-id=raid;msg-param-displayName=Ana_B;msg-param-viewerCount=42 :tmi.twitch.tv USERNOTICE #x") == "Incoming! Ana B is raiding with 42 Guardians." and "month 7" in P("@msg-id=resub;display-name=Bo;msg-param-cumulative-months=7 :tmi.twitch.tv USERNOTICE #x :hi") and "100 bits" in P("@bits=100;display-name=Bo :bo!bo@bo PRIVMSG #x :cheer100"))
 ok("chat only when asked, and cleaned", P(":bo!b@b PRIVMSG #x :hello") is None and P(":bo!b@b PRIVMSG #x :!ghost look at https://bad.example/x noooooooooo") == "bo says: look at a link nooo" and P(":bo!b@b PRIVMSG #x :!ghost http://a.com") == "bo says: a link")
-heard = []; t = TW.Twitch("https://twitch.tv/Some_One", heard.append, pause=99); L1 = TW.parse(":bo!b@b PRIVMSG #x :!ghost hi")
+heard = []; t = TW.Twitch("https://twitch.tv/Some_One", heard.append, pause=99); t.on = True; L1 = TW.parse(":bo!b@b PRIVMSG #x :!ghost hi")
 for _ in range(5): t.on_line(*L1)
-ok("chat cannot flood", heard == ["bo says: hi"] and t.channel == "some_one"); R = __import__("random").Random(2)
+t.on = False; t.on_line(*L1)
+ok("chat cannot flood, and stops when told", heard == ["bo says: hi"] and t.channel == "some_one"); R = __import__("random").Random(2)
 for _ in range(3000): TW.react(*TW.parse("".join(R.choice("@:;= !#abPRIVMSGUSERNOTICE\\\n\x00é1") for _ in range(R.randrange(60)))))
 ok("3000 broken lines", True)
 

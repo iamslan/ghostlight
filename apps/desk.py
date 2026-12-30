@@ -41,20 +41,24 @@ class Desk:
     def answer(self, text, now):
         """The answer, or None when the question is not about time keeping."""
         t = text.strip(); q = re.sub(r"[?!.,]+(\s|$)", " ", t.lower()).strip()
-        if re.search(r"\b(stop|end|cancel)\b.*\b(focus\w*|timer)\b", q): return self.stop_focus()
-        if re.search(r"\b(focus|pomodoro)\b", q) and not re.search(r"\bremind\b", q): return self.start_focus(now, length(q) or 25)
-        if re.search(r"\b(forget|clear|cancel|delete)\b.*\breminders?\b", q):
-            with self.lock: self.c["reminders"].clear(); self.save()
-            return "All reminders forgotten."
-        if re.search(r"\b(what|which|list|my)\b.*\breminders\b", q):
-            with self.lock: r = sorted(self.c["reminders"], key=lambda x: x["at"])
-            return "You have no reminders." if not r else "You have %d: " % len(r) + "; ".join("%s at %s" % (x["what"], datetime.fromisoformat(x["at"]).strftime("%H:%M")) for x in r[:5]) + "."
-        m = re.match(r"(?i)\s*(?:please\s+)?(?:remind me|set a timer)\b(.*)$", t, re.S)
-        if not m: return None
+        m = re.match(r"(?i)\s*(?:please\s+)?(?:remind me|set a timer)\b(.*)$", t, re.S)   # the words after this are the reminder itself, so they are read before any command
+        if not m:
+            if re.search(r"\b(stop|end|cancel)\b.*\b(focus\w*|timer)\b", q): return self.stop_focus()
+            if re.search(r"\b(focus|pomodoro)\b", q): return self.start_focus(now, length(q) or 25)
+            if re.search(r"\b(forget|clear|cancel|delete)\b.*\breminders?\b", q):
+                with self.lock: self.c["reminders"].clear(); self.save()
+                return "All reminders forgotten."
+            if re.search(r"\b(what|which|list|my)\b.*\breminders\b", q):
+                with self.lock: r = sorted(self.c["reminders"], key=lambda x: x["at"])
+                return "You have no reminders." if not r else "You have %d: " % len(r) + "; ".join("%s at %s" % (x["what"], datetime.fromisoformat(x["at"]).strftime("%H:%M")) for x in r[:5]) + "."
+            return None
         rest = m[1]; when = None
         a = re.search(r"(?i)\bat (\d{1,2})(?:[:h.](\d{2}))?\s*(am|pm)?\b", rest)
         b = re.search(r"(?i)\b(?:in|for) (half an hour|" + NUMBER + r"[ -]*(?:hours?|h|minutes?|mins?|m)\b(?: and " + NUMBER + r" (?:minutes?|mins?))?)", rest)
-        if b: when, cut = now + timedelta(minutes=length(b[1].lower())), b
+        if b:
+            mins = length(b[1].lower())
+            if not mins: return "That's no time at all, Guardian. Try: remind me in ten minutes to stretch."
+            when, cut = now + timedelta(minutes=mins), b
         elif a:
             h, mi = int(a[1]), int(a[2] or 0)
             if a[3]: h = h % 12 + (12 if a[3].lower() == "pm" else 0)

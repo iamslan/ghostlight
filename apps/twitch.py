@@ -38,13 +38,15 @@ def react(tags, who, command, p):
 
 class Twitch:
     def __init__(self, channel, tell, chat=True, pause=15, connect=None):
-        self.channel = re.sub(r"[^a-z0-9_]", "", channel.lower().rsplit("/", 1)[-1])[:25]; self.tell, self.chat, self.pause = tell, chat, pause
+        self.channel = re.sub(r"[^a-z0-9_]", "", channel.lower().rstrip("/").rsplit("/", 1)[-1])[:25]; self.tell, self.chat, self.pause = tell, chat, pause
         self.connect = connect or self._connect; self.on, self.joined, self.last, self.s = False, False, -1e9, None
     def _connect(self): return ssl.create_default_context().wrap_socket(socket.create_connection(("irc.chat.twitch.tv", 6697), 15), server_hostname="irc.chat.twitch.tv")
     def start(self): self.on = True; threading.Thread(target=self._run, daemon=True).start()
     def stop(self):
-        self.on = self.joined = False
-        try: self.s and self.s.close()
+        self.on = self.joined = False; s = self.s
+        try: s and s.shutdown(socket.SHUT_RDWR)      # wake the blocked read so the old channel is dropped at once
+        except OSError: pass
+        try: s and s.close()
         except OSError: pass
     def _run(self):
         wait = 2
@@ -67,6 +69,7 @@ class Twitch:
                 except OSError: pass
             if self.on: time.sleep(wait); wait = min(120, wait * 2)
     def on_line(self, tags, who, command, p):
+        if not self.on: return                        # a line that arrived as we were told to stop is not spoken
         r = react(tags, who, command, p)
         if not r: return
         text, event = r
