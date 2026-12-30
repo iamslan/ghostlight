@@ -4,32 +4,54 @@ ghost() has its lights where the real ones are: four outer lights, the eye, and 
 import os
 H = os.path.dirname(os.path.abspath(__file__))
 INK, PAPER, BLUE, WHITE, RED = "#26282C", "#F1F3F6", "#5B78FF", "#EAF0FF", "#F0332F"
-HALF = """<path fill="url(#g-back)" d="M506 94 L540 68 H596 Q600 68 601 72 L622 160 L560 150Z"/><path d="M536 72 L598 104" class="g-seam"/>
-<path fill="url(#g-cone)" d="M612 153 L775 259 Q778 261 778 265 V274 L771 279 V292 H600Z"/><path d="M640 182 L764 268 M770 279 H640" class="g-seam"/>
-<path fill="#26272A" d="M396 62 L383 214 L402 226 L412 180Z"/>
-<path fill="url(#g-fin)" d="M396 62 Q398 53 407 52 L441 51 Q445 51 449 54 L622 158 L606 184 L494 238 L468 222 L399 186Z"/>
-<path d="M409 162 L516 95 M447 187 L562 128 M402 84 L449 57 M412 79 L441 63 M548 196 L596 152" class="g-seam"/>
-<path fill="url(#g-mid)" d="M494 238 L606 180 L640 178 L646 296 H508 L503 252Z"/><path d="M520 262 L586 232 M600 262 H646" class="g-seam"/>
-<path fill="url(#g-wing)" d="M345 187 L397 215 L392 296 H235 V286 H222 V264 H234 L240 240Z"/><path d="M262 262 L356 214 M372 206 L366 284" class="g-seam"/>
-<path fill="#1B1C1F" d="M235 287 H396 V296 H235Z M508 285 H650 V296 H508Z"/><path fill="#55575C" d="M238 292 H396 V296 H238Z M508 291 H640 V296 H508Z"/>
-<path fill="url(#g-pod)" d="M232 249 L245 230 L298 199 L336 188 L348 195 L351 212 L313 240 L268 254Z"/>
-<path fill="url(#g-pod)" d="M583 208 L594 193 L640 178 L668 188 L678 212 L672 238 L650 250 L600 249 L582 232Z"/><path d="M646 184 L654 248 M664 196 L648 204 M672 222 L652 226" class="g-seam"/>"""
-DEFS = """<defs>%s<style>.g-seam{fill:none;stroke:#232427;stroke-width:2}.g-off{fill:#4C5057}</style><filter id="g-glow" x="-150%%" y="-150%%" width="400%%" height="400%%"><feGaussianBlur stdDeviation="13"/></filter></defs>""" % "".join(
-    '<linearGradient id="g-%s" x1="%s" y1="%s" x2="%s" y2="%s"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>' % x for x in
-    (("fin", 0, 0, .5, 1, "#5E6065", "#3E4044"), ("cone", 0, 0, 1, 1, "#55575C", "#37393D"), ("mid", 0, 0, 0, 1, "#4B4D52", "#3A3C40"), ("wing", 0, 0, 0, 1, "#54565B", "#3B3D41"), ("back", 0, 0, 1, 1, "#47494D", "#2C2E31"), ("pod", 0, 0, 1, 1, "#3C3E42", "#26282B")))
-CORE = '<path fill="#1A1B1E" d="M384 190 L470 200 L530 236 V356 L470 392 L384 402Z"/><path fill="url(#g-cone)" d="M612 250 H764 V342 H612Z"/>'
-PILL = '<rect x="272" y="218" width="52" height="13" rx="6.5" transform="rotate(-27 298 224.5)"/>'; ROUND = '<path d="M594 203 h15 l7 8 v11 l-7 9 h-15 l-6 -9 v-11z"/>'
-OUTER = PILL + ROUND + '<g transform="matrix(1 0 0 -1 0 592)">' + PILL + ROUND + "</g>"
-EYE = '<path fill-rule="evenodd" d="M443 250 L409 288 Q404 296 409 304 L443 342 V314.5 A19 19 0 0 1 443 277.5Z M451 250 L485 288 Q490 296 485 304 L451 342 V314.5 A19 19 0 0 0 451 277.5Z"/><circle cx="447" cy="296" r="12"/>'
-DOT = '<circle cx="442" cy="210" r="6.5"/>'
+# name: direction of the light on that face, from, to
+SHADES = {"wing": (0, 0, .6, 1, "#66676C", "#4C4D51"), "wing2": (.3, 0, .5, 1, "#46474B", "#5E5F64"), "cone": (0, 0, 1, .7, "#4A4B4F", "#606166"), "cone2": (0, 1, 1, 0, "#46474B", "#5E5F64"),
+          "side": (0, 1, .5, 0, "#4C4D51", "#5F6065"), "side2": (0, 0, .6, 1, "#57585D", "#48494D"), "mid": (0, 1, .8, 0, "#343539", "#424347"), "mid2": (0, 0, .8, 1, "#414246", "#303135"),
+          "back": (0, 0, .6, 1, "#55565A", "#3D3E42"), "back2": (0, 0, .3, 1, "#3C3D41", "#28292C"), "edge": (0, 0, 0, 1, "#8A8B90", "#5C5D62"), "pod": (0, 0, .4, 1, "#66676D", "#48494E"), "pod2": (0, 0, .3, 1, "#4B4C51", "#64656B"), "under": (0, 0, 0, 1, "#2B2C2F", "#232427"),
+          "inner": (0, 0, 1, 0, "#3A3B3F", "#121315"), "hole": (0, 0, 0, 1, "#2A2B2F", "#0E0F11"), "rod": (0, 0, 0, 1, "#707177", "#2E2F33"), "ring": (0, 0, .9, 1, "#A6A8AE", "#2A2B2F"), "block": (0, 0, 1, 1, "#0B0C0D", "#3B3C40")}
+# every face of the speaker: shade, outline. Back to front.
+FACES = (
+    ("edge", "582,66 590,69 594,76 622,162 608,158 578,70"), ("back", "508,90 541,70 545,69 581,67 609,158 560,130"),                       # upper back fin
+    ("back2", "610,434 591,511 554,512 520,493 560,450"), ("back", "622,424 599,505 596,510 590,512 611,432"),                               # lower back fin
+    ("edge", "612,152 774,255 778,260 778,277 768,277 768,264 616,168"), ("cone", "606,155 768,263 768,277 640,280 600,240"),               # rear point, upper
+    ("cone2", "640,301 768,299 768,315 622,413 600,340"), ("back", "768,299 778,299 778,315 775,320 622,424 616,414 768,314"),              # rear point, lower
+    ("mid", "636,277 766,277 766,300 636,301"),                                                                                               # the groove at the end
+    ("inner", "312,284 396,230 396,362 312,312"), ("mid2", "234,287 313,287 313,311 234,311"),                                              # left groove
+    ("side", "222,272 238,262 345,196 383,168 390,190 395,233 313,286 222,288"), ("side2", "223,311 313,311 397,359 394,396 389,421 340,398 238,338 223,329"),
+    ("edge", "395,60 398,55 404,80 404,174 398,178 394,214 384,168 390,120"), ("back", "397,360 404,421 408,536 403,522 393,446 389,421 394,396"),
+    ("hole", "398,176 412,178 500,228 509,284 509,310 502,361 415,421 404,421 396,358 394,232"),                                              # the socket around the eye
+    ("wing", "396,62 399,55 405,53 440,51 446,52 608,155 500,228 411,178 401,174 400,90"),                                                  # upper front fin
+    ("wing2", "502,360 624,424 522,494 459,540 453,541 416,540 408,535 404,422 415,420"),                                                    # lower front fin
+    ("mid", "500,228 608,155 646,200 646,281 509,284 503,242"), ("mid2", "509,310 646,307 646,350 622,424 502,360 507,330"),                # beside the eye
+    ("hole", "509,283 646,281 646,307 509,310"), ("rod", "518,287 607,286 607,295 518,295"), ("rod", "518,296 607,295 607,304 518,305"), ("mid", "607,283 646,282 646,306 607,305"),
+    ("cone", "614,280 643,261 648,268 648,280"), ("mid2", "614,308 648,306 648,320 643,325"),
+    ("rod", "234,289 312,289 312,297 234,297"), ("rod", "234,299 312,299 312,308 234,308"),
+    ("under", "235,252 239,258 288,258 341,223 341,212 286,250"), ("under", "236,342 240,338 283,338 296,342 344,370 343,378 292,348"),               # shadows of the lamp housings
+    ("pod", "231,246 251,232 270,227 291,215 295,205 314,193 331,189 338,193 341,208 339,218 286,254 239,255 234,252"),
+    ("pod2", "232,350 237,341 281,341 293,345 338,369 343,378 344,394 333,403 319,400 297,388 271,369 242,361 233,355"),
+    ("under", "581,212 599,188 620,178 600,247 581,247"), ("under", "581,342 585,335 645,335 678,342 677,350 600,396 582,375"), ("under", "581,238 587,248 646,249 678,238 672,232"),
+    ("pod", "583,212 600,190 620,179 655,178 664,195 660,201 663,214 671,221 677,236 648,247 640,245 588,245 582,238"),
+    ("pod2", "583,342 588,338 640,338 677,344 673,365 665,386 660,404 645,405 624,404 600,394 584,374"))
+LINES = {"dark": "M405 152 L422 162 L518 101 M421 90 L446 75 M530 208 L570 182 M384 192 L388 214 M390 378 L389 400 M662 194.500 L768 263 M663 385.500 L768 315 M580 72 L607 154 M432 504 L457 517 M530 378 L577 403 M646 183 L650 190 M661 219 L667 226 M664 362 L672 360 M651 399 L656 395 M766 278 V299 M404 443 L417 441 L430 431 L458 446",
+         "light": "M406 78 L443 53 M400 96 L457 60 M460 204 L568 133 M448 53 L606 154 M500 228 L606 156 M314 285 L394 233 M314 311 L396 358 M416 420 L501 361 L612 420 M462 387 L575 452 M407 497 L425 503 L470 526 M407 513 L458 539 M524 492 L622 425 M614 280 L643 261 M510 283 H640 M510 310 L640 307 M650 279 H764 M640 244 L676 235 M632 199 L660 199 M594 196 L620 180 H654 M590 339 H640 L676 345 M646 383 L664 386"}
+def poly(f, pts): return '<path fill="url(#g-%s)" d="M%sZ"/>' % (f, pts.replace(" ", "L"))
+BASE = "M399 58 L442 54 L506 93 L543 72 L585 70 L616 156 L774 260 V276 H766 V300 H774 V314 L622 421 L596 508 L554 509 L522 491 L457 537 L410 535 L391 419 L340 396 L240 338 L225 328 V312 H236 V287 H224 V273 L340 200 L384 170Z"
+BODY = '<path fill="#35363A" d="%s"/>' % BASE + "".join(poly(*f) for f in FACES) + '<path class="g-dark" d="%s"/><path class="g-light" d="%s"/>' % (LINES["dark"], LINES["light"])
+SOCKET = """<path fill="url(#g-block)" d="M400 250 Q420 230 446 230 Q480 230 498 246 L507 292 L503 350 Q502 358 494 358 H404 Q397 358 396 350 L394 268Z"/><ellipse cx="447" cy="380" rx="25" ry="8" fill="#0A0B0C"/><path class="g-light" d="M430 375 Q447 370 464 375"/>
+<circle cx="445" cy="295" r="60" fill="#0C0D0E"/><circle cx="445" cy="295" r="58" fill="none" stroke="url(#g-ring)" stroke-width="3.5"/><circle cx="445" cy="295" r="53" fill="none" stroke="#3E4045" stroke-width="2"/><circle cx="445" cy="295" r="49" fill="#1B1C20"/>"""
+DEFS = """<defs>%s<style>.g-dark,.g-light{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.g-dark{stroke:#1E1F22;opacity:.8}.g-light{stroke:#A9ABB1;opacity:.42}.g-off{fill:#8D939E}</style><filter id="g-glow" x="-150%%" y="-150%%" width="400%%" height="400%%"><feGaussianBlur stdDeviation="11"/></filter></defs>""" % "".join(
+    '<linearGradient id="g-%s" x1="%s" y1="%s" x2="%s" y2="%s"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>' % ((n,) + v) for n, v in SHADES.items())
+OUTER = '<path d="M276 230.500 L314 211.500 Q321 211 319 218 L281 239 Q272 241 276 230.500Z"/><path d="M280 356 L321 374 Q326 379 319 381 L277 363 Q273 356 280 356Z"/><path d="M598 202 H608 L613 208 V221 L607 227 H598 L593 221 V208Z"/><path d="M600 351 H614 L619 357 L615 378 L609 382 L598 377 L596 357Z"/>'
+EYE = '<path fill-rule="evenodd" d="M439 249 H452 L486 281 V301 L452 341 H441 L410 303 V283Z M444 249 V272 H448 V249Z M444 316 V341 H448 V316Z M446 272 L466 294 L446 316 L426 294Z"/><circle cx="446" cy="294" r="11.5"/>'
+DOT = '<circle cx="442" cy="212" r="5.5"/>'
 def lamp(name, label, shape, color, extra=""): return '<g class="lamp" data-n="%s" aria-label="%s" style="--c:%s"%s><g class="halo" filter="url(#g-glow)">%s</g><g class="g-off">%s</g><g class="lit">%s</g></g>' % (name, label, color, extra, shape, shape, shape)
 def ghost(on=True, extra=""):
     lights = lamp("Outer lights", "Outer lights", OUTER, BLUE, extra) + lamp("Inner light", "Inner light, the eye", EYE, BLUE, extra) + lamp("Red light", "Red light, above the eye", DOT, RED, extra)
     look = "<style>.lit{fill:%s}.halo{fill:var(--c)}.lamp:last-of-type .lit{fill:%s}</style>" % (WHITE, RED) if on else ""
-    return DEFS + look + CORE + HALF + '<g transform="matrix(1 0 0 -1 0 592)">' + HALF + '</g><path fill="#000" opacity=".16" d="M383 378 L399 406 L396 530 Q398 539 407 540 L441 541 L449 538 L622 434 L606 408 L494 354 L468 370Z"/><path fill="#111214" d="M418 219 H478 L502 252 V340 L478 373 H418 L394 340 V252Z"/><path fill="none" stroke="#3B3D42" stroke-width="2.5" d="M418 219 H478 L502 252"/><circle cx="447" cy="296" r="50" fill="#08090A" stroke="#33353A" stroke-width="3"/>' + lights
+    return DEFS + look + BODY + SOCKET + lights
 VIEW = "205 35 590 522"
 # the logo: the same outline seen small, only its lights left on
-SMALL = "M396 58 L449 53 L540 106 L598 68 L620 158 L778 262 V330 L620 434 L598 524 L540 486 L449 539 L396 534 L372 392 L345 405 L235 345 V247 L345 187 L372 200Z"
+SMALL = "M399 57 L442 53 L506 92 L543 71 L585 69 L616 154 L776 258 V318 L622 422 L596 510 L554 510 L522 493 L457 539 L410 537 L391 421 L340 398 L224 329 V272 L340 193 L384 168Z"
 def mark(shell, light=WHITE): return '<path d="%s" fill="%s" stroke="%s" stroke-width="14" stroke-linejoin="round"/><g fill="%s"><path d="M447 226 L502 296 L447 366 L392 296Z"/>%s</g><circle cx="447" cy="296" r="17" fill="%s"/>' % (SMALL, shell, shell, light, OUTER, shell)
 LETTERS = {"G": (7.4, ["7.2,1.6 5.6,0 2,0 0,2.2 0,7.8 2,10 7.4,10 7.4,5.4 4.6,5.4"]), "H": (6.8, ["0,0 0,10", "6.8,0 6.8,10", "0,5 6.8,5"]), "O": (7.6, ["2,0 5.6,0 7.6,2.2 7.6,7.8 5.6,10 2,10 0,7.8 0,2.2 2,0 3,0"]),
            "S": (6.6, ["6.4,1.4 5,0 1.7,0 0,1.6 0,3.4 1.6,5 5,5 6.6,6.6 6.6,8.4 5,10 1.5,10 0,8.6"]), "T": (7, ["0,0 7,0", "3.5,0 3.5,10"]), "L": (5.2, ["0,0 0,10 5.2,10"]), "I": (0, ["0,0 0,10"])}
