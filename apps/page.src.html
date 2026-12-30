@@ -23,7 +23,12 @@ button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid 
 .tabs{display:flex;gap:4px;flex-wrap:wrap}.tabs button{white-space:nowrap;background:none;border:0;border-bottom:3px solid transparent;padding:6px 2px;margin-right:12px;color:var(--soft);cursor:pointer}.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--c)}
 .fx button{background:var(--chip);border:0;border-radius:3px;padding:6px 12px;color:var(--ink);cursor:pointer;margin:0;border-bottom:0}.fx button[aria-pressed=true]{background:var(--wave);color:#fff}
 input[type=range]{width:100%;accent-color:var(--wave);height:28px}
-main{padding:56px clamp(20px,5vw,72px);display:grid;gap:44px;align-content:start;max-width:780px}
+main{padding:40px clamp(20px,5vw,72px) 56px;display:grid;gap:28px;align-content:start;max-width:780px}
+/* the main column is split into a few named views, so it is never one long scroll */
+.views{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:1}
+.views button{font:600 1.05rem/1.2 var(--head);letter-spacing:.01em;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:12px 2px;margin-right:26px;color:var(--soft);cursor:pointer}
+.views button[aria-selected=true]{color:var(--ink);border-color:var(--wave)}.views button:hover{color:var(--ink)}
+.view{display:grid;gap:44px;align-content:start}
 section{display:grid;gap:14px}.ask{gap:18px}.ask label{font:600 clamp(1.7rem,3.4vw,2.5rem)/1.1 var(--head);letter-spacing:-.01em}
 form{display:flex;gap:8px}form input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:12px 14px}
 .go{background:var(--wave);color:#fff;border:0;border-radius:3px;padding:12px 20px;font-weight:600;cursor:pointer}.go:hover{background:#3A55D8}.go:disabled{background:#97A3C9;cursor:wait}.quiet{background:none;color:var(--ink);border:1px solid var(--line)}.quiet:hover{background:var(--card)}
@@ -49,12 +54,16 @@ select{background:var(--card);border:1px solid var(--line);border-radius:3px;pad
 <div class="tune" id="tune" hidden><div class="tabs" id="tabs"></div><div class="row"><label for="bright" data-t="Brightness">Brightness</label><input type="range" id="bright" min="1" max="100"></div><div class="tabs fx" id="fx"></div></div>
 </aside>
 <main>
+<nav class="views" id="views" role="tablist" aria-label="Sections"></nav>
+<div class="view" id="v-talk">
 <section class="ask"><label for="q" data-t="Ask your Ghost">Ask your Ghost</label>
 <form id="ask"><input id="q" maxlength="300" autocomplete="off" data-tp="When does Xûr arrive?" placeholder="When does Xûr arrive?" required><button class="go" data-t="Ask">Ask</button></form>
 <p id="answer" class="idle" aria-live="polite" data-t="It answers here, and aloud.">It answers here, and aloud.</p><div class="try" id="try"></div>
 <p class="hint" data-t="It understands questions in English. With an AI from Home Assistant, any language works."></p></section>
 <section><h2 data-t="Have it say something">Have it say something</h2><form id="say"><input id="t" aria-label="Text to say" data-ta="Text to say" maxlength="1200" autocomplete="off" data-tp="Dinner is ready, Guardian." placeholder="Dinner is ready, Guardian." required><button class="go quiet" data-t="Say it">Say it</button></form></section>
 <section><h2 data-t="Volume">Volume</h2><div class="vol"><input type="range" id="vol" aria-label="Volume" data-ta="Volume" min="0" max="100"><button class="go quiet" id="stop" data-t="Stop the sound">Stop the sound</button></div></section>
+</div>
+<div class="view" id="v-auto" hidden>
 <section><h2 data-t="In the game">In the game</h2><p class="now" id="game"></p>
 <div class="pair"><div><h3 id="fg" data-t="Follow my Destiny 2 game">Follow my Destiny 2 game</h3><p data-t="Says where you arrive, how it went, and what waits for you in orbit.">Says where you arrive, how it went, and what waits for you in orbit.</p></div><input type="checkbox" class="switch" data-s="follow_game" aria-labelledby="fg"></div>
 <div class="pair"><div><h3 id="gl" data-t="Lights fit the activity">Lights fit the activity</h3><p data-t="Calm in the Tower, red in a raid.">Calm in the Tower, red in a raid.</p></div><input type="checkbox" class="switch" data-s="game_lights" aria-labelledby="gl"></div>
@@ -63,8 +72,10 @@ select{background:var(--card);border:1px solid var(--line);border-radius:3px;pad
 <section id="rem" hidden><h2 data-t="Reminders">Reminders</h2><ul id="reminders"></ul></section>
 <section><h2 data-t="Raid nights">Raid nights</h2><p class="now" data-t="A call half an hour before, and when it starts.">A call half an hour before, and when it starts.</p><ul id="raids"></ul><form id="raid" class="row2"><select id="rd" aria-label="Day" data-ta="Day"></select><input id="rt" type="time" value="21:00" aria-label="Time" data-ta="Time" required style="flex:none;width:auto"><button class="go quiet" data-t="Add">Add</button></form></section>
 <section><h2 data-t="Twitch">Twitch</h2><p class="now" id="tw"></p><div class="pair"><div><h3 id="tc" data-t="Read !ghost messages aloud">Read !ghost messages aloud</h3><p data-t="At most one every 15 seconds, without links.">At most one every 15 seconds, without links.</p></div><input type="checkbox" class="switch" data-s="twitch_chat" aria-labelledby="tc"></div></section>
-<section><div class="pair"><div><h2 id="up" data-t="Speak up by itself">Speak up by itself</h2><p data-t="Announces the weekly reset and Xûr's arrival. Silent from 22:00 to 8:00.">Announces the weekly reset and Xûr's arrival. Silent from 22:00 to 8:00.</p></div><input type="checkbox" class="switch" data-s="speak_up" aria-labelledby="up"></div>
-<div class="pair"><h2 id="vs" data-t="Voice">Voice</h2><select id="style" aria-labelledby="vs"></select></div></section>
+<section><div class="pair"><div><h2 id="up" data-t="Speak up by itself">Speak up by itself</h2><p data-t="Announces the weekly reset and Xûr's arrival. Silent from 22:00 to 8:00.">Announces the weekly reset and Xûr's arrival. Silent from 22:00 to 8:00.</p></div><input type="checkbox" class="switch" data-s="speak_up" aria-labelledby="up"></div></section>
+</div>
+<div class="view" id="v-setup" hidden>
+<section><div class="pair"><h2 id="vs" data-t="Voice">Voice</h2><select id="style" aria-labelledby="vs"></select></div></section>
 <section id="onpc" hidden><h2 data-t="On this PC">On this PC</h2><p class="now" data-t="Ghostlight runs quietly in the background and answers on this address.">Ghostlight runs quietly in the background and answers on this address.</p>
 <div class="pair"><div><h3 id="aw" data-t="Start with Windows">Start with Windows</h3><p data-t="Opens by itself each time you sign in.">Opens by itself each time you sign in.</p></div><input type="checkbox" class="switch" id="autostart" aria-labelledby="aw"></div>
 <p class="hint" id="phonehint" hidden data-t="On your phone, open this address:">On your phone, open this address:</p><p class="now" id="phonelink"></p>
@@ -77,6 +88,7 @@ select{background:var(--card);border:1px solid var(--line);border-radius:3px;pad
 <form id="back" hidden><label for="addr" data-t="Address you landed on">Address you landed on</label><input id="addr" autocomplete="off" placeholder="https://localhost/?code=…" required><button class="go quiet" data-t="Finish">Finish</button></form>
 <form data-f><label for="k5" data-t="Twitch channel">Twitch channel</label><input id="k5" name="twitch" autocomplete="off"><button class="go quiet" data-t="Save">Save</button></form>
 <form data-f><label for="k6" data-t="Home Assistant">Home Assistant</label><input id="k6" name="ha_url" placeholder="http://homeassistant.local:8123" autocomplete="off"><label for="k7" data-t="Access token">Access token</label><input id="k7" name="ha_token" type="password" autocomplete="off"><label for="k8" data-t="AI agent">AI agent</label><input id="k8" name="ha_agent" placeholder="conversation.…" autocomplete="off"><button class="go quiet" data-t="Save">Save</button></form></details>
+</div>
 </main>
 <div id="problem" role="alert"></div>
 <script>/*I18N*/</script>
@@ -141,6 +153,10 @@ async function send(f,g){const b=f.querySelector("button");b.disabled=true;await
 $("ask").onsubmit=e=>{e.preventDefault();send(e.target,async()=>{const j=await act("ask",{text:$("q").value});if(j){const a=$("answer");a.className="";a.removeAttribute("data-t");a.textContent=j.answer;if(!j.spoken){const s=document.createElement("small");s.textContent=T("Not said aloud: your Ghost is not connected.");a.append(s)}$("q").select()}})};
 $("say").onsubmit=e=>{e.preventDefault();send(e.target,async()=>{if(await act("say",{text:$("t").value}))$("t").value=""})};
 for(const t of["When is the weekly reset?","Is Xûr here?","What's this week's Nightfall?","What's my power?","Who is online?","Remind me in 10 minutes to stretch"])$("try").append(btn(t,null,()=>{$("q").value=t;$("ask").requestSubmit()}));
+// the main column is split into named views; one shows at a time, and the choice is kept on this device
+const VIEWS=[["v-talk","Talk"],["v-auto","Automatic"],["v-setup","Setup"]];let view=localStorage.ghostview;if(!VIEWS.some(v=>v[0]==view))view="v-talk";
+function showView(id){view=id;localStorage.ghostview=id;for(const[v]of VIEWS)$(v).hidden=v!=id;for(const b of $("views").children)b.setAttribute("aria-selected",b.dataset.v==id)}
+$("views").replaceChildren(...VIEWS.map(([v,label])=>{const b=btn(T(label),null,()=>showView(v));b.setAttribute("role","tab");b.dataset.v=v;b.dataset.t=label;return b}));showView(view);
 applyLang();look();
 </script>
 </body>

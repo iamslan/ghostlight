@@ -1118,3 +1118,15 @@ es Usar esta dirección
 fr Sur votre téléphone, ouvrez cette adresse :
 de Öffne diese Adresse auf deinem Handy:
 es En tu teléfono, abre esta dirección:
+= Talk
+fr Parler
+de Sprechen
+es Hablar
+= Automatic
+fr Automatique
+de Automatisch
+es Automático
+= Setup
+fr Réglages
+de Einrichtung
+es Configuración
