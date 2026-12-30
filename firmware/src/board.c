@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "FreeRTOS.h"
+#include "task.h"
 #include "hal.h"
 #include "syslog.h"
 #include "top.h"
@@ -33,11 +34,28 @@ static const struct { hal_gpio_pin_t pin; uint8_t gpio_mode, pwm_mode; hal_pwm_c
 
 /* Resets the CPU side only. Tested on the Ghost: Wi-Fi comes back fine after it.
  * Setting RESET_SCOPE bit16, as the SDK does, leaves this board stuck in the chip's
- * factory boot code ("CCCC", waiting for a serial download) until it is unplugged. */
+ * factory boot code ("CCCC", waiting for a serial download): see board_full_reset. */
 void board_restart(void)
 {
     __disable_irq();
     RESET_SCOPE &= ~(1u << 16);
+    WDT_MODE = (WDT_MODE & ~0xFF09u) | 0x2200u;
+    __DSB();
+    WDT_SWRST = 0x1209;
+    for (;;) { }
+}
+
+/* Resets the Wi-Fi core too: the cure when it hangs, short of unplugging. Needs a serial cable:
+ * a full reset disconnects the flash chip's pins, and the factory boot code does not connect them
+ * again. It then waits for tools/revive/revive.py, which must be the one to ask for this reset:
+ * any other byte on the serial line makes the factory code stop for good, until a replug.
+ * Tried without success: the processor's own reset (SYSRESETREQ) with the same scope loses the
+ * pins too, and the bit that would make the factory code connect them (0x83009178) is read-only. */
+void board_full_reset(void)
+{
+    vTaskDelay(100);
+    __disable_irq();
+    RESET_SCOPE |= 1u << 16;
     WDT_MODE = (WDT_MODE & ~0xFF09u) | 0x2200u;
     __DSB();
     WDT_SWRST = 0x1209;

@@ -38,6 +38,8 @@ static bool online(void)
 bool wifi_is_stuck(void) { return stuck; }
 uint32_t wifi_address(void) { return online() ? sta()->ip_addr.addr : 0; }
 bool wifi_is_up(void) { return wifi_up; }
+/* The header says int32_t, but the library writes a single signed byte. */
+int wifi_signal(void) { int32_t r = 0; return online() && wifi_connection_get_rssi((void *)&r) >= 0 ? (int8_t)r : 0; }
 
 static int32_t on_joined(wifi_event_t e, uint8_t *p, uint32_t n) { (void)e; (void)p; (void)n; joined = true; return 1; }
 static int32_t on_scan(wifi_event_t e, uint8_t *p, uint32_t n) { (void)e; (void)p; (void)n; scan_done = true; return 1; }
@@ -102,7 +104,7 @@ static void connected_task(void *arg)
         if (away && t % 20 == 0) {                              /* does the Wi-Fi core still answer at all? */
             uint8_t radio;
             silent = wifi_config_get_radio(&radio) < 0 ? silent + 1 : 0;
-            if (silent == 3) { stuck = true; printf("The Wi-Fi chip stopped answering. Only unplugging the Ghost for a moment helps.\n"); }
+            if (silent == 3) { stuck = true; printf("The Wi-Fi chip stopped answering. Unplug the Ghost for a moment, or use tools/revive over serial.\n"); }
             if (!silent) stuck = false;
         }
         vTaskDelay(500);

@@ -7,5 +7,6 @@ void wifi_join(const char *ssid, const char *pass);      /* saves it, and waits 
 void wifi_scan(void);                                    /* prints the networks */
 bool wifi_is_up(void);
 bool wifi_is_stuck(void);                                /* the Wi-Fi chip hangs; only unplugging helps */
-uint32_t wifi_address(void);                             /* 0 = not connected; bytes in network order */
+uint32_t wifi_address(void);
+int wifi_signal(void);              /* dBm, 0 = not connected */                             /* 0 = not connected; bytes in network order */
 void wifi_restart(void);                                 /* leaves the network properly, then restarts */

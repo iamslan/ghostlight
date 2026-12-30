@@ -107,7 +107,7 @@ static void command(char *s)
                (unsigned)(xTaskGetTickCount() / configTICK_RATE_HZ), (unsigned)(top_mcu_freq_get() / 1000000),
                (unsigned)xPortGetFreeHeapSize(), (unsigned)xPortGetMinimumEverFreeHeapSize());
             if (!wifi_is_up()) printf("  Wi-Fi off\n");
-        else if (wifi_address()) { uint32_t a = wifi_address(); uint8_t *b = (uint8_t *)&a; printf("  Wi-Fi connected, address %u.%u.%u.%u\n", b[0], b[1], b[2], b[3]); }
+        else if (wifi_address()) { uint32_t a = wifi_address(); uint8_t *b = (uint8_t *)&a; printf("  Wi-Fi connected, address %u.%u.%u.%u, signal %d dBm\n", b[0], b[1], b[2], b[3], wifi_signal()); }
         else printf(wifi_is_stuck() ? "  Wi-Fi chip stuck: unplug the Ghost for a moment\n" : "  Wi-Fi on, not connected\n");
     } else if (!strncmp(s, "light ", 6)) {
         char n[8]; int v, fx = 0, i = -1;
@@ -139,6 +139,7 @@ static void command(char *s)
         wipe(settings.pass, sizeof settings.pass);
         printf(settings_save() ? "Forgotten.\n" : "Could not erase it.\n");
     } else if (!strcmp(s, "restart")) { printf("Restarting.\n"); wifi_restart(); }
+    else if (!strcmp(s, "full-reset-for-revive")) board_full_reset();
     else if (!strcmp(s, "test-hang")) { printf("Hanging; the watchdog must restart the Ghost.\n"); taskENTER_CRITICAL(); for (;;) { } }
     else printf("Unknown command. Type help.\n");
 }

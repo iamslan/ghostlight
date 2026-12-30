@@ -28,4 +28,11 @@ Found by examining one Ghost. No warranty that yours is the same.
 ## Restarting
 
 The plain CPU reset works. The SDK's whole-chip reset leaves this board stuck in the factory boot code until it is
-unplugged. So the Wi-Fi processor keeps running through a restart, and if it hangs, only unplugging helps.
+unplugged. So the Wi-Fi processor keeps running through a restart, and if it hangs, only unplugging helps,
+or a serial cable and `tools/revive/revive.py`.
+
+Why it gets stuck: after a watchdog reset the factory code does not connect the flash chip's pins, but a whole-chip reset
+has just disconnected them. It reads zeros instead of firmware and waits for a program over serial (Xmodem, 115200, unsigned,
+loaded at 0x20000000). `revive.py` asks for the reset, then sends a 0.5 KB program that connects the pins and starts the
+Ghost normally. It writes nothing to flash. Send nothing else meanwhile: on an unexpected byte the factory code stops
+until the Ghost is unplugged.

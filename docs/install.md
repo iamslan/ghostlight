@@ -65,6 +65,6 @@ If the Ghost is still connected and you only want to move it: `python tools/ghos
 
 ## When something is wrong
 
-- **"Wi-Fi chip stuck" in `info`:** unplug the Ghost for a few seconds. The chip has no other safe reset on this board.
+- **"Wi-Fi chip stuck" in `info`:** unplug the Ghost for a few seconds. With a serial cable connected, `python tools/revive/revive.py` does the same without unplugging.
 - **The firmware does not start:** the loader listens on the serial pins at every start. Run `ghostflash.py flash ...`, then replug.
 - **Back to the original:** `ghostflash.py restore YOUR_DUMP.bin` puts back the app area. It has not been tried on a real Ghost yet.

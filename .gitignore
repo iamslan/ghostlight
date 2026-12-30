@@ -1,6 +1,8 @@
 # Private: keys, dumps of a Ghost (they contain Wi-Fi passwords), local settings
 ghost-key.json
 *.bin
+# (our own tiny start program is fine)
+!tools/revive/start.bin
 *.dump
 config.json
 local.env
@@ -16,8 +18,6 @@ media/
 .claude-flow/
 .swarm/
 .claude/
-
-[OK] Command outcome recorded
 
 # installer state
 install/original-hotspot.xml
