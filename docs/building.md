@@ -18,3 +18,20 @@ without a Ghost. `loader/test/` plays the recovery loader against a simulated fl
 Do not replace the recovery loader unless you can open the Ghost and use a flash clip.
 
 To send `build/ghost.bin` to your Ghost, use the Windows app ("Put firmware on my Ghost") or `tools/ghostota.py`: see [install.md](install.md).
+
+## Making a Windows release
+
+Most people never build this: they download the zip from the Releases page. To make that zip yourself:
+
+```
+python pcapp/release.py --build        # builds both programs, then zips them
+```
+
+It runs two builds and packs the result into `build/Ghostlight-<version>-windows.zip`:
+
+- `pcapp/build.py` makes `Ghostlight.exe`, the installer that puts Ghostlight on a Ghost over Wi-Fi.
+- `pcapp/companion_build.py` makes `GhostlightCompanion\`, the program that runs the Ghost from the PC.
+
+Run the two builds yourself (leave off `--build`) when you only want to repack after a change. The zip also carries a plain-English readme and a `Third-party notices.txt`.
+
+The zip is **not** in git, and it is kept a **draft** release, because `GhostlightCompanion` bundles ffmpeg to make the Ghost's voice. ffmpeg is not ours and keeps its own licence. Before you make the release public, add ffmpeg's licence to the zip and, where its licence asks for it, a link to ffmpeg's source. Everything else in the zip is Ghostlight's own code, under the licence in [LICENSE.md](../LICENSE.md).
