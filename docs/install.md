@@ -22,6 +22,8 @@ Wi-Fi and gives a Ghost new Wi-Fi details. The [read me](../README.md#install-it
   and the firmware counts starts that last less than two seconds. After three, it opens
   the network `GHOST_COMPANION`. Five start an update, ten reset it to its factory settings. A Ghost without a saved Wi-Fi opens
   `GHOST_COMPANION` by itself, so ten also help when three do not.
+- **Lost the sticker with the serial number?** Type `00000000`. The original setup page accepts it as a test number, and the
+  Ghost only stores it. Ghostlight does not use it.
 
 The rest of this page is for those who open the Ghost or prefer the command line.
 

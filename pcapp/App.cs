@@ -121,7 +121,7 @@ public class App : Window {
                 try {
                     c = await Show("Step 4 of 5", "Connect the Ghost to this PC", new Page[] {
                         Numbered(1, P("On your phone, join the Wi-Fi *GHOST_COMPANION*. If the phone says there is no internet, stay connected.")), Numbered(2, P("In the phone's browser, open *192.168.0.1*")),
-                        Numbered(3, P("Choose the network *" + net + "* and type this password:")), Secret(pass), Numbered(4, P("Tap *Connect to Network*. This page goes on by itself.")), state,
+                        Numbered(3, P("Choose the network *" + net + "* and type this password:")), Secret(pass), Numbered(4, P("Serial number empty? Type the 8 digits from the sticker on the back. *Sticker lost? Type 00000000.*")), Numbered(5, P("Tap *Connect to Network*. This page goes on by itself.")), state,
                         P("Page does not open? Switch off mobile data on the phone, and type the address with http:// in front.", Soft, 14) }, new[] { "-Back to setup mode", "Cancel" }, server.Asked.Task);
                 } finally { watch.Stop(); }
                 if (c == "Cancel") return;
