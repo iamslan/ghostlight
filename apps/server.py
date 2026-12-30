@@ -156,14 +156,20 @@ class Ghostlight:
             if self.c["speak_up"] and not self.quiet_now(now) and (now - before).total_seconds() < 3600:      # after sleep mode, old news stays unsaid
                 for line in self.destiny.news(before, now): self.tell(line)
             before = now
-    def state(self):
+    def phone_link(self):
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try: s.connect(("10.255.255.255", 1)); ip = s.getsockname()[0]       # the PC's own address on the home network
+        except OSError: ip = socket.gethostbyname(socket.gethostname())
+        finally: s.close()
+        return "http://%s:%d/?code=%s" % (ip, self.c["port"], self.c["code"])
+    def state(self, here=False):
         g = self.ghost; on = g is not None and not g.closed; f = self.desk.focus; c = self.companion
         return {"connected": on, "version": g.info.get("version") if on else None, "lights": g.lights if on else {}, "player": g.player if on else {}, "said": self.said,
                 "speak_up": self.c["speak_up"], "bungie": bool(self.c["bungie_key"]), "style": self.voice.style, "styles": list(STYLES),
                 **{k: self.c[k] for k in SWITCHES}, "set": [k for k in SETUP if self.c[k]], "bungie_name": self.c["bungie_name"], "twitch": self.c["twitch"], "twitch_joined": bool(self.twitch and self.twitch.joined),
                 "focus": f and {"left": max(0, int((f["end"] - self.now()).total_seconds())), "rest": f["rest"]}, "reminders": sorted(self.c["reminders"], key=lambda r: r["at"]), "raid_nights": self.c["raid_nights"],
                 "game": {"where": c.name, "kind": c.show, "problem": self.problem, "behind": c.lag, "signed_in": self.account.signed_in}, "sound_problem": self.sound.problem,
-                "on_pc": self.exe and {"autostart": __import__("onpc").autostart_on(self.exe), "ghost": self.c["ghost"]}}
+                "on_pc": self.exe and {"autostart": __import__("onpc").autostart_on(self.exe), "ghost": self.c["ghost"], **({"link": self.phone_link()} if here else {})}}
     def do(self, what, a, here=True):
         if what == "say": self.say(str(a["text"]), bool(a.get("chime"))); return {"said": self.said}
         if what == "ask":
@@ -244,7 +250,7 @@ def handler(app):
             if path == "/icon.svg": return self.reply(200, icon, "image/svg+xml")
             if not self.allowed(): return self.reply(403, "Open the link that Ghostlight shows on your PC. It contains the code for this device.".encode(), "text/plain; charset=utf-8")
             if path == "/": return self.reply(200, page, "text/html; charset=utf-8")
-            if path == "/api/state": return self.reply(200, app.state())
+            if path == "/api/state": return self.reply(200, app.state(ipaddress.ip_address(self.client_address[0]).is_loopback))
             self.reply(404, {"error": "There is nothing here."})
         do_HEAD = do_GET
         def do_POST(self):

@@ -1114,3 +1114,7 @@ es ¿No se encuentra? Escribe tú mismo la dirección del Espectro.
 fr Utiliser cette adresse
 de Diese Adresse verwenden
 es Usar esta dirección
+= On your phone, open this address:
+fr Sur votre téléphone, ouvrez cette adresse :
+de Öffne diese Adresse auf deinem Handy:
+es En tu teléfono, abre esta dirección:

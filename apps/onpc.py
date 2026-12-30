@@ -2,7 +2,7 @@
 
 Nothing here needs a library or admin rights. Autostart is a single key under the current user; the shortcut is made
 by Windows' own scripting host. All of it is for the frozen GhostlightCompanion.exe, and is skipped elsewhere."""
-import os, shutil, subprocess, sys
+import os, shutil, socket, subprocess, sys
 
 NAME = "Ghostlight"
 RUN = r"Software\Microsoft\Windows\CurrentVersion\Run"
@@ -41,13 +41,35 @@ def shortcut(exe, args="--open", name=NAME):
     except Exception: pass
     return link
 
+def _stop_running():
+    """Ask a copy that is already running to quit, so its files are free to replace. Best effort, nothing if none."""
+    import http.client, json, time
+    try:
+        c = json.load(open(os.path.join(data_dir(), "config.json"), encoding="utf-8"))
+        port, code = int(c["port"]), c.get("code", "")
+    except (OSError, ValueError, KeyError): return
+    try:
+        k = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+        k.request("POST", "/api/quit", b"{}", {"Content-Type": "application/json", "X-Ghostlight-Code": code}); k.getresponse().read(); k.close()
+    except OSError: return
+    end = time.time() + 6
+    while time.time() < end:                                          # wait for the old one to let go of the port
+        s = socket.socket(); s.settimeout(0.3)
+        try: s.connect(("127.0.0.1", port)); s.close(); time.sleep(0.3)
+        except OSError: s.close(); return
+
 def install(src_exe):
     """Copy the companion into the user's own folder and make it start with Windows. Returns the installed exe."""
     folder = os.path.dirname(os.path.abspath(src_exe)); dst = os.path.join(data_dir(), "app")
     here = os.path.normcase(os.path.abspath(folder)) == os.path.normcase(os.path.abspath(dst))
     if not here:
-        tmp = dst + ".new"; shutil.rmtree(tmp, ignore_errors=True); shutil.copytree(folder, tmp)
-        shutil.rmtree(dst, ignore_errors=True); os.replace(tmp, dst)
+        _stop_running()                                              # a copy already running must let go first
+        tmp, old = dst + ".new", dst + ".old"
+        shutil.rmtree(tmp, ignore_errors=True); shutil.copytree(folder, tmp)
+        shutil.rmtree(old, ignore_errors=True)
+        if os.path.exists(dst): os.replace(dst, old)                 # move the old copy aside whole, never delete it piece by piece
+        os.replace(tmp, dst)                                         # then drop the new one in; a half-replaced folder is impossible
+        shutil.rmtree(old, ignore_errors=True)                      # tidy up; if the old exe is still running, its folder lingers harmlessly
     exe = os.path.join(dst, os.path.basename(src_exe))
     set_autostart(True, exe); shortcut(exe)
     return exe

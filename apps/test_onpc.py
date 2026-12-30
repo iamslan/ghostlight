@@ -69,4 +69,18 @@ except ValueError: ok("rejects nonsense", True)
 try: app5.do("ghost", {"address": "1.2.3.4"}, here=False); ok("refuses a foreign device", False)
 except ValueError: ok("refuses a foreign device", True)
 
+# --- installing copies the app and a re-install never corrupts it (no registry, no network: all stubbed)
+import onpc
+onpc.set_autostart = lambda *a, **k: None; onpc.shortcut = lambda *a, **k: ""; onpc._stop_running = lambda *a, **k: None
+os.environ["LOCALAPPDATA"] = tempfile.mkdtemp()                         # send data_dir() somewhere throwaway
+src = os.path.join(tempfile.mkdtemp(), "GhostlightCompanion"); os.makedirs(src)
+open(os.path.join(src, "GhostlightCompanion.exe"), "w").write("exe"); open(os.path.join(src, "page.html"), "w").write("v1")
+exe = onpc.install(os.path.join(src, "GhostlightCompanion.exe")); app_dir = os.path.dirname(exe)
+ok("install copies the app", os.path.isfile(exe) and os.path.isfile(os.path.join(app_dir, "page.html")))
+ok("install lands under the user's own folder", os.path.normcase(os.environ["LOCALAPPDATA"]) in os.path.normcase(exe))
+open(os.path.join(src, "page.html"), "w").write("v2")                   # a newer build, installed over the old one
+exe2 = onpc.install(os.path.join(src, "GhostlightCompanion.exe"))
+ok("re-install replaces cleanly", exe2 == exe and open(os.path.join(app_dir, "page.html")).read() == "v2")
+ok("no half-finished folders left", not os.path.exists(app_dir + ".new") and not os.path.exists(app_dir + ".old"))
+
 print("ALL %d PASS" % n)
