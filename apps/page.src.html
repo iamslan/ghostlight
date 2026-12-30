@@ -36,7 +36,7 @@ form{display:flex;gap:8px}form input{flex:1;min-width:0;background:var(--card);b
 .try{display:flex;flex-wrap:wrap;gap:6px 18px}.try button{background:none;border:0;padding:2px 0;color:var(--link);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.hint{font-size:.85rem;color:var(--soft)}
 .pair{display:flex;justify-content:space-between;align-items:center;gap:20px}.pair p{color:var(--soft);font-size:.92rem}.pair>div{min-width:0}.pair+.pair{margin-top:4px}.now{color:var(--soft)}.now b{color:var(--ink);font-weight:600}.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row2 .go{padding:9px 16px}#clock{font:600 2rem/1 var(--head);font-variant-numeric:tabular-nums}#clock:empty{display:none}
 ul{list-style:none;padding:0;display:grid;gap:6px}li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}li button{background:none;border:0;color:var(--link);text-decoration:underline;cursor:pointer;padding:6px 0}
-details{border-top:1px solid var(--line);padding-top:16px}summary{font:600 1.05rem/1.2 var(--head);cursor:pointer}details form{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;gap:8px 14px;align-items:center;margin:14px 0 22px}details form .go{grid-column:2;justify-self:start}[hidden]{display:none!important}#signin{white-space:nowrap}details p{color:var(--soft);font-size:.92rem;margin-top:12px}details a{color:var(--link)}
+details{border-top:1px solid var(--line);padding-top:16px}summary{font:600 1.05rem/1.2 var(--head);cursor:pointer}details form,.keyform{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;gap:8px 14px;align-items:center;margin:14px 0 22px}details form .go,.keyform .go{grid-column:2;justify-self:start}[hidden]{display:none!important}#signin{white-space:nowrap}details p{color:var(--soft);font-size:.92rem;margin-top:12px}details a{color:var(--link)}
 .vol{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
 .switch{appearance:none;width:46px;height:26px;border-radius:13px;background:#A7AEB9;position:relative;cursor:pointer;flex:none}.switch::after{content:"";position:absolute;inset:3px auto 3px 3px;width:20px;border-radius:50%;background:#fff;transition:left .15s}.switch:checked{background:var(--wave)}.switch:checked::after{left:23px}
 select{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:8px 10px}
@@ -55,39 +55,47 @@ select{background:var(--card);border:1px solid var(--line);border-radius:3px;pad
 </aside>
 <main>
 <nav class="views" id="views" role="tablist" aria-label="Sections"></nav>
-<div class="view" id="v-talk">
+<div class="view" id="v-ghost">
 <section class="ask"><label for="q" data-t="Ask your Ghost">Ask your Ghost</label>
 <form id="ask"><input id="q" maxlength="300" autocomplete="off" data-tp="When does Xûr arrive?" placeholder="When does Xûr arrive?" required><button class="go" data-t="Ask">Ask</button></form>
 <p id="answer" class="idle" aria-live="polite" data-t="It answers here, and aloud.">It answers here, and aloud.</p><div class="try" id="try"></div>
 <p class="hint" data-t="It understands questions in English. With an AI from Home Assistant, any language works."></p></section>
 <section><h2 data-t="Have it say something">Have it say something</h2><form id="say"><input id="t" aria-label="Text to say" data-ta="Text to say" maxlength="1200" autocomplete="off" data-tp="Dinner is ready, Guardian." placeholder="Dinner is ready, Guardian." required><button class="go quiet" data-t="Say it">Say it</button></form></section>
 <section><h2 data-t="Volume">Volume</h2><div class="vol"><input type="range" id="vol" aria-label="Volume" data-ta="Volume" min="0" max="100"><button class="go quiet" id="stop" data-t="Stop the sound">Stop the sound</button></div></section>
+<section id="rem" hidden><h2 data-t="Reminders">Reminders</h2><ul id="reminders"></ul></section>
+<section><div class="pair"><h2 id="vs" data-t="Voice">Voice</h2><select id="style" aria-labelledby="vs"></select></div></section>
 </div>
-<div class="view" id="v-auto" hidden>
+<div class="view" id="v-destiny" hidden>
 <section><h2 data-t="In the game">In the game</h2><p class="now" id="game"></p>
 <div class="pair"><div><h3 id="fg" data-t="Follow my Destiny 2 game">Follow my Destiny 2 game</h3><p data-t="Says where you arrive, how it went, and what waits for you in orbit.">Says where you arrive, how it went, and what waits for you in orbit.</p></div><input type="checkbox" class="switch" data-s="follow_game" aria-labelledby="fg"></div>
-<div class="pair"><div><h3 id="gl" data-t="Lights fit the activity">Lights fit the activity</h3><p data-t="Calm in the Tower, red in a raid.">Calm in the Tower, red in a raid.</p></div><input type="checkbox" class="switch" data-s="game_lights" aria-labelledby="gl"></div>
-<div class="pair"><div><h3 id="ps" data-t="Lights follow this PC's sound">Lights follow this PC's sound</h3><p id="pcs" data-t="Explosions, music, films. Nothing is recorded.">Explosions, music, films. Nothing is recorded.</p></div><input type="checkbox" class="switch" data-s="pc_sound" aria-labelledby="ps"></div></section>
-<section><h2 data-t="Focus">Focus</h2><p class="now" id="fnow" data-t="The outer lights shrink as the time runs out.">The outer lights shrink as the time runs out.</p><div id="clock" role="timer"></div><div class="row2" id="focus"></div></section>
-<section id="rem" hidden><h2 data-t="Reminders">Reminders</h2><ul id="reminders"></ul></section>
+<div class="pair"><div><h3 id="gl" data-t="Lights fit the activity">Lights fit the activity</h3><p data-t="Calm in the Tower, red in a raid.">Calm in the Tower, red in a raid.</p></div><input type="checkbox" class="switch" data-s="game_lights" aria-labelledby="gl"></div></section>
 <section><h2 data-t="Raid nights">Raid nights</h2><p class="now" data-t="A call half an hour before, and when it starts.">A call half an hour before, and when it starts.</p><ul id="raids"></ul><form id="raid" class="row2"><select id="rd" aria-label="Day" data-ta="Day"></select><input id="rt" type="time" value="21:00" aria-label="Time" data-ta="Time" required style="flex:none;width:auto"><button class="go quiet" data-t="Add">Add</button></form></section>
-<section><h2 data-t="Twitch">Twitch</h2><p class="now" id="tw"></p><div class="pair"><div><h3 id="tc" data-t="Read !ghost messages aloud">Read !ghost messages aloud</h3><p data-t="At most one every 15 seconds, without links.">At most one every 15 seconds, without links.</p></div><input type="checkbox" class="switch" data-s="twitch_chat" aria-labelledby="tc"></div></section>
 <section><div class="pair"><div><h2 id="up" data-t="Speak up by itself">Speak up by itself</h2><p data-t="Announces the weekly reset and Xûr's arrival. Silent from 22:00 to 8:00.">Announces the weekly reset and Xûr's arrival. Silent from 22:00 to 8:00.</p></div><input type="checkbox" class="switch" data-s="speak_up" aria-labelledby="up"></div></section>
+<details><summary data-t="Bungie account">Bungie account</summary><p data-t="These can only be changed on the PC that runs Ghostlight. They stay on it, and are never shown again.">These can only be changed on the PC that runs Ghostlight. They stay on it, and are never shown again.</p>
+<form data-f><label for="k1" data-t="Bungie name">Bungie name</label><input id="k1" name="bungie_name" placeholder="Guardian#1234" autocomplete="off"><label for="k2" data-t="Bungie API key">Bungie API key</label><input id="k2" name="bungie_key" type="password" autocomplete="off"><label for="k3">OAuth client_id</label><input id="k3" name="bungie_client" autocomplete="off"><label for="k4">OAuth client_secret</label><input id="k4" name="bungie_secret" type="password" autocomplete="off"><button class="go quiet" data-t="Save">Save</button></form>
+<div class="pair"><div><h3 data-t="Bungie sign-in">Bungie sign-in</h3><p id="sin"></p></div><button class="go quiet" id="signin" data-t="Sign in">Sign in</button></div>
+<form id="back" hidden><label for="addr" data-t="Address you landed on">Address you landed on</label><input id="addr" autocomplete="off" placeholder="https://localhost/?code=…" required><button class="go quiet" data-t="Finish">Finish</button></form></details>
 </div>
-<div class="view" id="v-setup" hidden>
-<section><div class="pair"><h2 id="vs" data-t="Voice">Voice</h2><select id="style" aria-labelledby="vs"></select></div></section>
+<div class="view" id="v-ha" hidden>
+<section><h2 data-t="Home Assistant">Home Assistant</h2>
+<p class="now" data-t="It understands questions in English. With an AI from Home Assistant, any language works.">It understands questions in English. With an AI from Home Assistant, any language works.</p>
+<p class="hint" data-t="These can only be changed on the PC that runs Ghostlight. They stay on it, and are never shown again.">These can only be changed on the PC that runs Ghostlight. They stay on it, and are never shown again.</p>
+<form data-f class="keyform"><label for="k6" data-t="Home Assistant">Home Assistant</label><input id="k6" name="ha_url" placeholder="http://homeassistant.local:8123" autocomplete="off"><label for="k7" data-t="Access token">Access token</label><input id="k7" name="ha_token" type="password" autocomplete="off"><label for="k8" data-t="AI agent">AI agent</label><input id="k8" name="ha_agent" placeholder="conversation.…" autocomplete="off"><button class="go quiet" data-t="Save">Save</button></form></section>
+</div>
+<div class="view" id="v-twitch" hidden>
+<section><h2 data-t="Twitch">Twitch</h2><p class="now" id="tw"></p><div class="pair"><div><h3 id="tc" data-t="Read !ghost messages aloud">Read !ghost messages aloud</h3><p data-t="At most one every 15 seconds, without links.">At most one every 15 seconds, without links.</p></div><input type="checkbox" class="switch" data-s="twitch_chat" aria-labelledby="tc"></div>
+<p class="hint" data-t="These can only be changed on the PC that runs Ghostlight. They stay on it, and are never shown again.">These can only be changed on the PC that runs Ghostlight. They stay on it, and are never shown again.</p>
+<form data-f class="keyform"><label for="k5" data-t="Twitch channel">Twitch channel</label><input id="k5" name="twitch" autocomplete="off"><button class="go quiet" data-t="Save">Save</button></form></section>
+</div>
+<div class="view" id="v-pc" hidden>
 <section id="onpc" hidden><h2 data-t="On this PC">On this PC</h2><p class="now" data-t="Ghostlight runs quietly in the background and answers on this address.">Ghostlight runs quietly in the background and answers on this address.</p>
 <div class="pair"><div><h3 id="aw" data-t="Start with Windows">Start with Windows</h3><p data-t="Opens by itself each time you sign in.">Opens by itself each time you sign in.</p></div><input type="checkbox" class="switch" id="autostart" aria-labelledby="aw"></div>
 <p class="hint" id="phonehint" hidden data-t="On your phone, open this address:">On your phone, open this address:</p><p class="now" id="phonelink"></p>
 <p class="now" id="ghostat"></p><p class="hint" data-t="Not found? Type the Ghost's address yourself.">Not found? Type the Ghost's address yourself.</p>
 <form id="setghost" class="row2"><input id="ghostip" autocomplete="off" placeholder="192.168.1.50" aria-label="Ghost address" style="flex:none;width:auto"><button class="go quiet" data-t="Use this address">Use this address</button></form>
 <button class="go quiet" id="quit" data-t="Quit Ghostlight">Quit Ghostlight</button></section>
-<details id="keys"><summary data-t="Accounts and keys">Accounts and keys</summary><p data-t="These can only be changed on the PC that runs Ghostlight. They stay on it, and are never shown again.">These can only be changed on the PC that runs Ghostlight. They stay on it, and are never shown again.</p>
-<form data-f><label for="k1" data-t="Bungie name">Bungie name</label><input id="k1" name="bungie_name" placeholder="Guardian#1234" autocomplete="off"><label for="k2" data-t="Bungie API key">Bungie API key</label><input id="k2" name="bungie_key" type="password" autocomplete="off"><label for="k3">OAuth client_id</label><input id="k3" name="bungie_client" autocomplete="off"><label for="k4">OAuth client_secret</label><input id="k4" name="bungie_secret" type="password" autocomplete="off"><button class="go quiet" data-t="Save">Save</button></form>
-<div class="pair"><div><h3 data-t="Bungie sign-in">Bungie sign-in</h3><p id="sin"></p></div><button class="go quiet" id="signin" data-t="Sign in">Sign in</button></div>
-<form id="back" hidden><label for="addr" data-t="Address you landed on">Address you landed on</label><input id="addr" autocomplete="off" placeholder="https://localhost/?code=…" required><button class="go quiet" data-t="Finish">Finish</button></form>
-<form data-f><label for="k5" data-t="Twitch channel">Twitch channel</label><input id="k5" name="twitch" autocomplete="off"><button class="go quiet" data-t="Save">Save</button></form>
-<form data-f><label for="k6" data-t="Home Assistant">Home Assistant</label><input id="k6" name="ha_url" placeholder="http://homeassistant.local:8123" autocomplete="off"><label for="k7" data-t="Access token">Access token</label><input id="k7" name="ha_token" type="password" autocomplete="off"><label for="k8" data-t="AI agent">AI agent</label><input id="k8" name="ha_agent" placeholder="conversation.…" autocomplete="off"><button class="go quiet" data-t="Save">Save</button></form></details>
+<section><div class="pair"><div><h2 id="ps" data-t="Lights follow this PC's sound">Lights follow this PC's sound</h2><p id="pcs" data-t="Explosions, music, films. Nothing is recorded.">Explosions, music, films. Nothing is recorded.</p></div><input type="checkbox" class="switch" data-s="pc_sound" aria-labelledby="ps"></div></section>
+<section><h2 data-t="Focus">Focus</h2><p class="now" id="fnow" data-t="The outer lights shrink as the time runs out.">The outer lights shrink as the time runs out.</p><div id="clock" role="timer"></div><div class="row2" id="focus"></div></section>
 </div>
 </main>
 <div id="problem" role="alert"></div>
@@ -154,7 +162,7 @@ $("ask").onsubmit=e=>{e.preventDefault();send(e.target,async()=>{const j=await a
 $("say").onsubmit=e=>{e.preventDefault();send(e.target,async()=>{if(await act("say",{text:$("t").value}))$("t").value=""})};
 for(const t of["When is the weekly reset?","Is Xûr here?","What's this week's Nightfall?","What's my power?","Who is online?","Remind me in 10 minutes to stretch"])$("try").append(btn(t,null,()=>{$("q").value=t;$("ask").requestSubmit()}));
 // the main column is split into named views; one shows at a time, and the choice is kept on this device
-const VIEWS=[["v-talk","Talk"],["v-auto","Automatic"],["v-setup","Setup"]];let view=localStorage.ghostview;if(!VIEWS.some(v=>v[0]==view))view="v-talk";
+const VIEWS=[["v-ghost","Ghost"],["v-destiny","Destiny 2"],["v-ha","Home Assistant"],["v-twitch","Twitch"],["v-pc","This PC"]];let view=localStorage.ghostview;if(!VIEWS.some(v=>v[0]==view))view="v-ghost";
 function showView(id){view=id;localStorage.ghostview=id;for(const[v]of VIEWS)$(v).hidden=v!=id;for(const b of $("views").children)b.setAttribute("aria-selected",b.dataset.v==id)}
 $("views").replaceChildren(...VIEWS.map(([v,label])=>{const b=btn(T(label),null,()=>showView(v));b.setAttribute("role","tab");b.dataset.v=v;b.dataset.t=label;return b}));showView(view);
 applyLang();look();
