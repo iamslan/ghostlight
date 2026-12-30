@@ -1,0 +1,198 @@
+#include "wifi.h"
+#include <stdio.h>
+#include <string.h>
+#include "FreeRTOS.h"
+#include "task.h"
+#include "wifi_api.h"
+#include "lwip/netif.h"
+#include "lwip/inet.h"
+#include "lwip/dhcp.h"
+#include "lwip/pbuf.h"
+#include "ethernetif.h"
+#include "wifi_lwip_helper.h"
+#include "board.h"
+#include "esphome.h"
+#include "ghost.h"
+#include "lights.h"
+#include "settings.h"
+#include "update.h"
+
+#define MAX_APS 24
+static volatile bool wifi_up, scan_done, joined, wanted;
+static volatile bool stuck;
+static wifi_scan_list_item_t aps[MAX_APS];
+extern struct netif sta_if;
+
+static struct netif *sta(void) { return netif_find_by_type(NETIF_TYPE_STA); }
+
+/* The SDK gives the interface a made-up 192.168.1.101 until the router answers,
+ * so an address only counts once DHCP has supplied it. */
+static bool online(void)
+{
+    struct netif *n = sta();
+    return n && netif_is_link_up(n) && dhcp_supplied_address(n) && !ip4_addr_isany_val(n->ip_addr);
+}
+
+bool wifi_is_stuck(void) { return stuck; }
+uint32_t wifi_address(void) { return online() ? sta()->ip_addr.addr : 0; }
+bool wifi_is_up(void) { return wifi_up; }
+
+static int32_t on_joined(wifi_event_t e, uint8_t *p, uint32_t n) { (void)e; (void)p; (void)n; joined = true; return 1; }
+static int32_t on_scan(wifi_event_t e, uint8_t *p, uint32_t n) { (void)e; (void)p; (void)n; scan_done = true; return 1; }
+
+/* The Wi-Fi core keeps running through a restart, so packets can arrive before the
+ * network code is ready for them. Without this the SDK then jumps to address 0. */
+static err_t throw_away(struct pbuf *p, struct netif *n) { (void)n; pbuf_free(p); return ERR_OK; }
+
+static void update_task(void *arg) { (void)arg; update_serve(GHOST_VERSION); }
+static void connected_task(void *arg)
+{
+    unsigned off = 0, silent = 0;
+    (void)arg;
+    for (unsigned t = 0;; t++) {
+        bool on = online();
+        if (on && lights_show == SHOW_CONNECTING) lights_show = SHOW_NOTHING;
+        off = on || !wanted ? 0 : off + 1;
+        if (off && off % 90 == 0 && !stuck) {                  /* 45 s without a network: ask again */
+            printf("Wi-Fi is gone, joining again...\n");
+            wifi_config_reload_setting();
+        }
+        if (off && t % 20 == 0) {                              /* does the Wi-Fi core still answer at all? */
+            uint8_t radio;
+            silent = wifi_config_get_radio(&radio) < 0 ? silent + 1 : 0;
+            if (silent == 3) { stuck = true; printf("The Wi-Fi chip stopped answering. Only unplugging the Ghost for a moment helps.\n"); }
+            if (!silent) stuck = false;
+        }
+        vTaskDelay(500);
+    }
+}
+
+/* The Wi-Fi core remembers its state through a restart and our side does not.
+ * Off, then on, puts both in the same known state. */
+static void radio_cycle(void)
+{
+    wifi_config_set_radio(0);
+    vTaskDelay(200);
+    if (wifi_config_set_radio(1) < 0) printf("The radio did not switch on.\n");
+}
+
+void wifi_start(void)
+{
+    static const char none[] = "ghost-not-configured";
+    wifi_config_t c;
+    wifi_config_ext_t more;
+    if (wifi_up) return;
+    printf("Starting Wi-Fi...\n");
+    memset(&c, 0, sizeof c);
+    c.opmode = WIFI_MODE_STA_ONLY;
+    memcpy(c.sta_config.ssid, none, sizeof none - 1);
+    c.sta_config.ssid_length = sizeof none - 1;
+    sta_if.input = throw_away;
+    /* The Ghost has a plug, not a battery: a radio that never sleeps loses fewer packets. */
+    memset(&more, 0, sizeof more);
+    more.sta_power_save_mode_present = 1;
+    more.sta_power_save_mode = WIFI_POWER_SAVING_MODE_OFF;
+    wifi_init(&c, &more);
+    lwip_network_init(c.opmode);
+    lwip_net_start(c.opmode);
+    wifi_connection_register_event_handler(WIFI_EVENT_IOT_SCAN_COMPLETE, on_scan);
+    wifi_connection_register_event_handler(WIFI_EVENT_IOT_PORT_SECURE, on_joined);
+    vTaskDelay(2000);                       /* let the supplicant task get ready */
+    radio_cycle();
+    wifi_up = true;
+    xTaskCreate(update_task, "update", 3072 / sizeof(StackType_t), NULL, 4, NULL);
+    xTaskCreate(connected_task, "net", 768 / sizeof(StackType_t), NULL, 4, NULL);
+    uint8_t m[6] = { 0 };
+    if (wifi_config_get_mac_address(WIFI_PORT_STA, m) >= 0)
+        printf("Wi-Fi is up, address %02x:%02x:%02x:%02x:%02x:%02x\n", m[0], m[1], m[2], m[3], m[4], m[5]);
+    esphome_start(GHOST_VERSION, m);
+}
+
+static bool seen_before(int k)
+{
+    for (int i = 0; i < k; i++) if (aps[i].is_valid && !memcmp(aps[i].bssid, aps[k].bssid, 6)) return true;
+    return false;
+}
+
+void wifi_scan(void)
+{
+    unsigned rounds = 0;
+    wifi_start();
+    memset(aps, 0, sizeof aps);
+    scan_done = false;
+    if (wifi_connection_scan_init(aps, MAX_APS) < 0 || wifi_connection_start_scan(NULL, 0, NULL, 0, 0) < 0) {
+        wifi_connection_scan_deinit();
+        printf("The scan did not start.\n");
+        return;
+    }
+    /* The Wi-Fi stack also scans by itself, and its "complete" event looks just like
+     * ours. So listen for a fixed time, and scan again whenever one ends. */
+    printf("Listening for 6 seconds...\n");
+    for (int i = 0; i < 60; i++) {
+        vTaskDelay(100);
+        if (!scan_done) continue;
+        scan_done = false;
+        rounds++;
+        if (i < 45) wifi_connection_start_scan(NULL, 0, NULL, 0, 0);
+    }
+    wifi_connection_stop_scan();
+    wifi_connection_scan_deinit();
+    int n = 0;
+    for (int i = 0; i < MAX_APS; i++) {
+        if (!aps[i].is_valid || seen_before(i)) continue;
+        unsigned len = aps[i].ssid_length > 32 ? 32 : aps[i].ssid_length;
+        printf("  %4d dBm  channel %2u  %s  %.*s\n", aps[i].rssi, aps[i].channel,
+               aps[i].auth_mode == WIFI_AUTH_MODE_OPEN ? "open  " : "locked", (int)len,
+               len ? (const char *)aps[i].ssid : "(hidden)");
+        n++;
+    }
+    printf("%d network(s), %u scan(s) completed\n", n, rounds);
+}
+
+void wifi_join(const char *ssid, const char *pass)
+{
+    int32_t r;
+    size_t n = strlen(pass);
+    /* Saved before trying, so a Wi-Fi hiccup never means typing it again. */
+    if (strcmp(settings.ssid, ssid) || strcmp(settings.pass, pass)) {
+        strcpy(settings.ssid, ssid);
+        strcpy(settings.pass, pass);
+        printf(settings_save() ? "Saved: the Ghost will join by itself from now on.\n" : "Could not save it.\n");
+    }
+    wifi_start();
+    r = wifi_config_set_ssid(WIFI_PORT_STA, (uint8_t *)ssid, strlen(ssid));
+    if (r >= 0 && n) {
+        r = wifi_config_set_security_mode(WIFI_PORT_STA, WIFI_AUTH_MODE_WPA_PSK_WPA2_PSK, WIFI_ENCRYPT_TYPE_TKIP_AES_MIX);
+        if (r >= 0) r = wifi_config_set_wpa_psk_key(WIFI_PORT_STA, (uint8_t *)pass, n);
+    } else if (r >= 0) {
+        r = wifi_config_set_security_mode(WIFI_PORT_STA, WIFI_AUTH_MODE_OPEN, WIFI_ENCRYPT_TYPE_WEP_DISABLED);
+    }
+    joined = false;
+    if (r >= 0) r = wifi_config_reload_setting();
+    if (r < 0) { printf("Wi-Fi refused the settings (%d).\n", (int)r); return; }
+    wanted = true;
+    printf("Joining %s...\n", ssid);
+    for (int i = 0; i < 900; i++) {
+        vTaskDelay(100);
+        if (joined && online()) {
+            printf("Connected in %d s. The Ghost is at %s\n", (i + 5) / 10, inet_ntoa(sta()->ip_addr));
+            return;
+        }
+        /* When an attempt misses, the SDK waits 30 s before the next one. */
+        if (i % 70 == 69 && !joined) {
+            printf("Trying again...\n");
+            radio_cycle();
+            wifi_config_reload_setting();
+        }
+    }
+    printf(joined ? "Joined, but the router gave no address. Still trying.\n" : "Not joined yet. Check the name and password. Still trying.\n");
+}
+
+void wifi_restart(void)
+{
+    if (wifi_up) {
+        wifi_connection_disconnect_ap();
+        vTaskDelay(300);                    /* switching the radio off too keeps it from joining again */
+    }
+    board_restart();
+}

@@ -1,0 +1,11 @@
+/* Wi-Fi client. Everything here may be called from any task. */
+#pragma once
+#include <stdbool.h>
+#include <stdint.h>
+void wifi_start(void);                                   /* radio and network services */
+void wifi_join(const char *ssid, const char *pass);      /* saves it, and waits up to 90 s */
+void wifi_scan(void);                                    /* prints the networks */
+bool wifi_is_up(void);
+bool wifi_is_stuck(void);                                /* the Wi-Fi chip hangs; only unplugging helps */
+uint32_t wifi_address(void);                             /* 0 = not connected; bytes in network order */
+void wifi_restart(void);                                 /* leaves the network properly, then restarts */

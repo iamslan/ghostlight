@@ -1,0 +1,20 @@
+# Private: keys, dumps of a Ghost (they contain Wi-Fi passwords), local settings
+ghost-key.json
+*.bin
+*.dump
+config.json
+local.env
+# Built things
+build/
+*.exe
+*.pdb
+*.elf
+*.map
+__pycache__/
+media/
+# Left behind by editor and assistant plugins
+.claude-flow/
+.swarm/
+.claude/
+
+[OK] Command outcome recorded

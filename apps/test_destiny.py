@@ -1,0 +1,37 @@
+"""python test_destiny.py   (no network: Bungie is played by a small table)"""
+import re, random
+from datetime import datetime, timedelta
+from destiny import *
+D = lambda *a: datetime(*a, tzinfo=UTC); n = 0
+def ok(name, c):
+    global n
+    if not c: raise SystemExit("FAIL " + name)
+    n += 1; print("PASS", name)
+wed = D(2026, 12, 30, 16, 0)
+ok("weekly reset", weekly_reset(wed) == D(2027, 1, 5, 17) and weekly_reset(D(2027, 1, 5, 17)) == D(2027, 1, 12, 17) and weekly_reset(D(2027, 1, 5, 16, 59, 59)) == D(2027, 1, 5, 17))
+ok("daily reset", daily_reset(wed) == D(2026, 12, 30, 17) and daily_reset(D(2026, 12, 30, 17)) == D(2026, 12, 31, 17))
+ok("Xur", xur(wed) == (False, D(2027, 1, 1, 17)) and xur(D(2027, 1, 1, 17)) == (True, D(2027, 1, 5, 17)) and xur(D(2027, 1, 5, 16)) == (True, D(2027, 1, 5, 17)) and xur(D(2027, 1, 5, 17)) == (False, D(2027, 1, 8, 17)))
+ok("spoken durations", [until(wed + timedelta(minutes=m), wed) for m in (0, 1, 61, 120, 1440, 1500, 3000)] == ["in 1 minute", "in 1 minute", "in 1 hour and 1 minute", "in 2 hours", "in 1 day", "in 1 day and 1 hour", "in 2 days and 2 hours"])
+T = {"/Destiny2/Vendors/?components=402": {"sales": {"data": {str(XUR): {"saleItems": {"1": {"itemHash": 11}, "2": {"itemHash": 12}, "3": {"itemHash": 13}}}}}},
+     "/Destiny2/Milestones/": {str(NIGHTFALL): {"activities": [{"activityHash": 21}]}}, "/Destiny2/Manifest/DestinyActivityDefinition/21/": {"displayProperties": {"name": "Nightfall", "description": "The Glass Gate"}},
+     "/Destiny2/SearchDestinyPlayerByBungieName/-1/": [{"membershipType": 3, "membershipId": "99", "crossSaveOverride": 0}],
+     "/Destiny2/3/Profile/99/?components=200": {"characters": {"data": {"a": {"classType": 1, "light": 450, "minutesPlayedTotal": "6000", "dateLastPlayed": "2026-12-01"}, "b": {"classType": 0, "light": 400, "minutesPlayedTotal": "600", "dateLastPlayed": "2026-11-01"}}}}}
+for h, name, tier in ((11, "Test Cannon", 6), (12, "Test Coin", 5), (13, "Test Helm", 6)): T["/Destiny2/Manifest/DestinyInventoryItemDefinition/%d/" % h] = {"displayProperties": {"name": name}, "inventory": {"tierType": tier}, "itemType": 2}
+calls = []
+def fetch(path, body): calls.append(path); return {"ErrorCode": 1, "Response": T[path]}
+fri = D(2027, 1, 2, 12); d = Destiny("k", "Someone#0042", fetch, lambda: fri)
+ok("Xur's wares", d.answer("What is Xûr selling?").endswith("He is selling Test Cannon and Test Helm."))
+ok("Nightfall", d.answer("what's the nightfall") == "This week's Nightfall is The Glass Gate.")
+ok("power", d.answer("What's my power?") == "Your Hunter is at 450 power." and d.answer("power of my titan") == "Your Titan is at 400 power.")
+ok("hours", "110 hours" in d.answer("how many hours have I played"))
+c = len(calls); d.answer("what is xur selling"); ok("answers are kept", len(calls) == c)
+no = Destiny(now=lambda: wed)
+ok("without a key", "Bungie key" in no.answer("what's the nightfall?") and no.answer("when is the weekly reset?").startswith("The weekly reset is in 6 days and 1 hour") and "arrives in 2 days" in no.answer("is xur here"))
+def broken(code): return lambda p, b: {"ErrorCode": code, "Message": "x"}
+ok("Bungie trouble", Destiny("k", "", broken(5), lambda: wed).answer("nightfall") == "Bungie is doing maintenance." and "key" in Destiny("k", "", broken(2101), lambda: wed).answer("nightfall"))
+def off(p, b): raise TimeoutError("slow")
+ok("no network", Destiny("k", "", off, lambda: wed).answer("nightfall") == "I can't reach Bungie right now." and Destiny("k", "A#1", lambda p, b: {"ErrorCode": 1, "Response": {}}, lambda: wed).answer("my power") != "")
+ok("news once", no.news(D(2027, 1, 5, 16, 59), D(2027, 1, 5, 17, 0, 1)) == ["The weekly reset is here, Guardian. New challenges are waiting."] and no.news(D(2027, 1, 5, 17, 0, 1), D(2027, 1, 5, 17, 5)) == [] and "Xûr" in no.news(D(2027, 1, 1, 16, 59), D(2027, 1, 1, 17))[0] and len(no.news(D(2027, 1, 5, 15, 59), D(2027, 1, 5, 16))) == 1)
+R = random.Random(1)
+for i in range(500): assert d.answer("".join(chr(R.choice((R.randrange(32, 127), R.randrange(0x250), 0x1F47B))) for _ in range(R.randrange(60))))
+ok("500 random questions", True); print("ALL %d PASS" % n)

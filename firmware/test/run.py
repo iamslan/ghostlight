@@ -1,0 +1,36 @@
+import hashlib, hmac, os, random, socket, struct, subprocess, sys, time, zlib
+H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H, "..", "..", "tools")); import ghostota as o
+KEY = bytes(range(1, 17)); F = os.path.join(H, "t_flash.bin"); R = random.Random(5); base = bytearray(R.randbytes(0x400000)); PORT = 5711
+def start():
+    open(F, "wb").write(base); p = subprocess.Popen([os.path.join(H, "update_host.exe"), F, str(PORT)], stdout=subprocess.PIPE); time.sleep(0.4); return p
+def staged():
+    d = open(F, "rb").read(); assert d[:0x170000] == base[:0x170000] and d[0x263000:] == base[0x263000:], "wrote outside the update area"
+    h = d[0x170000:0x170010]; n = struct.unpack_from("<I", h, 4)[0]
+    if h[:4] != b"GHS1" or zlib.crc32(h[:12]) != struct.unpack_from("<I", h, 12)[0]: return None
+    c = d[0x170200:0x170200 + n]; assert zlib.crc32(c) == struct.unpack_from("<I", h, 8)[0]; return c
+for n in (16, 3584, 3600, 7680, 339140, o.MAX):                       # sizes around the sector edges, and the largest
+    p = start(); code = R.randbytes(n); o.send("127.0.0.1", PORT, KEY, code); assert p.wait(5) == 42
+    assert staged() == code + b"\xff" * (-n % 16); print("PASS update of", n, "bytes")
+def refused(name, f, word=None):
+    p = start()
+    try: f(); raise SystemExit("FAIL " + name)
+    except o.OtaError as e: assert word is None or word in str(e), e
+    except OSError: assert word is None
+    time.sleep(2.2); assert p.poll() is None and staged() is None; o.send("127.0.0.1", PORT, KEY, b"x" * 64); assert p.wait(5) == 42; print("PASS", name)
+refused("wrong key refused", lambda: o.send("127.0.0.1", PORT, bytes(16), b"a" * 5000), "wrong key")
+def raw(size, body, mac_of=None, nonce2=None, sha=None):
+    s, _, _, nonce = o.hello("127.0.0.1", PORT); h = struct.pack("<I", size) + (sha or hashlib.sha256(body).digest())
+    s.sendall(b"GHUP" + (mac_of or h) + hmac.new(KEY, b"ghost-update-1" + (nonce2 or nonce) + h, hashlib.sha256).digest()); r = o.readline(s)
+    if r != "OK": raise o.OtaError(r)
+    s.sendall(body); s.shutdown(socket.SHUT_WR); r = "+"
+    while r == "+": r = o.readline(s)
+    raise o.OtaError(r)
+refused("replayed permission refused", lambda: raw(16, b"b" * 16, nonce2=bytes(16)), "wrong key")
+refused("changed length refused", lambda: raw(16, b"b" * 16, mac_of=struct.pack("<I", 32) + hashlib.sha256(b"b" * 16).digest()), "wrong key")
+refused("too large refused", lambda: raw(o.MAX + 16, b""), "wrong size")
+refused("huge length refused", lambda: raw(0xFFFFFFF0, b""), "wrong size")
+refused("empty refused", lambda: raw(0, b""), "wrong size")
+refused("cut connection leaves nothing", lambda: raw(20000, b"c" * 9000), "stopped")
+refused("damaged data refused", lambda: raw(8192, b"d" * 8192, sha=bytes(32)), "damaged")
+def junk(): s = socket.create_connection(("127.0.0.1", PORT)); s.sendall(R.randbytes(500)); s.close(); raise o.OtaError("")
+refused("junk ignored", junk); os.remove(F)

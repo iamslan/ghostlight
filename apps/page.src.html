@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ghostlight</title><link rel="icon" href="/icon.svg">
+<style>
+:root{--paper:#FBFCFD;--card:#fff;--ink:#26282C;--soft:#5C636E;--line:#C9CED6;--wave:#4A67F0;--red:#D9282C;
+--head:"Bahnschrift","DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;--body:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}body{font:16px/1.5 var(--body);color:var(--ink);background:var(--paper);min-height:100vh;display:grid;grid-template-columns:minmax(340px,1fr) 1fr}
+h2{font:600 1.05rem/1.2 var(--head);letter-spacing:.01em}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--wave);outline-offset:2px}
+/* the speaker stands in its light grey box; its lights are the switches */
+.shell{background:linear-gradient(#F7F8FA,#D3D8E0);padding:28px 32px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh}
+.shell .word{height:17px;width:auto;align-self:flex-start}.link{color:var(--soft);font-size:.9rem}
+.stage{flex:1;min-height:200px;display:grid;place-items:center}.stage svg{width:100%;max-width:640px;height:auto;max-height:100%;overflow:visible}
+.lamp{cursor:pointer;--v:0}.lamp:focus{outline:none}.lit{fill:#EAF0FF;opacity:var(--v);transition:opacity .18s}.halo{fill:var(--c);opacity:calc(var(--v)*1.0);transition:opacity .18s}.lamp[data-n="Red light"] .lit{fill:#F0332F}
+.lamp .hit{fill:transparent}.lamp:hover .g-off{fill:#777D88}.lamp:focus-visible .hit{stroke:var(--wave);stroke-width:4}
+.tune{display:grid;gap:12px;border-top:1px solid #B9C0CB;padding-top:18px}.tune .row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}.tabs button{white-space:nowrap;background:none;border:0;border-bottom:3px solid transparent;padding:6px 2px;margin-right:12px;color:var(--soft);cursor:pointer}.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--c)}
+.fx button{background:#fff9;border:0;border-radius:3px;padding:6px 12px;color:var(--ink);cursor:pointer;margin:0;border-bottom:0}.fx button[aria-pressed=true]{background:var(--ink);color:#fff}
+input[type=range]{width:100%;accent-color:var(--wave);height:28px}
+main{padding:56px clamp(20px,5vw,72px);display:grid;gap:44px;align-content:start;max-width:780px}
+section{display:grid;gap:14px}.ask{gap:18px}.ask label{font:600 clamp(1.7rem,3.4vw,2.5rem)/1.1 var(--head);letter-spacing:-.01em}
+form{display:flex;gap:8px}form input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:12px 14px}
+.go{background:var(--wave);color:#fff;border:0;border-radius:3px;padding:12px 20px;font-weight:600;cursor:pointer}.go:hover{background:#3A55D8}.go:disabled{background:#97A3C9;cursor:wait}.quiet{background:none;color:var(--ink);border:1px solid var(--line)}.quiet:hover{background:var(--card)}
+#answer{font-size:1.25rem;line-height:1.45;min-height:2.9em;border-left:4px solid var(--wave);padding-left:16px}#answer.idle{border-color:var(--line);color:var(--soft)}#answer small{display:block;font-size:.85rem;color:var(--soft)}
+.try{display:flex;flex-wrap:wrap;gap:6px 18px}.try button{background:none;border:0;padding:2px 0;color:#3650CC;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pair{display:flex;justify-content:space-between;align-items:center;gap:20px}.pair p{color:var(--soft);font-size:.92rem}.vol{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+.switch{appearance:none;width:46px;height:26px;border-radius:13px;background:#A7AEB9;position:relative;cursor:pointer;flex:none}.switch::after{content:"";position:absolute;inset:3px auto 3px 3px;width:20px;border-radius:50%;background:#fff;transition:left .15s}.switch:checked{background:var(--wave)}.switch:checked::after{left:23px}
+select{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:8px 10px}
+#problem{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--red);color:#fff;padding:12px 18px;border-radius:3px;max-width:min(92vw,520px)}#problem:empty{display:none}
+@media(max-width:820px){body{display:block}.shell{position:static;height:auto;padding:22px 20px 26px}.stage{min-height:0;padding:8px 0}.stage svg{width:min(86vw,380px)}main{padding:34px 20px 80px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="shell" aria-label="Lights">
+<!--WORD-->
+<p class="link" id="link">Looking for your Ghost…</p>
+<div class="stage"><!--GHOST--></div>
+<div class="tune" id="tune" hidden><div class="tabs" id="tabs"></div><div class="row"><label for="bright">Brightness</label><input type="range" id="bright" min="1" max="100"></div><div class="tabs fx" id="fx"></div></div>
+</aside>
+<main>
+<section class="ask"><label for="q">Ask your Ghost</label>
+<form id="ask"><input id="q" maxlength="300" autocomplete="off" placeholder="When does Xûr arrive?" required><button class="go">Ask</button></form>
+<p id="answer" class="idle" aria-live="polite">It answers here, and aloud.</p><div class="try" id="try"></div></section>
+<section><h2>Have it say something</h2><form id="say"><input id="t" aria-label="Text to say" maxlength="1200" autocomplete="off" placeholder="Dinner is ready, Guardian." required><button class="go quiet">Say it</button></form></section>
+<section><h2>Volume</h2><div class="vol"><input type="range" id="vol" aria-label="Volume" min="0" max="100"><button class="go quiet" id="stop">Stop the sound</button></div></section>
+<section><div class="pair"><div><h2 id="up">Speak up by itself</h2><p>Announces the weekly reset and Xûr's arrival. Silent from 22:00 to 8:00.</p></div><input type="checkbox" class="switch" id="speak" aria-labelledby="up"></div>
+<div class="pair"><h2 id="vs">Voice</h2><select id="style" aria-labelledby="vs"></select></div></section>
+</main>
+<div id="problem" role="alert"></div>
+<script>
+const $=i=>document.getElementById(i),L=[["Outer lights","#5B78FF"],["Inner light","#5B78FF"],["Red light","#D9282C"]];let S={},pick="Inner light",hold=0,timer;
+// a generous place to click around every light
+const HIT={"Outer lights":[[230,190,125,72],[575,172,110,88],[230,330,125,72],[575,332,110,88]],"Inner light":[[396,246,102,100]],"Red light":[[418,186,48,48]]};
+for(const g of document.querySelectorAll(".lamp")){const n=g.dataset.n;for(const[x,y,w,h]of HIT[n]){const r=document.createElementNS("http://www.w3.org/2000/svg","rect");for(const[k,v]of Object.entries({class:"hit",x,y,width:w,height:h,rx:12}))r.setAttribute(k,v);g.append(r)}
+ const t=()=>{const l=S.lights?.[n];if(l){pick=n;act("light",{name:n,on:!l.on});l.on=!l.on;draw()}};g.onclick=t;g.onkeydown=e=>{if(e.key==" "||e.key=="Enter"){e.preventDefault();t()}}}
+function oops(m){$("problem").textContent=m;clearTimeout(timer);timer=setTimeout(()=>$("problem").textContent="",6000)}
+async function act(w,a){hold=Date.now()+1500;try{const r=await fetch("/api/"+w,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(a)}),j=await r.json();if(!r.ok)throw Error(j.error);return j}catch(e){oops(e instanceof TypeError?"Ghostlight on your PC does not answer. Is it still running?":e.message)}}
+function btn(t,on,f){const b=document.createElement("button");b.type="button";b.textContent=t;if(on!=null)b.setAttribute("aria-pressed",on);b.onclick=f;return b}
+function draw(){$("link").textContent=S.connected?"Connected, firmware "+S.version:"Your Ghost is not on the network. Check that it is plugged in.";
+ for(const g of document.querySelectorAll(".lamp")){const l=S.lights?.[g.dataset.n];g.style.setProperty("--v",l?.on?Math.max(.25,l.brightness):0);g.setAttribute("aria-pressed",!!l?.on)}
+ const l=S.lights?.[pick];$("tune").hidden=!l;if(l){const f=document.activeElement?.closest?.("#tune")?document.activeElement.textContent:null;$("tune").style.setProperty("--c",L.find(x=>x[0]==pick)[1]);
+ $("tabs").replaceChildren(...L.map(x=>btn(x[0],x[0]==pick,()=>{pick=x[0];draw()})));if(document.activeElement!=$("bright"))$("bright").value=Math.round((l.brightness||1)*100);
+ $("fx").replaceChildren(...["None",...l.effects.filter(e=>e!="None")].map(e=>btn(e=="None"?"Steady":e=="Sound"?"Follow sound":e,(l.effect||"None")==e,()=>{l.effect=e;l.on=true;act("light",{name:pick,effect:e});draw()})));
+ if(f)for(const b of $("tune").querySelectorAll("button"))if(b.textContent==f)b.focus()}
+ if(S.player?.volume!=null&&document.activeElement!=$("vol"))$("vol").value=Math.round(S.player.volume*100);$("speak").checked=S.speak_up;
+ if(S.styles&&!$("style").options.length)for(const s of S.styles)$("style").add(new Option({ghost:"Ghost",deep:"Deep",plain:"Plain computer voice"}[s]||s,s));$("style").value=S.style}
+async function look(){if(Date.now()>hold)try{const r=await fetch("/api/state");if(r.ok){const n=await r.json();if(Date.now()>hold){S=n;draw()}}}catch{$("link").textContent="Ghostlight on your PC does not answer."}setTimeout(look,document.hidden?5000:1000)}
+$("bright").onchange=e=>{const l=S.lights[pick];l.brightness=e.target.value/100;l.on=true;act("light",{name:pick,brightness:l.brightness});draw()};$("vol").onchange=e=>act("volume",{level:e.target.value/100});$("stop").onclick=()=>act("stop",{});
+$("speak").onchange=e=>act("settings",{speak_up:e.target.checked});$("style").onchange=e=>act("settings",{style:e.target.value});
+async function send(f,g){const b=f.querySelector("button");b.disabled=true;await g();b.disabled=false}
+$("ask").onsubmit=e=>{e.preventDefault();send(e.target,async()=>{const j=await act("ask",{text:$("q").value});if(j){const a=$("answer");a.className="";a.textContent=j.answer;if(!j.spoken){const s=document.createElement("small");s.textContent="Not said aloud: your Ghost is not connected.";a.append(s)}$("q").select()}})};
+$("say").onsubmit=e=>{e.preventDefault();send(e.target,async()=>{if(await act("say",{text:$("t").value}))$("t").value=""})};
+for(const t of["When is the weekly reset?","Is Xûr here?","What's this week's Nightfall?","What's my power?"])$("try").append(btn(t,null,()=>{$("q").value=t;$("ask").requestSubmit()}));
+look();
+</script>
+</body>
+</html>
