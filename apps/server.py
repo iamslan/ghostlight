@@ -35,21 +35,32 @@ class Ghostlight:
         self.voice, self.said = voice or Voice(config["style"], config["voices"]), ""; self.destiny = Destiny(config["bungie_key"], config["bungie_name"])
         self.account = Account(config, config.save); self.destiny.api.token = self.account.token; self.companion = Companion(self.destiny.api, self.account); self.desk = Desk(config, config.save); self.assistant = Assistant(config)
         self.sound = SoundLights(lambda: self.ghost, lambda: self.wish is None and self.painted is None); self.wish = self.painted = self.base = None; self.twitch = None; self.problem = ""; self.queue, self.more = [], threading.Condition(); self.speaker = None
-        self.now = lambda: datetime.now().astimezone()
+        self.now = lambda: datetime.now().astimezone(); self._gen = 0        # bumps whenever the address is set by hand
     def _try(self, ip):
         try: self.ghost = self.connect(ip); print("Connected to the Ghost, version %s." % self.ghost.info["version"]); return True
         except OSError: self.ghost = None; return False
     def keep_connected(self):
-        scanned = 0.0
+        scan = None
         while not self.stop:
-            if self.ghost is None or self.ghost.closed:
+            try:
+                g = self.ghost
+                if g is None or g.closed:
+                    self.ghost = None
+                    want, gen = self.c["ghost"], self._gen          # the saved address is usually right; try it first
+                    if want and self._try(want):
+                        if self.c["ghost"] != want and self.ghost:  # it was changed by hand while we were connecting
+                            self.ghost.close(); self.ghost = None
+                    else:
+                        if scan is None: scan = discover.Scanner()  # otherwise listen for the Ghost's announcements
+                        for ip in scan.poll():                      # try every address heard, since another device may answer too
+                            if ip == want or not self._try(ip): continue
+                            if self._gen == gen:
+                                if ip != self.c["ghost"]: self.c["ghost"] = ip; self.c.save()   # remember it (also follows a move)
+                            elif self.ghost:
+                                self.ghost.close(); self.ghost = None                            # a hand-set address wins
+                            break
+            except Exception:                                       # a background program must never let this thread die
                 self.ghost = None
-                # the saved address first; it is usually right. Only an address that actually answers is ever kept,
-                # so a wrong guess is never stored, and a Ghost that moved to a new address is found again.
-                if not (self.c["ghost"] and self._try(self.c["ghost"])):
-                    if time.monotonic() - scanned > 15:
-                        scanned = time.monotonic(); found = discover.find()
-                        if found and found != self.c["ghost"] and self._try(found): self.c["ghost"] = found; self.c.save()
             time.sleep(3)
     def need(self):
         g = self.ghost
@@ -182,6 +193,7 @@ class Ghostlight:
             if not here: raise ValueError("The Ghost's address can only be set on the PC that runs Ghostlight.")
             ip = str(a.get("address", "")).strip()
             self.c["ghost"] = str(ipaddress.ip_address(ip)) if ip else ""; self.c.save()      # empty goes back to finding it by itself
+            self._gen += 1                                                                    # tell keep_connected the address just changed
             g = self.ghost; self.ghost = None
             if g: g.close()                                                                   # reconnect to the new address at once
             return {}

@@ -26,6 +26,12 @@ class Link:
     def __init__(self): self.closed = False; self.info = {"version": "test"}
     def close(self): self.closed = True
 
+class FakeScan:                              # stands in for discover.Scanner: hands back fixed addresses, never touches the network
+    def __init__(self, ips=()): self.ips = list(ips)
+    def poll(self): return list(self.ips)
+    def close(self): pass
+def heard(ips): discover.Scanner = lambda *a, **k: FakeScan(ips)
+
 def world(reach):
     c = server.Config(os.path.join(tempfile.mkdtemp(), "c.json")); c["ghost"] = ""
     def connect(ip):
@@ -34,27 +40,33 @@ def world(reach):
     return c, server.Ghostlight(c, connect=connect)
 
 # --- an address that answers is adopted and remembered; one that does not is never stored
-c, app = world({"192.168.1.50"}); discover.find = lambda *a, **k: "192.168.1.50"
+c, app = world({"192.168.1.50"}); heard(["192.168.1.50"])
 threading.Thread(target=app.keep_connected, daemon=True).start()
 ok("adopts the Ghost that answers", until(lambda: app.ghost and not app.ghost.closed))
 ok("remembers its address", c["ghost"] == "192.168.1.50"); app.stop = True
 
-c2, app2 = world({"192.168.1.50"}); discover.find = lambda *a, **k: "10.0.0.9"    # found, but nothing answers there
+c2, app2 = world({"192.168.1.50"}); heard(["10.0.0.9"])    # heard on the network, but nothing answers there
 threading.Thread(target=app2.keep_connected, daemon=True).start()
-ok("a dead address is never kept", until(lambda: c2.get("code") and True) and not until(lambda: c2["ghost"], 1) and app2.ghost is None); app2.stop = True
+ok("a dead address is never kept", not until(lambda: c2["ghost"], 1) and app2.ghost is None); app2.stop = True
+
+# --- every announced address is tried, so another ESPHome device answering first does not block the Ghost
+c4, app4 = world({"192.168.1.50"}); heard(["10.0.0.9", "192.168.1.50"])
+threading.Thread(target=app4.keep_connected, daemon=True).start()
+ok("tries every candidate", until(lambda: app4.ghost and c4["ghost"] == "192.168.1.50")); app4.stop = True
 
 # --- a Ghost that moved to a new address is found again, replacing the stale one
-c3, app3 = world({"192.168.1.88"}); c3["ghost"] = "192.168.1.50"; discover.find = lambda *a, **k: "192.168.1.88"
+c3, app3 = world({"192.168.1.88"}); c3["ghost"] = "192.168.1.50"; heard(["192.168.1.88"])
 threading.Thread(target=app3.keep_connected, daemon=True).start()
 ok("follows the Ghost to a new address", until(lambda: c3["ghost"] == "192.168.1.88" and app3.ghost, 20)); app3.stop = True
 
 # --- the page can set or clear the address, only from this PC, and only a real address
-c4, app4 = world(set())
-ok("sets the address", app4.do("ghost", {"address": "192.168.1.77"}) == {} and c4["ghost"] == "192.168.1.77")
-ok("clears the address", app4.do("ghost", {"address": ""}) == {} and c4["ghost"] == "")
-try: app4.do("ghost", {"address": "not an address"}); ok("rejects nonsense", False)
+c5, app5 = world(set()); g0 = app5._gen
+ok("sets the address", app5.do("ghost", {"address": "192.168.1.77"}) == {} and c5["ghost"] == "192.168.1.77")
+ok("the change is marked for the reconnect loop", app5._gen > g0)
+ok("clears the address", app5.do("ghost", {"address": ""}) == {} and c5["ghost"] == "")
+try: app5.do("ghost", {"address": "not an address"}); ok("rejects nonsense", False)
 except ValueError: ok("rejects nonsense", True)
-try: app4.do("ghost", {"address": "1.2.3.4"}, here=False); ok("refuses a foreign device", False)
+try: app5.do("ghost", {"address": "1.2.3.4"}, here=False); ok("refuses a foreign device", False)
 except ValueError: ok("refuses a foreign device", True)
 
 print("ALL %d PASS" % n)
