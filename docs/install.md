@@ -5,7 +5,7 @@
 | Way | State |
 |---|---|
 | Opening the Ghost, once, with a flash clip and a serial adapter | Works (done on one Ghost) |
-| Every update after that, over Wi-Fi | Worked twice; the sending was reworked in 0.11 and awaits its test on a real Ghost |
+| Every update after that, over Wi-Fi | Works (tested on one Ghost) |
 | Every update after that, over the serial pins | Works |
 | Without opening it, through the original update system | Works in a simulation with the original updater's own code, **not proven on a real Ghost**. Do not try it on a Ghost you cannot open |
 
