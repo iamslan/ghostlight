@@ -15,11 +15,13 @@
 #include "ghost.h"
 #include "lights.h"
 #include "settings.h"
+#include "sha256.h"
 #include "update.h"
 
 #define MAX_APS 24
 static volatile bool wifi_up, scan_done, joined, wanted;
 static volatile bool stuck;
+static volatile unsigned away;           /* half seconds without a network */
 static wifi_scan_list_item_t aps[MAX_APS];
 extern struct netif sta_if;
 
@@ -44,29 +46,6 @@ static int32_t on_scan(wifi_event_t e, uint8_t *p, uint32_t n) { (void)e; (void)
  * network code is ready for them. Without this the SDK then jumps to address 0. */
 static err_t throw_away(struct pbuf *p, struct netif *n) { (void)n; pbuf_free(p); return ERR_OK; }
 
-static void update_task(void *arg) { (void)arg; update_serve(GHOST_VERSION); }
-static void connected_task(void *arg)
-{
-    unsigned off = 0, silent = 0;
-    (void)arg;
-    for (unsigned t = 0;; t++) {
-        bool on = online();
-        if (on && lights_show == SHOW_CONNECTING) lights_show = SHOW_NOTHING;
-        off = on || !wanted ? 0 : off + 1;
-        if (off && off % 90 == 0 && !stuck) {                  /* 45 s without a network: ask again */
-            printf("Wi-Fi is gone, joining again...\n");
-            wifi_config_reload_setting();
-        }
-        if (off && t % 20 == 0) {                              /* does the Wi-Fi core still answer at all? */
-            uint8_t radio;
-            silent = wifi_config_get_radio(&radio) < 0 ? silent + 1 : 0;
-            if (silent == 3) { stuck = true; printf("The Wi-Fi chip stopped answering. Only unplugging the Ghost for a moment helps.\n"); }
-            if (!silent) stuck = false;
-        }
-        vTaskDelay(500);
-    }
-}
-
 /* The Wi-Fi core remembers its state through a restart and our side does not.
  * Off, then on, puts both in the same known state. */
 static void radio_cycle(void)
@@ -74,6 +53,60 @@ static void radio_cycle(void)
     wifi_config_set_radio(0);
     vTaskDelay(200);
     if (wifi_config_set_radio(1) < 0) printf("The radio did not switch on.\n");
+}
+
+static int32_t use_network(const char *ssid, const char *pass)
+{
+    size_t n = strlen(pass);
+    int32_t r = wifi_config_set_ssid(WIFI_PORT_STA, (uint8_t *)ssid, strlen(ssid));
+    if (r >= 0 && n) {
+        r = wifi_config_set_security_mode(WIFI_PORT_STA, WIFI_AUTH_MODE_WPA_PSK_WPA2_PSK, WIFI_ENCRYPT_TYPE_TKIP_AES_MIX);
+        if (r >= 0) r = wifi_config_set_wpa_psk_key(WIFI_PORT_STA, (uint8_t *)pass, n);
+    } else if (r >= 0) {
+        r = wifi_config_set_security_mode(WIFI_PORT_STA, WIFI_AUTH_MODE_OPEN, WIFI_ENCRYPT_TYPE_WEP_DISABLED);
+    }
+    joined = false;
+    return r >= 0 ? wifi_config_reload_setting() : r;
+}
+
+/* A mistyped password must not lock anybody out of a closed Ghost. So when its own network
+ * stays away, it also looks for this one, which its owner's PC can open. The password comes
+ * from the update key: nobody else can offer the Ghost a network it would accept. */
+static void use_setup_network(void)
+{
+    uint8_t mac[32];
+    char pass[17];
+    hmac_t m;
+    hmac_start(&m, settings.update_key, 16);
+    hmac_add(&m, "ghost-setup-net", 15);
+    hmac_end(&m, mac);
+    for (int i = 0; i < 8; i++) snprintf(pass + 2 * i, 3, "%02x", mac[i]);
+    use_network("GHOSTLIGHT-SETUP", pass);
+}
+
+static void update_task(void *arg) { (void)arg; update_serve(GHOST_VERSION); }
+static void connected_task(void *arg)
+{
+    unsigned silent = 0;
+    (void)arg;
+    for (unsigned t = 0;; t++) {
+        bool on = online();
+        if (on && lights_show == SHOW_CONNECTING) lights_show = SHOW_NOTHING;
+        away = on || !wanted ? 0 : away + 1;
+        if (away && away % 90 == 0 && !stuck) {                /* every 45 s; three times home, once the setup network */
+            bool setup = away % 360 == 270;
+            printf(setup ? "Looking for GHOSTLIGHT-SETUP...\n" : "No Wi-Fi, joining again...\n");
+            radio_cycle();
+            if (setup) use_setup_network(); else use_network(settings.ssid, settings.pass);
+        }
+        if (away && t % 20 == 0) {                              /* does the Wi-Fi core still answer at all? */
+            uint8_t radio;
+            silent = wifi_config_get_radio(&radio) < 0 ? silent + 1 : 0;
+            if (silent == 3) { stuck = true; printf("The Wi-Fi chip stopped answering. Only unplugging the Ghost for a moment helps.\n"); }
+            if (!silent) stuck = false;
+        }
+        vTaskDelay(500);
+    }
 }
 
 void wifi_start(void)
@@ -100,8 +133,8 @@ void wifi_start(void)
     vTaskDelay(2000);                       /* let the supplicant task get ready */
     radio_cycle();
     wifi_up = true;
-    xTaskCreate(update_task, "update", 3072 / sizeof(StackType_t), NULL, 4, NULL);
-    xTaskCreate(connected_task, "net", 768 / sizeof(StackType_t), NULL, 4, NULL);
+    xTaskCreate(update_task, "update", 4096 / sizeof(StackType_t), NULL, 4, NULL);
+    xTaskCreate(connected_task, "net", 2048 / sizeof(StackType_t), NULL, 4, NULL);
     uint8_t m[6] = { 0 };
     if (wifi_config_get_mac_address(WIFI_PORT_STA, m) >= 0)
         printf("Wi-Fi is up, address %02x:%02x:%02x:%02x:%02x:%02x\n", m[0], m[1], m[2], m[3], m[4], m[5]);
@@ -152,7 +185,6 @@ void wifi_scan(void)
 void wifi_join(const char *ssid, const char *pass)
 {
     int32_t r;
-    size_t n = strlen(pass);
     /* Saved before trying, so a Wi-Fi hiccup never means typing it again. */
     if (strcmp(settings.ssid, ssid) || strcmp(settings.pass, pass)) {
         strcpy(settings.ssid, ssid);
@@ -160,15 +192,8 @@ void wifi_join(const char *ssid, const char *pass)
         printf(settings_save() ? "Saved: the Ghost will join by itself from now on.\n" : "Could not save it.\n");
     }
     wifi_start();
-    r = wifi_config_set_ssid(WIFI_PORT_STA, (uint8_t *)ssid, strlen(ssid));
-    if (r >= 0 && n) {
-        r = wifi_config_set_security_mode(WIFI_PORT_STA, WIFI_AUTH_MODE_WPA_PSK_WPA2_PSK, WIFI_ENCRYPT_TYPE_TKIP_AES_MIX);
-        if (r >= 0) r = wifi_config_set_wpa_psk_key(WIFI_PORT_STA, (uint8_t *)pass, n);
-    } else if (r >= 0) {
-        r = wifi_config_set_security_mode(WIFI_PORT_STA, WIFI_AUTH_MODE_OPEN, WIFI_ENCRYPT_TYPE_WEP_DISABLED);
-    }
-    joined = false;
-    if (r >= 0) r = wifi_config_reload_setting();
+    away = 0;
+    r = use_network(ssid, pass);
     if (r < 0) { printf("Wi-Fi refused the settings (%d).\n", (int)r); return; }
     wanted = true;
     printf("Joining %s...\n", ssid);

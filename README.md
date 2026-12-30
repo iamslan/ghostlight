@@ -7,7 +7,7 @@ Wi-Fi speaker with three lights, works with Home Assistant, and answers question
 It is also a base for writing your own firmware.
 
 > **Early version.** It has run on one Ghost so far, and installing it still means opening the speaker once.
-> Installing without opening is being worked on: see [docs/install.md](docs/install.md).
+> Installing without opening works in a simulation, not yet on a real Ghost: see [docs/install.md](docs/install.md).
 
 ## What it does
 

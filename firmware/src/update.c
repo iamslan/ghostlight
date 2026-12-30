@@ -43,6 +43,45 @@ static bool fail(int s, const char *why)
 }
 static uint32_t le(const uint8_t *p) { return p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
 
+/* New Wi-Fi details from the owner: "GHWF", name[33] + password[65] encrypted, HMAC.
+ * Both the encryption and the HMAC use the update key and this connection's random number. */
+static bool new_wifi(int s, const uint8_t *nonce, const uint8_t *start)
+{
+    uint8_t b[134], mac[32], diff = 0, any = 0;
+    hmac_t m;
+    memcpy(b, start, 72);
+    if (!get(s, b + 72, sizeof b - 72)) return false;
+    for (int i = 0; i < 16; i++) any |= settings.update_key[i];
+    if (!any) return fail(s, "this Ghost has no update key");
+    hmac_start(&m, settings.update_key, 16);
+    hmac_add(&m, "ghost-wifi-1", 12);
+    hmac_add(&m, nonce, 16);
+    hmac_add(&m, b + 4, 98);
+    hmac_end(&m, mac);
+    for (int i = 0; i < 32; i++) diff |= mac[i] ^ b[102 + i];
+    if (diff) return fail(s, "wrong key");
+    for (uint8_t i = 0; i < 98; i++) {
+        if (i % 32 == 0) {
+            uint8_t block = i / 32;
+            hmac_start(&m, settings.update_key, 16);
+            hmac_add(&m, "ghost-wifi-x", 12);
+            hmac_add(&m, nonce, 16);
+            hmac_add(&m, &block, 1);
+            hmac_end(&m, mac);
+        }
+        b[4 + i] ^= mac[i % 32];
+    }
+    const char *ssid = (const char *)b + 4, *pass = (const char *)b + 37;
+    if (!ssid[0] || ssid[32] || pass[64]) return fail(s, "not a Wi-Fi name and password");
+    memcpy(settings.ssid, ssid, sizeof settings.ssid);
+    memcpy(settings.pass, pass, sizeof settings.pass);
+    memset(b, 0, sizeof b);
+    if (!settings_save()) return fail(s, "flash error");
+    say(s, "DONE\n");
+    printf("New Wi-Fi details received. Restarting to use them.\n");
+    return true;
+}
+
 static bool receive(int s, const char *version)
 {
     uint8_t nonce[16], h[72], mac[32], sum[32], diff = 0, any = 0;
@@ -62,7 +101,9 @@ static bool receive(int s, const char *version)
     strcat(hello, "\n");
     say(s, hello);
 
-    if (!get(s, h, sizeof h) || memcmp(h, "GHUP", 4)) return false;      /* only looking */
+    if (!get(s, h, sizeof h)) return false;                              /* only looking */
+    if (!memcmp(h, "GHWF", 4)) return new_wifi(s, nonce, h);
+    if (memcmp(h, "GHUP", 4)) return false;
     for (int i = 0; i < 16; i++) any |= settings.update_key[i];
     if (!any) return fail(s, "this Ghost has no update key");
     hmac_start(&m, settings.update_key, 16);

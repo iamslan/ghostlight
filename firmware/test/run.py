@@ -33,4 +33,13 @@ refused("empty refused", lambda: raw(0, b""), "wrong size")
 refused("cut connection leaves nothing", lambda: raw(20000, b"c" * 9000), "stopped")
 refused("damaged data refused", lambda: raw(8192, b"d" * 8192, sha=bytes(32)), "damaged")
 def junk(): s = socket.create_connection(("127.0.0.1", PORT)); s.sendall(R.randbytes(500)); s.close(); raise o.OtaError("")
-refused("junk ignored", junk); os.remove(F)
+refused("junk ignored", junk)
+W = F + ".wifi"
+for name, pw in (("Home", "correct horse"), ("n" * 32, "p" * 63), ("Café ☕", "motdepassé"), ("open network", "")):
+    p = start(); o.new_wifi("127.0.0.1", PORT, KEY, name, pw); assert p.wait(5) == 42
+    assert open(W, "rb").read() == name.encode().ljust(33, b"\0") + pw.encode().ljust(65, b"\0") and staged() is None; os.remove(W); print("PASS new Wi-Fi details,", len(name), "and", len(pw), "characters")
+refused("new Wi-Fi with a wrong key refused", lambda: o.new_wifi("127.0.0.1", PORT, bytes(16), "Home", "correct horse"), "wrong key"); assert not os.path.exists(W)
+def replay():
+    s, _, _, _ = o.hello("127.0.0.1", PORT); b = R.randbytes(98); s.sendall(b"GHWF" + b + hmac.new(KEY, b"ghost-wifi-1" + bytes(16) + b, hashlib.sha256).digest()); raise o.OtaError(o.readline(s))
+refused("replayed Wi-Fi details refused", replay, "wrong key"); assert not os.path.exists(W)
+s = o.setup_password(KEY); assert len(s) == 16 and s != o.setup_password(bytes(16)); os.remove(F)

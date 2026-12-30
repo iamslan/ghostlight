@@ -3,6 +3,7 @@
   python ghostota.py pair                read the update key and address over serial (once)
   python ghostota.py info                ask the Ghost what it runs
   python ghostota.py flash APP.bin       send new firmware, and wait until it really runs
+  python ghostota.py wifi NAME           give it another Wi-Fi network (asks for the password)
 """
 import argparse, hashlib, hmac, json, os, re, socket, struct, sys, time, zlib
 HERE = os.path.dirname(os.path.abspath(__file__)); KEYS = os.path.join(HERE, "ghost-key.json")
@@ -42,9 +43,24 @@ def send(ip, port, key, code):
     print("Sent in %.0f s. The Ghost restarts and installs it." % (time.monotonic() - t))
     return ver, zlib.crc32(code)
 
+def new_wifi(ip, port, key, ssid, password):
+    """Gives the Ghost another Wi-Fi network. Encrypted: only this Ghost can read it."""
+    n, p = ssid.encode(), password.encode()
+    if not 1 <= len(n) <= 32 or p and not 8 <= len(p) <= 63 or b"\0" in n + p: raise OtaError("a Wi-Fi name has 1 to 32 characters, a password 8 to 63")
+    s, _, _, nonce = hello(ip, port); mac = lambda m: hmac.new(key, m, hashlib.sha256).digest()
+    with s:
+        pad = b"".join(mac(b"ghost-wifi-x" + nonce + bytes([i])) for i in range(4))
+        b = bytes(x ^ y for x, y in zip(n.ljust(33, b"\0") + p.ljust(65, b"\0"), pad))
+        s.sendall(b"GHWF" + b + mac(b"ghost-wifi-1" + nonce + b)); r = readline(s)
+        if r != "DONE": raise OtaError("the Ghost refused: " + r)
+
+def setup_password(key):
+    """of the network GHOSTLIGHT-SETUP, which the Ghost looks for when its own Wi-Fi stays away"""
+    return hmac.new(key, b"ghost-setup-net", hashlib.sha256).hexdigest()[:16]
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["pair", "info", "flash"]); p.add_argument("file", nargs="?")
+    p.add_argument("command", choices=["pair", "info", "flash", "wifi"]); p.add_argument("file", nargs="?")
     p.add_argument("--ip"); p.add_argument("--tcp", type=int, default=4647); p.add_argument("--port", default="COM7"); p.add_argument("--wait", type=int, default=150)
     a = p.parse_args(); k = json.load(open(KEYS)) if os.path.exists(KEYS) else {}
     try:
@@ -60,6 +76,9 @@ def main():
         if not ip or "key" not in k: raise OtaError("run 'pair' first")
         if a.command == "info":
             s, v, c, _ = hello(ip, a.tcp); s.close(); print("Ghost at %s runs version %s (CRC %08x)" % (ip, v, c)); return
+        if a.command == "wifi":
+            import getpass
+            new_wifi(ip, a.tcp, bytes.fromhex(k["key"]), a.file or "", getpass.getpass("Password of %s: " % a.file)); print("The Ghost has it, and restarts to use it."); return
         code = open(a.file, "rb").read()
         for attempt in range(4):                              # a weak Wi-Fi link may break; nothing is installed until all of it arrived
             try: old, crc = send(ip, a.tcp, bytes.fromhex(k["key"]), code); break

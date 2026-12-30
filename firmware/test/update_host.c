@@ -17,6 +17,7 @@ static void save(void) { FILE *f = fopen(name, "wb"); fwrite(flash, 1, sizeof fl
 bool flash_write_sector(uint32_t a, const uint8_t *d)
 { if (a % 4096 || a < FLASH_STAGE || a >= FLASH_STAGE + FLASH_SLOT) { printf("VIOLATION %x\n", a); exit(99); } memcpy(flash + a, d, 4096); return true; }
 uint32_t crc32(const void *p, uint32_t n) { const uint8_t *b = p; uint32_t c = ~0u; while (n--) { c ^= *b++; for (int k = 0; k < 8; k++) c = c >> 1 ^ (c & 1 ? 0xEDB88320u : 0); } return ~c; }
+bool settings_save(void) { char n[300]; snprintf(n, sizeof n, "%s.wifi", name); FILE *f = fopen(n, "wb"); fwrite(settings.ssid, 1, 33, f); fwrite(settings.pass, 1, 65, f); fclose(f); return true; }
 int main(int c, char **v)
 {
     WSADATA w; struct sockaddr_in a = { 0 }; DWORD ms = 1500; name = v[1]; (void)c;

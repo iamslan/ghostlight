@@ -18,3 +18,9 @@ media/
 .claude/
 
 [OK] Command outcome recorded
+
+# installer state
+install/original-hotspot.xml
+install/redirect-is-on
+*.exe
+*.pdb
