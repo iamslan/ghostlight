@@ -1,0 +1,60 @@
+"""python test_onpc.py   (no network, no registry: finds the Ghost, reconnects, and sets its address)"""
+import os, struct, sys, tempfile, threading, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import discover, server
+
+n = 0
+def ok(name, c):
+    global n
+    if not c: raise SystemExit("FAIL " + name)
+    n += 1; print("PASS", name, flush=True)
+def until(f, t=5):
+    end = time.monotonic() + t
+    while time.monotonic() < end and not f(): time.sleep(0.02)
+    return bool(f())
+
+# --- the mDNS answer the Ghost sends is parsed for its address, and only private addresses are trusted
+def a_record(ip, cls=0x8001):
+    name = b"\x0bghost-abc123\x05local\x00"                               # the owner name is skipped; only the 4-byte answer matters
+    return name + struct.pack(">HHIH", 1, cls, 120, 4) + bytes(int(x) for x in ip.split("."))
+head = struct.pack(">HHHHHH", 0, 0x8400, 0, 1, 0, 0)
+ok("mDNS finds the Ghost's address", discover._a_records(head + a_record("192.168.1.50")) == ["192.168.1.50"])
+ok("mDNS trusts only private addresses", discover._a_records(head + a_record("8.8.8.8")) == [])
+ok("mDNS reads a cache-flush answer too", discover._a_records(head + a_record("10.0.0.7", cls=0x0001)) == ["10.0.0.7"])
+
+class Link:
+    def __init__(self): self.closed = False; self.info = {"version": "test"}
+    def close(self): self.closed = True
+
+def world(reach):
+    c = server.Config(os.path.join(tempfile.mkdtemp(), "c.json")); c["ghost"] = ""
+    def connect(ip):
+        if ip in reach: return Link()
+        raise OSError("no Ghost there")
+    return c, server.Ghostlight(c, connect=connect)
+
+# --- an address that answers is adopted and remembered; one that does not is never stored
+c, app = world({"192.168.1.50"}); discover.find = lambda *a, **k: "192.168.1.50"
+threading.Thread(target=app.keep_connected, daemon=True).start()
+ok("adopts the Ghost that answers", until(lambda: app.ghost and not app.ghost.closed))
+ok("remembers its address", c["ghost"] == "192.168.1.50"); app.stop = True
+
+c2, app2 = world({"192.168.1.50"}); discover.find = lambda *a, **k: "10.0.0.9"    # found, but nothing answers there
+threading.Thread(target=app2.keep_connected, daemon=True).start()
+ok("a dead address is never kept", until(lambda: c2.get("code") and True) and not until(lambda: c2["ghost"], 1) and app2.ghost is None); app2.stop = True
+
+# --- a Ghost that moved to a new address is found again, replacing the stale one
+c3, app3 = world({"192.168.1.88"}); c3["ghost"] = "192.168.1.50"; discover.find = lambda *a, **k: "192.168.1.88"
+threading.Thread(target=app3.keep_connected, daemon=True).start()
+ok("follows the Ghost to a new address", until(lambda: c3["ghost"] == "192.168.1.88" and app3.ghost, 20)); app3.stop = True
+
+# --- the page can set or clear the address, only from this PC, and only a real address
+c4, app4 = world(set())
+ok("sets the address", app4.do("ghost", {"address": "192.168.1.77"}) == {} and c4["ghost"] == "192.168.1.77")
+ok("clears the address", app4.do("ghost", {"address": ""}) == {} and c4["ghost"] == "")
+try: app4.do("ghost", {"address": "not an address"}); ok("rejects nonsense", False)
+except ValueError: ok("rejects nonsense", True)
+try: app4.do("ghost", {"address": "1.2.3.4"}, here=False); ok("refuses a foreign device", False)
+except ValueError: ok("refuses a foreign device", True)
+
+print("ALL %d PASS" % n)

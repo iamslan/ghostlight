@@ -36,19 +36,20 @@ class Ghostlight:
         self.account = Account(config, config.save); self.destiny.api.token = self.account.token; self.companion = Companion(self.destiny.api, self.account); self.desk = Desk(config, config.save); self.assistant = Assistant(config)
         self.sound = SoundLights(lambda: self.ghost, lambda: self.wish is None and self.painted is None); self.wish = self.painted = self.base = None; self.twitch = None; self.problem = ""; self.queue, self.more = [], threading.Condition(); self.speaker = None
         self.now = lambda: datetime.now().astimezone()
+    def _try(self, ip):
+        try: self.ghost = self.connect(ip); print("Connected to the Ghost, version %s." % self.ghost.info["version"]); return True
+        except OSError: self.ghost = None; return False
     def keep_connected(self):
-        tried = 0
+        scanned = 0.0
         while not self.stop:
-            g = self.ghost
-            if g is None or g.closed:
+            if self.ghost is None or self.ghost.closed:
                 self.ghost = None
-                if not self.c["ghost"]:                                    # nobody told us where the Ghost is: ask the network
-                    if time.monotonic() - tried < 20: time.sleep(1); continue
-                    tried = time.monotonic(); found = discover.find()
-                    if found: self.c["ghost"] = found; self.c.save()
-                    else: time.sleep(2); continue
-                try: self.ghost = self.connect(self.c["ghost"]); print("Connected to the Ghost, version %s." % self.ghost.info["version"])
-                except OSError: pass
+                # the saved address first; it is usually right. Only an address that actually answers is ever kept,
+                # so a wrong guess is never stored, and a Ghost that moved to a new address is found again.
+                if not (self.c["ghost"] and self._try(self.c["ghost"])):
+                    if time.monotonic() - scanned > 15:
+                        scanned = time.monotonic(); found = discover.find()
+                        if found and found != self.c["ghost"] and self._try(found): self.c["ghost"] = found; self.c.save()
             time.sleep(3)
     def need(self):
         g = self.ghost
@@ -151,7 +152,7 @@ class Ghostlight:
                 **{k: self.c[k] for k in SWITCHES}, "set": [k for k in SETUP if self.c[k]], "bungie_name": self.c["bungie_name"], "twitch": self.c["twitch"], "twitch_joined": bool(self.twitch and self.twitch.joined),
                 "focus": f and {"left": max(0, int((f["end"] - self.now()).total_seconds())), "rest": f["rest"]}, "reminders": sorted(self.c["reminders"], key=lambda r: r["at"]), "raid_nights": self.c["raid_nights"],
                 "game": {"where": c.name, "kind": c.show, "problem": self.problem, "behind": c.lag, "signed_in": self.account.signed_in}, "sound_problem": self.sound.problem,
-                "on_pc": self.exe and {"autostart": __import__("onpc").autostart_on(self.exe)}}
+                "on_pc": self.exe and {"autostart": __import__("onpc").autostart_on(self.exe), "ghost": self.c["ghost"]}}
     def do(self, what, a, here=True):
         if what == "say": self.say(str(a["text"]), bool(a.get("chime"))); return {"said": self.said}
         if what == "ask":
@@ -177,6 +178,13 @@ class Ghostlight:
         if what == "focus":
             r = self.desk.start_focus(self.now(), int(a["minutes"])) if a.get("minutes") else self.desk.stop_focus(); self.tell(r); return {"answer": r}
         if what == "forget": self.c["reminders"][:] = [r for r in self.c["reminders"] if r != a["reminder"]]; self.c.save(); return {}
+        if what == "ghost":
+            if not here: raise ValueError("The Ghost's address can only be set on the PC that runs Ghostlight.")
+            ip = str(a.get("address", "")).strip()
+            self.c["ghost"] = str(ipaddress.ip_address(ip)) if ip else ""; self.c.save()      # empty goes back to finding it by itself
+            g = self.ghost; self.ghost = None
+            if g: g.close()                                                                   # reconnect to the new address at once
+            return {}
         if what in ("autostart", "quit"):
             if not here or not self.exe: raise ValueError("That can only be done on the PC that runs Ghostlight.")
             import onpc

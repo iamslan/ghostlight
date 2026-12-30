@@ -22,7 +22,10 @@ if FROZEN:
 
 import onpc, server
 if FROZEN and (sys.stdout is None or sys.stderr is None):     # a windowless app has nowhere to print: keep a small log instead
-    try: sys.stdout = sys.stderr = open(os.path.join(onpc.data_dir(), "log.txt"), "a", encoding="utf-8", buffering=1)
+    try:
+        _log = os.path.join(onpc.data_dir(), "log.txt")
+        if os.path.exists(_log) and os.path.getsize(_log) > 1_000_000: open(_log, "w").close()   # don't let it grow forever
+        sys.stdout = sys.stderr = open(_log, "a", encoding="utf-8", buffering=1)
     except OSError: pass
 
 def page_url(c): return "http://localhost:%d/" % c["port"]   # the same PC is always trusted, so it needs no code
@@ -42,9 +45,9 @@ def run(open_page):
         return
     exe = sys.executable if FROZEN else None
     try: s, app = server.serve(c, exe=exe)
-    except OSError:
-        if open_page: webbrowser.open(page_url(c)); return    # lost the race: another just started
-        raise
+    except OSError:                                            # lost the race, or the port is busy: another instance owns it
+        if open_page: webbrowser.open(page_url(c))
+        return
     if open_page: webbrowser.open(page_url(c))
     try: s.serve_forever()
     except KeyboardInterrupt: pass
