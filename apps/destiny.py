@@ -86,10 +86,13 @@ class Bungie:
 
 UNKNOWN = "I don't know that one yet. "
 HELP = "You can ask me about the weekly reset, Xûr, the Nightfall, your Guardian, your loadouts or your friends. I can also keep time: say, focus for twenty-five minutes, or remind me in ten minutes."
+# an order to a device in the home, not a Destiny question: hand these to Home Assistant instead of guessing from a keyword
+HOME = re.compile(r"\b(turn|switch|power|flip)\b.*\b(on|off)\b|\b(dim|brighten|lock|unlock|reset|restart|reboot|unplug)\b.*\bthe\b|\bset\b.*\bto\b|\b(open|close|shut)\b.*\bthe\b")
 class Destiny:
     def __init__(self, key="", player="", fetch=None, now=lambda: datetime.now(UTC)): self.api, self.now = Bungie(key, player, fetch), now
     def answer(self, question):
         q = " " + re.sub(r"[^a-z0-9' ]+", " ", question.lower().replace("û", "u").replace("’", "'")) + " "
+        if HOME.search(q): return UNKNOWN + HELP                 # a home-control command: route it onward to Home Assistant
         has = lambda *w: any(re.search(r"\b" + x + r"\b", q) for x in w); now = self.now()
         try:
             if has("xur", "zur", "exur", "agent of the nine"): return self.xur(now, has("sell\\w*", "sale", "have", "has", "got", "wares", "inventory", "bring", "brought", "what"))

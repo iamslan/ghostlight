@@ -24,6 +24,10 @@ ok("Xur's wares", d.answer("What is Xûr selling?").endswith("He is selling Test
 ok("Nightfall", d.answer("what's the nightfall") == "This week's Nightfall is The Glass Gate.")
 ok("power", d.answer("What's my power?") == "Your Hunter is at 450 power." and d.answer("power of my titan") == "Your Titan is at 400 power.")
 ok("a home command is not captured by 'power'", d.answer("turn off the power strip").startswith(UNKNOWN))
+ok("home commands are handed onward", all(d.answer(x).startswith(UNKNOWN) for x in
+    ("turn off the power strip", "reset the router", "set the thermostat to 20", "lock the front door", "help me turn on the lights", "dim the bedroom lights", "restart the modem")))
+ok("Destiny questions still answer", not any(d.answer(x).startswith(UNKNOWN) for x in
+    ("when is the weekly reset", "what's my power", "is Xur here", "what's the nightfall", "how many hours have I played")))
 ok("hours", "110 hours" in d.answer("how many hours have I played"))
 c = len(calls); d.answer("what is xur selling"); ok("answers are kept", len(calls) == c)
 no = Destiny(now=lambda: wed)
