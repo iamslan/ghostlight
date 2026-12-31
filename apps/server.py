@@ -282,6 +282,8 @@ def handler(app):
         def do_GET(self):
             path, _, query = self.path.partition("?")
             if path.startswith("/sound/"):                                            # the Ghost has no code; the names cannot be guessed
+                try: self.connection.setsockopt(*((socket.IPPROTO_IP, 76, 576) if os.name == "nt" else (socket.IPPROTO_TCP, socket.TCP_MAXSEG, 536)))   # small packets, for weak links: see ghostota.connect
+                except OSError: pass
                 w = app.sounds.get(path[7:].rsplit(".", 1)[0]); return self.reply(200, w[0], w[1]) if w else self.reply(404, {"error": "gone"})
             if path == "/" and query == "code=" + app.c["code"]: return self.reply(303, b"", "text/plain", Location="/", Set_Cookie="ghostlight=%s; HttpOnly; SameSite=Strict; Max-Age=31536000; Path=/" % app.c["code"])
             if path == "/icon.svg": return self.reply(200, icon, "image/svg+xml")

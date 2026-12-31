@@ -10,8 +10,18 @@ HERE = os.path.dirname(os.path.abspath(__file__)); KEYS = os.path.join(HERE, "gh
 MAX = 0xF3000 - 512
 class OtaError(Exception): pass
 
+def connect(ip, port, timeout):
+    """Small packets: over a weak link, 8 updates in full-size packets broke off, and the first in small ones arrived."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        try: s.setsockopt(*((socket.IPPROTO_IP, 76, 576) if os.name == "nt" else (socket.IPPROTO_TCP, socket.TCP_MAXSEG, 536)))   # 76 = IP_USER_MTU; Windows ignores TCP_MAXSEG
+        except OSError: pass                                  # not supported here: the pieces in send() still help
+        s.settimeout(timeout); s.connect((ip, port)); return s
+    except OSError: s.close(); raise
+
 def hello(ip, port, timeout=5):
-    s = socket.create_connection((ip, port), timeout); s.settimeout(20)
+    s = connect(ip, port, timeout); s.settimeout(20)
     line = readline(s).split()
     if len(line) != 4 or line[0] != "GHOST2": raise OtaError("that is not a Ghost with this firmware" if line[:1] != ["GHOST1"] else "its firmware is older than 0.11: update it over serial once")
     return s, line[1], int(line[2], 16), bytes.fromhex(line[3])
@@ -36,7 +46,8 @@ def send(ip, port, key, code):
         t = time.monotonic()
         i, n, r = 0, 4096 - 512, "+"                          # the first block shares its sector with a header
         while i < len(code) and r == "+":                     # one block at a time: the Ghost cannot listen while it writes
-            s.sendall(code[i:i + n]); i += n; n = 4096
+            for j in range(i, min(i + n, len(code)), 512): s.sendall(code[j:min(j + 512, i + n)])
+            i += n; n = 4096
             print("\r  %d%%" % min(100, 100 * i // len(code)), end="", flush=True); r = readline(s)
         print()
         if r != "DONE": raise OtaError("the Ghost refused: " + r)

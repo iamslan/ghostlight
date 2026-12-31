@@ -30,4 +30,12 @@ def silent():
 threading.Thread(target=silent, daemon=True).start()
 g = ghostclient.Ghost("127.0.0.1", ls.getsockname()[1]); g.s.settimeout(.5); t = time.monotonic()
 ok("a silent link is noticed", g.wait(lambda: g.closed, 45)); print("     after %.0f s" % (time.monotonic() - t))
+# sounds go out in small packets, whole
+import http.client, socketserver
+sizes = []
+class Spy(S.handler(app)):
+    def reply(self, *a, **k): super().reply(*a, **k); sizes.append(self.connection.getsockopt(socket.IPPROTO_TCP, getattr(socket, "TCP_MAXSEG", 4)))
+clip = os.urandom(200000); app.sounds["abc"] = (clip, "audio/wav"); web = S.Server(("127.0.0.1", 0), Spy); threading.Thread(target=web.serve_forever, daemon=True).start()
+h = http.client.HTTPConnection("127.0.0.1", web.server_address[1], timeout=10); h.request("GET", "/sound/abc.wav"); ok("a sound arrives whole", h.getresponse().read() == clip)
+g.wait(lambda: sizes, 3); ok("in small packets", bool(sizes) and sizes[0] <= 536); print("     size", sizes)
 sys.exit(bad)

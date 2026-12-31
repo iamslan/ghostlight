@@ -71,6 +71,8 @@ static void tune_radio(void)
         printf("Transmit power setting: %d half-dBm%s\n", (int)p - 127, p > POWER_20_DBM ? ", lowered to 40" : "");
         if (p > POWER_20_DBM) wifi_config_set_tx_power(POWER_20_DBM);
     }
+    /* A narrow channel holds up better on a weak link. */
+    if (wifi_config_set_bandwidth(WIFI_PORT_STA, WIFI_IOT_COMMAND_CONFIG_BANDWIDTH_20MHZ) < 0) printf("The channel width was refused.\n");
     /* Channels 1-11, and 12-13 only where a router is heard there: allowed everywhere. */
     if (wifi_config_set_country_region(WIFI_BAND_2_4_G, 32) < 0) printf("The channel list was refused.\n");
 }

@@ -95,6 +95,8 @@ public class GhostLink : IDisposable {
     public const int Max = 0xF3000 - 512; readonly TcpClient c = new TcpClient(); readonly NetworkStream s; public readonly Found Who; readonly byte[] nonce;
     public GhostLink(string ip, int port = 4647, int ms = 5000) {
         try {
+            // Small packets, for weak links: see connect() in tools/ghostota.py. 76 = IP_USER_MTU.
+            c.NoDelay = true; try { c.Client.SetSocketOption(SocketOptionLevel.IP, (SocketOptionName)76, 576); } catch (SocketException) { }
             if (!c.ConnectAsync(ip, port).Wait(ms)) throw new IOException("no answer"); s = c.GetStream(); s.ReadTimeout = s.WriteTimeout = Math.Max(ms, 3000); var w = Line().Split(' ');
             if (w.Length != 4 || w[0] != "GHOST2" || w[3].Length != 32) throw new IOException("not a Ghost"); Who = new Found { Ip = ip, Version = w[1], Crc = Convert.ToUInt32(w[2], 16) }; nonce = Bytes.Hex(w[3]); s.ReadTimeout = s.WriteTimeout = 20000;
         } catch (AggregateException e) { c.Close(); throw new IOException(e.GetBaseException().Message); } catch { c.Close(); throw; }
