@@ -93,7 +93,7 @@ def main(build=False, publish=False, live=False):
     if publish:
         publish_release(v, zip_path, man_path, live)
     else:
-        print("A draft until you settle the ffmpeg licence (see \"Third-party notices.txt\"). To put it on GitHub: "
+        print("Zip and manifest ready, with the Licenses folder. To put it on GitHub: "
               "python pcapp/release.py --publish   (adds --live to make it the one the self-update offers).")
 
 def digest(path):
@@ -111,7 +111,7 @@ def publish_release(v, zip_path, man_path, live):
     """Create (or update) the GitHub release for this version and upload the zip and manifest. Needs the gh CLI, signed in.
 
     A draft by default: the self-update only ever offers a published, non-draft release, so nothing updates until you
-    promote it in GitHub (or pass --live). The ffmpeg licence should be settled first: the zip carries ffmpeg."""
+    promote it in GitHub (or pass --live). The zip carries third-party software and their licences (Licenses folder)."""
     tag = "v" + v
     exists = subprocess.run(["gh", "release", "view", tag, "--repo", REPO], capture_output=True).returncode == 0
     if exists:
