@@ -6,7 +6,7 @@ import argparse, hmac, http.server, ipaddress, json, os, secrets, socket, socket
 from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 FROZEN = getattr(sys, "frozen", False); DATA = getattr(sys, "_MEIPASS", HERE)     # the page and icon live here when frozen into the companion
-import discover
+import claudelink, discover
 from assistant import Assistant
 from companion import Account, Companion, scene
 from desk import Desk
@@ -34,7 +34,7 @@ class Ghostlight:
     def __init__(self, config, connect=Ghost, voice=None, exe=None, sconnect=SerialGhost):
         self.c, self.connect, self.sconnect, self.ghost, self.sounds, self.lock, self.stop, self.exe = config, connect, sconnect, None, {}, threading.Lock(), False, exe
         self.voice, self.said = voice or Voice(config["style"], config["voices"]), ""; self.destiny = Destiny(config["bungie_key"], config["bungie_name"])
-        self.account = Account(config, config.save); self.destiny.api.token = self.account.token; self.companion = Companion(self.destiny.api, self.account); self.desk = Desk(config, config.save); self.assistant = Assistant(config)
+        self.account = Account(config, config.save); self.destiny.api.token = self.account.token; self.companion = Companion(self.destiny.api, self.account); self.desk = Desk(config, config.save); self.claude = claudelink.ClaudeLink(); self.assistant = Assistant(config)
         self.sound = SoundLights(lambda: self.ghost, lambda: self.wish is None and self.painted is None); self.wish = self.painted = self.base = None; self.twitch = None; self.problem = ""; self.queue, self.more = [], threading.Condition(); self.speaker = None
         self.now = lambda: datetime.now().astimezone(); self._gen = 0        # bumps whenever the address is set by hand
         self._seen = 0.0; self._usb = False; self._last = {"version": None, "lights": {}, "player": {}}   # hold "connected" over a brief drop on a weak link
@@ -130,6 +130,8 @@ class Ghostlight:
     def lights_wanted(self, now):
         left = self.desk.left(now)
         if left is not None: return {"Outer lights": (max(.05, round(left * 20) / 20), "None"), "Inner light": (.3, "None"), "Red light": (0, "None")}
+        c = self.claude.show()
+        if c == "waiting" or c and not self.sound.on and not (self.c["follow_game"] and self.c["game_lights"] and self.companion.show): return dict(zip(("Outer lights", "Inner light", "Red light"), claudelink.LIGHTS[c]))
         if self.sound.on or not (self.c["follow_game"] and self.c["game_lights"]) or not self.companion.show: return None
         return dict(zip(("Outer lights", "Inner light", "Red light"), scene(self.companion.show)))
     def paint(self):
@@ -151,6 +153,8 @@ class Ghostlight:
             time.sleep(.5); now = self.now()
             try:
                 for line in self.desk.tick(now): self.tell(line, 60)
+                line = self.claude.tick()
+                if line and not self.quiet_now(now): self.tell(line, 1)
                 r = self.desk.raid(now, before) if (now - before).total_seconds() < 3600 else None
                 if r:
                     try: f = self.companion.friends()
@@ -198,7 +202,7 @@ class Ghostlight:
                 **{k: self.c[k] for k in SWITCHES}, "set": [k for k in SETUP if self.c[k]], "bungie_name": self.c["bungie_name"], "twitch": self.c["twitch"], "twitch_joined": bool(self.twitch and self.twitch.joined),
                 "focus": f and {"left": max(0, int((f["end"] - self.now()).total_seconds())), "rest": f["rest"]}, "reminders": sorted(self.c["reminders"], key=lambda r: r["at"]), "raid_nights": self.c["raid_nights"],
                 "game": {"where": c.name, "kind": c.show, "problem": self.problem, "behind": c.lag, "signed_in": self.account.signed_in}, "sound_problem": self.sound.problem,
-                "usb": self._usb and on,
+                "usb": self._usb and on, "claude": {**claudelink.status(), "show": self.claude.show(), "plan": self.claude.progress()},
                 "on_pc": self.exe and {"autostart": __import__("onpc").autostart_on(self.exe), "ghost": self.c["ghost"], "serial": self.c["serial"], "light_sound": self.c["light_sound"], **({"link": self.phone_link()} if here else {})}}
     def do(self, what, a, here=True):
         if what == "say": self.say(str(a["text"]), bool(a.get("chime"))); return {"said": self.said}
@@ -224,6 +228,15 @@ class Ghostlight:
             self.c.save(); return {}
         if what == "focus":
             r = self.desk.start_focus(self.now(), int(a["minutes"])) if a.get("minutes") else self.desk.stop_focus(); self.tell(r); return {"answer": r}
+        if what == "claude":
+            if "hook_event_name" in a:                                # Claude Code itself, on this PC
+                line = here and self.claude.event(a)
+                if line and not self.quiet_now(self.now()): self.tell(line, 2)
+                return {}
+            if not here: raise ValueError("Claude can only be connected on the PC that runs Ghostlight.")
+            if a.get("on"): claudelink.connect(self.c["port"]); self.tell("I'm listening to Claude now, Guardian. I'll tell you when it needs you.", 1)
+            else: claudelink.disconnect(); self.claude.forget()
+            return {}
         if what == "forget": self.c["reminders"][:] = [r for r in self.c["reminders"] if r != a["reminder"]]; self.c.save(); return {}
         if what == "ghost":
             if not here: raise ValueError("The Ghost's address can only be set on the PC that runs Ghostlight.")
@@ -298,7 +311,7 @@ def handler(app):
             if not self.allowed() or self.headers.get("Content-Type", "").split(";")[0] != "application/json" or not self.path.startswith("/api/"): return self.reply(403, {"error": "Not allowed."})
             try:
                 n = int(self.headers.get("Content-Length", "0"))
-                if not 0 <= n <= 8192: return self.reply(413, {"error": "That is too long."})
+                if not 0 <= n <= (4_000_000 if self.path == "/api/claude" else 8192): return self.reply(413, {"error": "That is too long."})
                 a = json.loads(self.rfile.read(n) or b"{}")
                 if not isinstance(a, dict): raise ValueError("That request makes no sense.")
                 self.reply(200, app.do(self.path[5:], a, ipaddress.ip_address(self.client_address[0]).is_loopback))
@@ -306,7 +319,7 @@ def handler(app):
             except KeyError as e: self.reply(400, {"error": "Missing: %s" % e})
             except LookupError: self.reply(404, {"error": "There is nothing here."})
             except (ValueError, TypeError) as e: self.reply(400, {"error": str(e)})
-            except Exception as e: print("Problem:", repr(e)[:300]); self.reply(500, {"error": "The voice did not work. The window of Ghostlight says why."})
+            except Exception as e: print("Problem:", repr(e)[:300]); self.reply(500, {"error": "Something went wrong on your PC. Try again."})
     return H
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True; allow_reuse_address = os.name != "nt"
 

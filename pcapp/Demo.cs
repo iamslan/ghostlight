@@ -20,8 +20,8 @@ public class Demo : IPc {
     }
     /// which button the picture tour presses
     public string Press(string title, string[] b) {
-        if (title == "Your Ghost runs Ghostlight") { runs++; switch (runs) { case 1: return "Run Ghostlight on this PC"; case 2: return "My key"; case 3: return "Put firmware on my Ghost"; case 4: return "My Ghost lost its Wi-Fi"; default: Finished = true; return "Put firmware on my Ghost"; } }
+        if (title == "Your Ghost runs Ghostlight") { runs++; switch (runs) { case 1: return "Open Ghostlight on this PC"; case 2: return "My key"; case 3: return "Update my Ghost"; case 4: return "Give it another Wi-Fi"; default: Finished = true; return "Update my Ghost"; } }
         if (title == "My key") return "Back";                             // stop at the screen; the Save/Restore dialogs are native and cannot be shown
-        if (title == "Which firmware?" && Finished) return "Back"; return b[0].TrimStart('-');
+        if (title == "Update your Ghost" && Finished) return "Back"; return b[0].TrimStart('-');
     }
 }

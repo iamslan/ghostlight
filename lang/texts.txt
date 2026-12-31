@@ -72,10 +72,6 @@ es Buscar otra vez
 fr Installer un firmware sur mon Spectre
 de Firmware auf meinen Geist laden
 es Poner firmware en mi Espectro
-= My Ghost lost its Wi-Fi
-fr Mon Spectre a perdu son Wi-Fi
-de Mein Geist hat sein WLAN verloren
-es Mi Espectro perdió su wifi
 = Set up another Ghost
 fr Configurer un autre Spectre
 de Weiteren Geist einrichten
@@ -92,14 +88,6 @@ es Tu Espectro usa Ghostlight
 fr Ramenez votre Spectre à la vie
 de Hol deinen Geist zurück
 es Devuelve la vida a tu Espectro
-= Send it a new version or your own firmware over Wi-Fi, or give it other Wi-Fi details.
-fr Envoyez-lui une nouvelle version ou votre propre firmware par Wi-Fi, ou donnez-lui un autre réseau Wi-Fi.
-de Schick ihm eine neue Version oder deine eigene Firmware über WLAN, oder gib ihm andere WLAN-Daten.
-es Envíale una versión nueva o tu propio firmware por wifi, o dale otros datos de wifi.
-= Its original service is gone. This app gives your 2017 Destiny 2 Ghost new firmware over Wi-Fi, without opening it. It becomes a speaker with lights for your home.
-fr Son service d'origine n'existe plus. Cette application donne un nouveau firmware à votre Spectre Destiny 2 de 2017 par Wi-Fi, sans l'ouvrir. Il devient une enceinte lumineuse pour votre maison.
-de Sein ursprünglicher Dienst ist abgeschaltet. Diese App gibt deinem Destiny-2-Geist von 2017 über WLAN eine neue Firmware, ohne ihn zu öffnen. Er wird ein Lautsprecher mit Lichtern für dein Zuhause.
-es Su servicio original ya no existe. Esta aplicación da un firmware nuevo por wifi a tu Espectro de Destiny 2 de 2017, sin abrirlo. Se convierte en un altavoz con luces para tu casa.
 = You need this PC with Wi-Fi, your phone, and about 15 minutes.
 fr Il vous faut ce PC avec le Wi-Fi, votre téléphone et environ 15 minutes.
 de Du brauchst diesen PC mit WLAN, dein Handy und etwa 15 Minuten.
@@ -128,10 +116,6 @@ es Cerrando la zona wifi y restaurando tus ajustes.
 fr Ce PC n'est pas prêt
 de Dieser PC ist nicht bereit
 es Este PC no está listo
-= This Ghost is mine, and I want to replace its firmware.
-fr Ce Spectre m'appartient et je veux remplacer son firmware.
-de Dieser Geist gehört mir, und ich möchte seine Firmware ersetzen.
-es Este Espectro es mío y quiero reemplazar su firmware.
 = Before you start
 fr Avant de commencer
 de Bevor es losgeht
@@ -140,10 +124,6 @@ es Antes de empezar
 fr Pas de retour en arrière
 de Es gibt kein Zurück
 es No hay vuelta atrás
-= This replaces the original firmware for good. The app cannot put the original back later.
-fr Le firmware d'origine est remplacé définitivement. L'application ne pourra pas le remettre ensuite.
-de Die ursprüngliche Firmware wird endgültig ersetzt. Die App kann sie später nicht zurückholen.
-es El firmware original se reemplaza para siempre. La aplicación no podrá recuperarlo después.
 = Leave the Ghost plugged in while it installs.
 fr Laissez le Spectre branché pendant l'installation.
 de Lass den Geist während der Installation eingesteckt.
@@ -264,10 +244,6 @@ es ¿No se abre la página? Desactiva los datos móviles y escribe la dirección
 fr Retour au mode configuration
 de Zurück zum Einrichtungsmodus
 es Volver al modo de configuración
-= Nothing has moved for 3 minutes. The download is not complete, so the Ghost still has its original firmware. You may unplug it for ten seconds and plug it in again: it then asks once more.
-fr Rien n'a bougé depuis 3 minutes. Le téléchargement n'est pas terminé : le Spectre a donc encore son firmware d'origine. Vous pouvez le débrancher dix secondes puis le rebrancher : il refera sa demande.
-de Seit 3 Minuten hat sich nichts bewegt. Der Download ist nicht vollständig, der Geist hat also noch seine ursprüngliche Firmware. Du kannst ihn zehn Sekunden ausstecken und wieder einstecken: Dann fragt er noch einmal.
-es Nada se ha movido en 3 minutos. La descarga no está completa, así que el Espectro aún tiene su firmware original. Puedes desenchufarlo diez segundos y volver a enchufarlo: lo pedirá otra vez.
 = Your Ghost is updating
 fr Votre Spectre se met à jour
 de Dein Geist wird aktualisiert
@@ -316,18 +292,6 @@ es Corregir los datos del wifi
 fr Votre Spectre est de retour
 de Dein Geist ist zurück
 es Tu Espectro ha vuelto
-= It runs Ghostlight {0} at the address *{1}*.
-fr Il utilise Ghostlight {0} à l'adresse *{1}*.
-de Er läuft mit Ghostlight {0} unter der Adresse *{1}*.
-es Usa Ghostlight {0} en la dirección *{1}*.
-= *Home Assistant* finds it by itself, as an ESPHome device: a speaker and three lights.
-fr *Home Assistant* le trouve tout seul, comme appareil ESPHome : une enceinte et trois lumières.
-de *Home Assistant* findet ihn von selbst als ESPHome-Gerät: ein Lautsprecher und drei Lichter.
-es *Home Assistant* lo encuentra solo, como dispositivo ESPHome: un altavoz y tres luces.
-= *Keep its key safe.* Only with this key can anybody change the firmware again. It is stored on this PC. Save a copy somewhere else too.
-fr *Gardez bien sa clé.* Elle seule permet de changer encore le firmware. Elle est enregistrée sur ce PC. Gardez aussi une copie ailleurs.
-de *Bewahre seinen Schlüssel gut auf.* Nur damit lässt sich die Firmware wieder ändern. Er ist auf diesem PC gespeichert. Sichere auch anderswo eine Kopie.
-es *Guarda bien su clave.* Solo con ella se puede volver a cambiar el firmware. Está guardada en este PC. Guarda también una copia en otro sitio.
 = Save a copy of the key
 fr Enregistrer une copie de la clé
 de Kopie des Schlüssels speichern
@@ -364,14 +328,6 @@ es La contraseña va de este PC a tu Espectro y a ningún otro sitio.
 fr Ce PC n'a la clé d'aucun Spectre
 de Dieser PC hat keinen Schlüssel für einen Geist
 es Este PC no tiene la clave de ningún Espectro
-= Only the owner's key can change a Ghost. It was made when the Ghost got Ghostlight, and is stored on the PC that was used.
-fr Seule la clé du propriétaire peut modifier un Spectre. Elle a été créée à l'installation de Ghostlight et se trouve sur le PC utilisé ce jour-là.
-de Nur der Schlüssel des Besitzers kann einen Geist ändern. Er entstand bei der Installation von Ghostlight und liegt auf dem PC, der dafür benutzt wurde.
-es Solo la clave de su dueño puede modificar un Espectro. Se creó al instalar Ghostlight y está en el PC que se usó.
-= If you saved a copy (*ghostlight-key.txt* or *ghost-key.json*), open it here. If your Ghost still has its original firmware, go back and choose *Set up my Ghost*.
-fr Si vous avez gardé une copie (*ghostlight-key.txt* ou *ghost-key.json*), ouvrez-la ici. Si votre Spectre a encore son firmware d'origine, revenez en arrière et choisissez *Configurer mon Spectre*.
-de Wenn du eine Kopie hast (*ghostlight-key.txt* oder *ghost-key.json*), öffne sie hier. Hat dein Geist noch die ursprüngliche Firmware, geh zurück und wähle *Meinen Geist einrichten*.
-es Si guardaste una copia (*ghostlight-key.txt* o *ghost-key.json*), ábrela aquí. Si tu Espectro aún tiene su firmware original, vuelve atrás y elige *Configurar mi Espectro*.
 = Open a key file
 fr Ouvrir un fichier de clé
 de Schlüsseldatei öffnen
@@ -384,22 +340,6 @@ es Archivos de clave
 fr Ce fichier ne contient aucune clé de Spectre.
 de In dieser Datei ist kein Schlüssel für einen Geist.
 es En ese archivo no hay ninguna clave de Espectro.
-= Which firmware?
-fr Quel firmware ?
-de Welche Firmware?
-es ¿Qué firmware?
-= *Ghostlight {0}* is the standard firmware: speaker, lights and Home Assistant.
-fr *Ghostlight {0}* est le firmware standard : enceinte, lumières et Home Assistant.
-de *Ghostlight {0}* ist die Standard-Firmware: Lautsprecher, Lichter und Home Assistant.
-es *Ghostlight {0}* es el firmware estándar: altavoz, luces y Home Assistant.
-= *Your own firmware* is the file *ghost.bin* that build.py makes. The project's guide explains how to write an app.
-fr *Votre propre firmware* est le fichier *ghost.bin* créé par build.py. Le guide du projet explique comment écrire une application.
-de *Deine eigene Firmware* ist die Datei *ghost.bin*, die build.py erzeugt. Die Anleitung des Projekts erklärt, wie man eine App schreibt.
-es *Tu propio firmware* es el archivo *ghost.bin* que crea build.py. La guía del proyecto explica cómo escribir una aplicación.
-= Choose my own file
-fr Choisir mon fichier
-de Eigene Datei wählen
-es Elegir mi archivo
 = Ghost firmware
 fr Firmware du Spectre
 de Geist-Firmware
@@ -472,22 +412,6 @@ es Instala {0} y vuelve en medio minuto más o menos. Déjalo enchufado.
 fr Votre Spectre n'est pas revenu
 de Dein Geist ist nicht zurückgekommen
 es Tu Espectro no ha vuelto
-= It received the firmware, but does not answer with it yet.
-fr Il a reçu le firmware, mais ne répond pas encore avec.
-de Er hat die Firmware bekommen, antwortet damit aber noch nicht.
-es Recibió el firmware, pero aún no responde con él.
-= Unplug it for ten seconds, plug it in again and look once more. If your own firmware does not start, the recovery program inside can still take another one, but only over the serial pins.
-fr Débranchez-le dix secondes, rebranchez-le et cherchez encore. Si votre propre firmware ne démarre pas, le programme de secours interne peut encore en recevoir un autre, mais seulement par les broches série.
-de Stecke ihn zehn Sekunden aus, dann wieder ein und suche noch einmal. Startet deine eigene Firmware nicht, kann das Rettungsprogramm im Geist noch eine andere annehmen, aber nur über die seriellen Pins.
-es Desenchúfalo diez segundos, vuelve a enchufarlo y busca otra vez. Si tu propio firmware no arranca, el programa de recuperación interno aún puede recibir otro, pero solo por los pines serie.
-= It runs
-fr Ça marche
-de Es läuft
-es Funciona
-= Your Ghost at *{0}* came back and confirms that it runs exactly the file you sent: *{1}*.
-fr Votre Spectre à l'adresse *{0}* est revenu et confirme qu'il utilise exactement le fichier envoyé : *{1}*.
-de Dein Geist unter *{0}* ist zurück und bestätigt, dass er genau die gesendete Datei ausführt: *{1}*.
-es Tu Espectro en *{0}* ha vuelto y confirma que usa exactamente el archivo que enviaste: *{1}*.
 = Version {0}.
 fr Version {0}.
 de Version {0}.
@@ -637,10 +561,6 @@ fr Un réglage de Windows n'est pas encore rétabli. Fermez Ghostlight et rouvre
 de Eine Windows-Einstellung ist noch nicht wiederhergestellt. Schließe Ghostlight und öffne es wieder: Beim Start räumt es auf.
 es Un ajuste de Windows aún no se ha restaurado. Cierra Ghostlight y vuelve a abrirlo: al arrancar lo deja todo en orden.
 
-= Run Ghostlight on this PC
-fr Lancer Ghostlight sur ce PC
-de Ghostlight auf diesem PC starten
-es Ejecutar Ghostlight en este PC
 = My key
 fr Ma clé
 de Mein Schlüssel
@@ -669,14 +589,134 @@ es Restaurar desde un archivo
 fr La clé de votre Spectre se trouve sur ce PC. Enregistrez-en une copie en lieu sûr — sur un nouveau PC, restaurez-la ici. *Quiconque possède ce fichier peut modifier votre Spectre.*
 de Der Schlüssel deines Geists liegt auf diesem PC. Speichere eine Kopie an einem sicheren Ort — auf einem neuen PC stellst du sie hier wieder her. *Wer diese Datei hat, kann deinen Geist ändern.*
 es La clave de tu Espectro está en este PC. Guarda una copia en un lugar seguro — en un PC nuevo, restáurala aquí. *Cualquiera que tenga este archivo puede cambiar tu Espectro.*
-= This PC has no Ghost key yet. If you saved a copy when the Ghost was set up, restore it here. *Anyone with this file can change your Ghost.*
-fr Ce PC n'a pas encore de clé de Spectre. Si vous en avez enregistré une copie lors de la configuration, restaurez-la ici. *Quiconque possède ce fichier peut modifier votre Spectre.*
-de Dieser PC hat noch keinen Geist-Schlüssel. Wenn du beim Einrichten eine Kopie gespeichert hast, stelle sie hier wieder her. *Wer diese Datei hat, kann deinen Geist ändern.*
-es Este PC aún no tiene clave de Espectro. Si guardaste una copia al configurarlo, restáurala aquí. *Cualquiera que tenga este archivo puede cambiar tu Espectro.*
-= Your key is ready. You can change your Ghost's firmware now.
-fr Votre clé est prête. Vous pouvez maintenant modifier le firmware de votre Spectre.
-de Dein Schlüssel ist bereit. Du kannst jetzt die Firmware deines Geists ändern.
-es Tu clave está lista. Ahora puedes cambiar el firmware de tu Espectro.
+= Still working: {0}
+fr Toujours en cours : {0}
+de Läuft noch: {0}
+es Sigue en marcha: {0}
+= {0} %
+fr {0} %
+de {0} %
+es {0} %
+= {0} %, about {1} minutes left
+fr {0} %, encore {1} minutes environ
+de {0} %, noch etwa {1} Minuten
+es {0} %, quedan unos {1} minutos
+= {0} %, about {1} seconds left
+fr {0} %, encore {1} secondes environ
+de {0} %, noch etwa {1} Sekunden
+es {0} %, quedan unos {1} segundos
+= The copy of your key is saved.
+fr La copie de votre clé est enregistrée.
+de Die Kopie deines Schlüssels ist gespeichert.
+es La copia de tu clave está guardada.
+= The copy was not saved. Windows says: {0}
+fr La copie n'a pas été enregistrée. Windows indique : {0}
+de Die Kopie wurde nicht gespeichert. Windows meldet: {0}
+es La copia no se guardó. Windows dice: {0}
+= Open Ghostlight on this PC
+fr Ouvrir Ghostlight sur ce PC
+de Ghostlight auf diesem PC öffnen
+es Abrir Ghostlight en este PC
+= Update my Ghost
+fr Mettre à jour mon Spectre
+de Meinen Geist aktualisieren
+es Actualizar mi Espectro
+= Give it another Wi-Fi
+fr Changer son Wi-Fi
+de Anderes WLAN einstellen
+es Cambiar su wifi
+= My Ghost already has Ghostlight
+fr Mon Spectre a déjà Ghostlight
+de Mein Geist hat schon Ghostlight
+es Mi Espectro ya tiene Ghostlight
+= What would you like to do?
+fr Que voulez-vous faire ?
+de Was möchtest du tun?
+es ¿Qué quieres hacer?
+= Its original service is gone. This app gives your 2017 Destiny 2 Ghost new software over Wi-Fi. You don't have to open it. It becomes a speaker with lights for your home.
+fr Son service d'origine n'existe plus. Cette application donne à votre Spectre Destiny 2 de 2017 un nouveau logiciel par Wi-Fi. Pas besoin de l'ouvrir. Il devient une enceinte lumineuse pour votre maison.
+de Sein ursprünglicher Dienst ist abgeschaltet. Diese App gibt deinem Destiny-2-Geist von 2017 neue Software über WLAN. Du musst ihn nicht öffnen. Er wird zum Lautsprecher mit Lichtern für dein Zuhause.
+es Su servicio original ya no existe. Esta aplicación da a tu Espectro de Destiny 2 de 2017 un software nuevo por wifi. No hace falta abrirlo. Se convierte en un altavoz con luces para tu casa.
+= Your Ghost only obeys its owner's key. This PC does not have it yet. Open the copy you saved when the Ghost was set up (*ghostlight-key.txt*). *Anyone with this file can change your Ghost.*
+fr Votre Spectre n'obéit qu'à la clé de son propriétaire. Ce PC ne l'a pas encore. Ouvrez la copie enregistrée lors de l'installation du Spectre (*ghostlight-key.txt*). *Toute personne ayant ce fichier peut modifier votre Spectre.*
+de Dein Geist gehorcht nur dem Schlüssel seines Besitzers. Dieser PC hat ihn noch nicht. Öffne die Kopie, die du beim Einrichten gespeichert hast (*ghostlight-key.txt*). *Wer diese Datei hat, kann deinen Geist verändern.*
+es Tu Espectro solo obedece a la clave de su dueño. Este PC aún no la tiene. Abre la copia que guardaste al configurar el Espectro (*ghostlight-key.txt*). *Quien tenga este archivo puede cambiar tu Espectro.*
+= Your key is ready. You can update your Ghost now.
+fr Votre clé est prête. Vous pouvez maintenant mettre à jour votre Spectre.
+de Dein Schlüssel ist bereit. Du kannst deinen Geist jetzt aktualisieren.
+es Tu clave está lista. Ya puedes actualizar tu Espectro.
+= This Ghost is mine, and I want to replace its software.
+fr Ce Spectre est à moi et je veux remplacer son logiciel.
+de Dieser Geist gehört mir, und ich möchte seine Software ersetzen.
+es Este Espectro es mío y quiero reemplazar su software.
+= This replaces the original software for good. The app cannot put the original back later.
+fr Cela remplace définitivement le logiciel d'origine. L'application ne pourra pas le remettre plus tard.
+de Das ersetzt die ursprüngliche Software endgültig. Die App kann sie später nicht wiederherstellen.
+es Esto reemplaza el software original para siempre. La aplicación no podrá volver a ponerlo después.
+= Nothing has moved for 3 minutes. The download is not complete, so the Ghost still has its original software. You may unplug it for ten seconds and plug it in again: it then asks once more.
+fr Rien n'a bougé depuis 3 minutes. Le téléchargement n'est pas terminé, le Spectre a donc toujours son logiciel d'origine. Vous pouvez le débrancher dix secondes puis le rebrancher : il redemandera alors.
+de Seit 3 Minuten tut sich nichts. Der Download ist nicht vollständig, der Geist hat also noch seine ursprüngliche Software. Du kannst ihn zehn Sekunden ausstecken und wieder einstecken: Dann fragt er noch einmal.
+es Nada se ha movido en 3 minutos. La descarga no está completa, así que el Espectro conserva su software original. Puedes desenchufarlo diez segundos y volver a enchufarlo: lo pedirá otra vez.
+= It works, and runs Ghostlight {0}.
+fr Il fonctionne, avec Ghostlight {0}.
+de Er funktioniert und läuft mit Ghostlight {0}.
+es Funciona, con Ghostlight {0}.
+= *Save a copy of its key*, for example on a USB stick. Only with this key can you change your Ghost later, on this PC or another one.
+fr *Enregistrez une copie de sa clé*, par exemple sur une clé USB. Sans elle, vous ne pourrez plus modifier votre Spectre, ni sur ce PC ni sur un autre.
+de *Speichere eine Kopie seines Schlüssels*, zum Beispiel auf einem USB-Stick. Nur damit kannst du deinen Geist später ändern, auf diesem oder einem anderen PC.
+es *Guarda una copia de su clave*, por ejemplo en una memoria USB. Solo con ella podrás cambiar tu Espectro más adelante, en este PC o en otro.
+= Do you use *Home Assistant*? It finds the Ghost by itself.
+fr Vous utilisez *Home Assistant* ? Il trouve le Spectre tout seul.
+de Nutzt du *Home Assistant*? Es findet den Geist von selbst.
+es ¿Usas *Home Assistant*? Encuentra el Espectro por sí solo.
+= Only the owner's key can change a Ghost. It is stored on the PC that set the Ghost up.
+fr Seule la clé du propriétaire permet de modifier un Spectre. Elle se trouve sur le PC qui l'a installé.
+de Nur der Schlüssel des Besitzers kann einen Geist ändern. Er liegt auf dem PC, der den Geist eingerichtet hat.
+es Solo la clave del dueño puede cambiar un Espectro. Está guardada en el PC que lo configuró.
+= If you saved a copy (*ghostlight-key.txt* or *ghost-key.json*), open it here. If your Ghost still has its original software, go back and choose *Set up my Ghost*.
+fr Si vous avez enregistré une copie (*ghostlight-key.txt* ou *ghost-key.json*), ouvrez-la ici. Si votre Spectre a toujours son logiciel d'origine, revenez en arrière et choisissez *Configurer mon Spectre*.
+de Wenn du eine Kopie gespeichert hast (*ghostlight-key.txt* oder *ghost-key.json*), öffne sie hier. Hat dein Geist noch seine ursprüngliche Software, geh zurück und wähle *Meinen Geist einrichten*.
+es Si guardaste una copia (*ghostlight-key.txt* o *ghost-key.json*), ábrela aquí. Si tu Espectro aún tiene su software original, vuelve atrás y elige *Configurar mi Espectro*.
+= Update your Ghost
+fr Mettre à jour votre Spectre
+de Deinen Geist aktualisieren
+es Actualiza tu Espectro
+= This installs *Ghostlight {0}* over Wi-Fi. It takes a few minutes. Your Wi-Fi and settings stay as they are.
+fr Ceci installe *Ghostlight {0}* par Wi-Fi. Cela prend quelques minutes. Votre Wi-Fi et vos réglages ne changent pas.
+de Das installiert *Ghostlight {0}* über WLAN. Es dauert ein paar Minuten. WLAN und Einstellungen bleiben, wie sie sind.
+es Esto instala *Ghostlight {0}* por wifi. Tarda unos minutos. Tu wifi y tus ajustes no cambian.
+= Leave the Ghost plugged in.
+fr Laissez le Spectre branché.
+de Lass den Geist eingesteckt.
+es Deja el Espectro enchufado.
+= Did you write your own software for the Ghost? Choose *Use my own file*.
+fr Vous avez écrit votre propre logiciel pour le Spectre ? Choisissez *Utiliser mon fichier*.
+de Hast du eigene Software für den Geist geschrieben? Wähle *Eigene Datei nehmen*.
+es ¿Has escrito tu propio software para el Espectro? Elige *Usar mi archivo*.
+= Update now
+fr Mettre à jour
+de Jetzt aktualisieren
+es Actualizar ahora
+= Use my own file
+fr Utiliser mon fichier
+de Eigene Datei nehmen
+es Usar mi archivo
+= It received the update, but does not answer yet.
+fr Il a reçu la mise à jour, mais ne répond pas encore.
+de Er hat das Update erhalten, antwortet aber noch nicht.
+es Recibió la actualización, pero aún no responde.
+= Unplug it for ten seconds, plug it in again and look once more. If you sent your own file and it does not start, the Ghost can only be repaired over its serial pins.
+fr Débranchez-le dix secondes, rebranchez-le et cherchez à nouveau. Si vous avez envoyé votre propre fichier et qu'il ne démarre pas, le Spectre ne peut être réparé que par ses broches série.
+de Steck ihn zehn Sekunden aus, wieder ein und such noch einmal. Wenn du eine eigene Datei gesendet hast und sie nicht startet, lässt sich der Geist nur über seine seriellen Pins reparieren.
+es Desenchúfalo diez segundos, enchúfalo de nuevo y busca otra vez. Si enviaste tu propio archivo y no arranca, el Espectro solo se puede reparar por sus pines serie.
+= Your Ghost is updated
+fr Votre Spectre est à jour
+de Dein Geist ist aktualisiert
+es Tu Espectro está actualizado
+= It came back and confirms that it runs *{0}*.
+fr Il est revenu et confirme qu'il utilise *{0}*.
+de Er ist zurück und bestätigt, dass *{0}* läuft.
+es Ha vuelto y confirma que usa *{0}*.
 # --- the web page
 = Lights
 fr Lumières
@@ -686,14 +726,6 @@ es Luces
 fr Recherche de votre Spectre…
 de Suche deinen Geist…
 es Buscando tu Espectro…
-= Connected, firmware {0}
-fr Connecté, firmware {0}
-de Verbunden, Firmware {0}
-es Conectado, firmware {0}
-= Your Ghost is not on the network. Check that it is plugged in.
-fr Votre Spectre n'est pas sur le réseau. Vérifiez qu'il est branché.
-de Dein Geist ist nicht im Netzwerk. Prüfe, ob er eingesteckt ist.
-es Tu Espectro no está en la red. Comprueba que esté enchufado.
 = Outer lights
 fr Lumières extérieures
 de Äußere Lichter
@@ -738,10 +770,6 @@ es Pregunta a tu Espectro
 fr Demander
 de Fragen
 es Preguntar
-= It understands questions in English. With an AI from Home Assistant, any language works.
-fr Il comprend les questions en anglais. Avec une IA de Home Assistant, toutes les langues fonctionnent.
-de Er versteht Fragen auf Englisch. Mit einer KI aus Home Assistant klappt jede Sprache.
-es Entiende preguntas en inglés. Con una IA de Home Assistant sirve cualquier idioma.
 = It answers here, and aloud.
 fr Il répond ici, et à voix haute.
 de Er antwortet hier und laut.
@@ -774,10 +802,6 @@ es Volumen
 fr Couper le son
 de Ton stoppen
 es Parar el sonido
-= In the game
-fr Dans le jeu
-de Im Spiel
-es En el juego
 = Follow my Destiny 2 game
 fr Suivre ma partie de Destiny 2
 de Mein Destiny-2-Spiel verfolgen
@@ -802,14 +826,6 @@ es Las luces siguen el sonido de este PC
 fr Explosions, musique, films. Rien n'est enregistré.
 de Explosionen, Musik, Filme. Nichts wird aufgenommen.
 es Explosiones, música, películas. No se graba nada.
-= To follow your game, add your Bungie name and key under Accounts and keys.
-fr Pour suivre votre partie, ajoutez votre nom Bungie et la clé dans Comptes et clés.
-de Um dein Spiel zu verfolgen, trage unter Konten und Schlüssel deinen Bungie-Namen und den Schlüssel ein.
-es Para seguir tu partida, añade tu nombre de Bungie y la clave en Cuentas y claves.
-= Not following your game.
-fr Votre partie n'est pas suivie.
-de Dein Spiel wird nicht verfolgt.
-es No se sigue tu partida.
 = You are not in the game.
 fr Vous n'êtes pas en jeu.
 de Du bist nicht im Spiel.
@@ -830,10 +846,6 @@ es Tu ubicación: {0}, vista hace {1} min.
 fr Concentration
 de Fokus
 es Concentración
-= The outer lights shrink as the time runs out.
-fr Les lumières extérieures faiblissent à mesure que le temps passe.
-de Die äußeren Lichter werden schwächer, während die Zeit abläuft.
-es Las luces exteriores se atenúan a medida que pasa el tiempo.
 = Focusing.
 fr Concentration en cours.
 de Fokus läuft.
@@ -854,10 +866,6 @@ es Olvidar
 fr Soirées raid
 de Raid-Abende
 es Noches de incursión
-= A call half an hour before, and when it starts.
-fr Un appel une demi-heure avant, puis au début.
-de Ein Ruf eine halbe Stunde vorher und zum Start.
-es Un aviso media hora antes y otro al empezar.
 = Day
 fr Jour
 de Tag
@@ -906,10 +914,6 @@ es Sábado
 fr Dimanche
 de Sonntag
 es Domingo
-= Celebrates subscriptions, gifts, raids and cheers. Add your channel under Accounts and keys.
-fr Fête les abonnements, cadeaux, raids et bits. Ajoutez votre chaîne dans Comptes et clés.
-de Feiert Abos, Geschenke, Raids und Bits. Trage deinen Kanal unter Konten und Schlüssel ein.
-es Celebra suscripciones, regalos, raids y bits. Añade tu canal en Cuentas y claves.
 = Listening to {0}.
 fr À l'écoute de {0}.
 de Hört {0} zu.
@@ -926,14 +930,6 @@ es Leer en voz alta los mensajes !ghost
 fr Un toutes les 15 secondes au plus, sans liens.
 de Höchstens eine alle 15 Sekunden, ohne Links.
 es Uno cada 15 segundos como máximo, sin enlaces.
-= Speak up by itself
-fr Parler de lui-même
-de Von selbst sprechen
-es Hablar por su cuenta
-= Announces the weekly reset and Xûr's arrival. Silent from 22:00 to 8:00.
-fr Annonce la réinitialisation hebdomadaire et l'arrivée de Xûr. Silencieux de 22 h à 8 h.
-de Kündigt den wöchentlichen Reset und Xûrs Ankunft an. Still von 22 bis 8 Uhr.
-es Anuncia el reinicio semanal y la llegada de Xûr. En silencio de 22:00 a 8:00.
 = Voice
 fr Voix
 de Stimme
@@ -950,22 +946,10 @@ es Grave
 fr Voix d'ordinateur simple
 de Einfache Computerstimme
 es Voz de ordenador normal
-= Accounts and keys
-fr Comptes et clés
-de Konten und Schlüssel
-es Cuentas y claves
-= These can only be changed on the PC that runs Ghostlight. They stay on it, and are never shown again.
-fr Modifiables uniquement sur le PC qui fait tourner Ghostlight. Ils y restent et ne sont plus jamais affichés.
-de Nur auf dem PC änderbar, auf dem Ghostlight läuft. Sie bleiben dort und werden nie wieder angezeigt.
-es Solo se pueden cambiar en el PC que ejecuta Ghostlight. Se quedan en él y no se vuelven a mostrar.
 = Bungie name
 fr Nom Bungie
 de Bungie-Name
 es Nombre de Bungie
-= Bungie API key
-fr Clé d'API Bungie
-de Bungie-API-Schlüssel
-es Clave de API de Bungie
 = Save
 fr Enregistrer
 de Speichern
@@ -978,10 +962,6 @@ es Guardado
 fr Enregistré. Saisissez pour remplacer.
 de Gespeichert. Zum Ersetzen tippen.
 es Guardado. Escribe para reemplazarlo.
-= Bungie sign-in
-fr Connexion Bungie
-de Bungie-Anmeldung
-es Inicio de sesión de Bungie
 = Sign in
 fr Se connecter
 de Anmelden
@@ -994,18 +974,10 @@ es Cerrar sesión
 fr Connecté.
 de Angemeldet.
 es Sesión iniciada.
-= For loadouts, friends, your postmaster and weekly rewards.
-fr Pour les équipements, les amis, le courrier et les récompenses de la semaine.
-de Für Loadouts, Freunde, deine Poststelle und Wochenbelohnungen.
-es Para equipamientos, amigos, tu correo y las recompensas semanales.
 = Address you landed on
 fr Adresse d'arrivée
 de Adresse der Zielseite
 es Dirección de llegada
-= Twitch channel
-fr Chaîne Twitch
-de Twitch-Kanal
-es Canal de Twitch
 = Access token
 fr Jeton d'accès
 de Zugriffstoken
@@ -1046,10 +1018,6 @@ es Bungie rechazó el inicio de sesión. Empieza de nuevo.
 fr L'adresse de Home Assistant commence par http:// ou https://
 de Die Adresse von Home Assistant beginnt mit http:// oder https://
 es La dirección de Home Assistant empieza por http:// o https://
-= The voice did not work. The window of Ghostlight says why.
-fr La voix n'a pas fonctionné. La fenêtre de Ghostlight indique pourquoi.
-de Die Stimme hat nicht funktioniert. Das Fenster von Ghostlight sagt, warum.
-es La voz no ha funcionado. La ventana de Ghostlight dice por qué.
 = Following the PC's sound works on Windows only.
 fr Suivre le son du PC ne fonctionne que sous Windows.
 de Dem Ton des PCs zu folgen geht nur unter Windows.
@@ -1082,18 +1050,10 @@ es No hay ningún guardián con ese nombre de Bungie.
 fr Sur ce PC
 de Auf diesem PC
 es En este PC
-= Ghostlight runs quietly in the background and answers on this address.
-fr Ghostlight tourne discrètement en arrière-plan et répond à cette adresse.
-de Ghostlight läuft unauffällig im Hintergrund und antwortet unter dieser Adresse.
-es Ghostlight funciona discretamente en segundo plano y responde en esta dirección.
 = Start with Windows
 fr Démarrer avec Windows
 de Mit Windows starten
 es Iniciar con Windows
-= Opens by itself each time you sign in.
-fr S'ouvre tout seul à chaque connexion.
-de Öffnet sich bei jeder Anmeldung von selbst.
-es Se abre solo cada vez que inicias sesión.
 = Quit Ghostlight
 fr Quitter Ghostlight
 de Ghostlight beenden
@@ -1110,23 +1070,443 @@ es Buscando tu Espectro en la red…
 fr Votre Spectre est à {0}.
 de Dein Geist ist unter {0}.
 es Tu Espectro está en {0}.
-= Not found? Type the Ghost's address yourself.
-fr Pas trouvé ? Saisissez vous-même l'adresse du Spectre.
-de Nicht gefunden? Gib die Adresse des Geists selbst ein.
-es ¿No se encuentra? Escribe tú mismo la dirección del Espectro.
 = Use this address
 fr Utiliser cette adresse
 de Diese Adresse verwenden
 es Usar esta dirección
-= On your phone, open this address:
-fr Sur votre téléphone, ouvrez cette adresse :
-de Öffne diese Adresse auf deinem Handy:
-es En tu teléfono, abre esta dirección:
 = This PC
 fr Ce PC
 de Dieser PC
 es Este PC
-= Bungie account
-fr Compte Bungie
-de Bungie-Konto
-es Cuenta Bungie
+= Settings
+fr Réglages
+de Einstellungen
+es Ajustes
+= AI agent (optional)
+fr Agent IA (facultatif)
+de KI-Agent (optional)
+es Agente de IA (opcional)
+= Address
+fr Adresse
+de Adresse
+es Dirección
+= All bright, then back to normal: Claude is done.
+fr Tout s'allume, puis revient à la normale : Claude a terminé.
+de Alles hell, dann wieder normal: Claude ist fertig.
+es Todo brilla y vuelve a la normalidad: Claude ha terminado.
+= Bungie now sends you to a page that does not open. That is normal. Copy the whole address from the top of that window and paste it here:
+fr Bungie vous envoie maintenant vers une page qui ne s'ouvre pas. C'est normal. Copiez toute l'adresse en haut de cette fenêtre et collez-la ici :
+de Bungie schickt dich nun zu einer Seite, die sich nicht öffnet. Das ist normal. Kopiere die ganze Adresse oben in diesem Fenster und füge sie hier ein:
+es Bungie te envía ahora a una página que no se abre. Es normal. Copia toda la dirección de la parte superior de esa ventana y pégala aquí:
+= Celebrates your subscriptions, gifts, raids and cheers.
+fr Fête vos abonnements, cadeaux, raids et cheers.
+de Feiert deine Abos, Geschenke, Raids und Cheers.
+es Celebra tus suscripciones, regalos, raids y cheers.
+= Claude is connected.
+fr Claude est connecté.
+de Claude ist verbunden.
+es Claude está conectado.
+= Claude is disconnected.
+fr Claude est déconnecté.
+de Claude ist getrennt.
+es Claude está desconectado.
+= Claude is done
+fr Claude a terminé
+de Claude ist fertig
+es Claude ha terminado
+= Claude is waiting for you
+fr Claude vous attend
+de Claude wartet auf dich
+es Claude te está esperando
+= Claude is working
+fr Claude travaille
+de Claude arbeitet
+es Claude está trabajando
+= Click a light on the Ghost to switch it on or off.
+fr Cliquez sur une lumière du Spectre pour l'allumer ou l'éteindre.
+de Klick auf ein Licht am Geist, um es ein- oder auszuschalten.
+es Haz clic en una luz del Espectro para encenderla o apagarla.
+= Connect Claude
+fr Connecter Claude
+de Claude verbinden
+es Conectar Claude
+= Connect your Destiny 2 account
+fr Connectez votre compte Destiny 2
+de Verbinde dein Destiny-2-Konto
+es Conecta tu cuenta de Destiny 2
+= Connected
+fr Connecté
+de Verbunden
+es Conectado
+= Not connected
+fr Non connecté
+de Nicht verbunden
+es No conectado
+= Disconnect
+fr Déconnecter
+de Trennen
+es Desconectar
+= Connected to {0}.
+fr Connecté à {0}.
+de Verbunden mit {0}.
+es Conectado a {0}.
+= Copied. Send it to your phone.
+fr Copié. Envoyez-le à votre téléphone.
+de Kopiert. Schick es an dein Handy.
+es Copiado. Envíalo a tu móvil.
+= Copy the link
+fr Copier le lien
+de Link kopieren
+es Copiar el enlace
+= Copy the values from that page to here
+fr Copiez ici les valeurs de cette page
+de Kopiere die Werte von dort hierher
+es Copia aquí los valores de esa página
+= During your game
+fr Pendant votre partie
+de Während deines Spiels
+es Durante tu partida
+= First connect your Destiny 2 account, below.
+fr Connectez d'abord votre compte Destiny 2, ci-dessous.
+de Verbinde zuerst unten dein Destiny-2-Konto.
+es Primero conecta tu cuenta de Destiny 2, más abajo.
+= Focus timer
+fr Minuteur de concentration
+de Fokus-Timer
+es Temporizador de concentración
+= Focus timer stopped.
+fr Minuteur arrêté.
+de Fokus-Timer gestoppt.
+es Temporizador detenido.
+= Ghost address
+fr Adresse du Spectre
+de Adresse des Geistes
+es Dirección del Espectro
+= Home Assistant finds your Ghost by itself. Fill this in only if you also want to ask its AI questions, in any language.
+fr Home Assistant trouve votre Spectre tout seul. Remplissez ceci seulement si vous voulez aussi poser des questions à son IA, dans n'importe quelle langue.
+de Home Assistant findet deinen Geist von selbst. Füll das nur aus, wenn du auch seiner KI Fragen stellen willst, in jeder Sprache.
+es Home Assistant encuentra tu Espectro por sí solo. Rellena esto solo si también quieres hacer preguntas a su IA, en cualquier idioma.
+= If your Ghost is never found, type its address. Your router shows it.
+fr Si votre Spectre reste introuvable, saisissez son adresse. Votre box ou routeur l'affiche.
+de Wird dein Geist nie gefunden, gib seine Adresse ein. Dein Router zeigt sie an.
+es Si tu Espectro no aparece, escribe su dirección. Tu router la muestra.
+= When does Xûr arrive?
+fr Quand arrive Xûr ?
+de Wann kommt Xûr?
+es ¿Cuándo llega Xûr?
+= Is Xûr here?
+fr Xûr est-il là ?
+de Ist Xûr da?
+es ¿Está Xûr aquí?
+= What can you do?
+fr Que sais-tu faire ?
+de Was kannst du?
+es ¿Qué sabes hacer?
+= What's my power?
+fr Quelle est ma puissance ?
+de Wie hoch ist meine Power?
+es ¿Cuál es mi poder?
+= What's this week's Nightfall?
+fr Quelle est la Nuit noire de la semaine ?
+de Welcher Dämmerungsstrike läuft diese Woche?
+es ¿Qué Ocaso hay esta semana?
+= When is the weekly reset?
+fr Quand a lieu la réinitialisation ?
+de Wann ist der Wochen-Reset?
+es ¿Cuándo es el reinicio semanal?
+= Who is online?
+fr Qui est en ligne ?
+de Wer ist online?
+es ¿Quién está en línea?
+= Remind me in 10 minutes to stretch
+fr Rappelle-moi de m'étirer dans 10 minutes
+de Erinnere mich in 10 Minuten ans Dehnen
+es Recuérdame estirarme en 10 minutos
+= Is it plugged in? Its eye should be lit.
+fr Est-il branché ? Son œil doit être allumé.
+de Ist er eingesteckt? Sein Auge sollte leuchten.
+es ¿Está enchufado? Su ojo debería estar encendido.
+= Is this PC at home, on the same network as the Ghost?
+fr Ce PC est-il à la maison, sur le même réseau que le Spectre ?
+de Ist dieser PC zu Hause, im selben Netzwerk wie der Geist?
+es ¿Está este PC en casa, en la misma red que el Espectro?
+= Just started? Give it a minute to join your Wi-Fi.
+fr Il vient de démarrer ? Laissez-lui une minute pour rejoindre votre Wi-Fi.
+de Gerade erst gestartet? Gib ihm eine Minute, um ins WLAN zu kommen.
+es ¿Acaba de arrancar? Dale un minuto para unirse a tu wifi.
+= Still looking. This page goes on by itself.
+fr La recherche continue. Cette page se met à jour toute seule.
+de Die Suche läuft. Diese Seite macht von selbst weiter.
+es Seguimos buscando. Esta página continúa sola.
+= It calls you half an hour before, and when it starts.
+fr Il vous appelle une demi-heure avant, puis au début.
+de Er ruft dich eine halbe Stunde vorher und zum Beginn.
+es Te avisa media hora antes y cuando empieza.
+= Keeps your Ghost clever without you thinking of it.
+fr Votre Spectre reste malin sans que vous y pensiez.
+de So bleibt dein Geist schlau, ohne dass du daran denkst.
+es Tu Espectro sigue siendo listo sin que tengas que pensarlo.
+= Make a key at Bungie
+fr Créez une clé chez Bungie
+de Erstelle einen Schlüssel bei Bungie
+es Crea una clave en Bungie
+= More connections
+fr Autres connexions
+de Weitere Verbindungen
+es Más conexiones
+= Nothing to save yet. Fill in a field first.
+fr Rien à enregistrer. Remplissez d'abord un champ.
+de Noch nichts zu speichern. Füll zuerst ein Feld aus.
+es Aún no hay nada que guardar. Rellena primero un campo.
+= One click. It adds Ghostlight to Claude's settings on this PC, and you can undo it here.
+fr Un clic. Cela ajoute Ghostlight aux réglages de Claude sur ce PC, et vous pouvez l'annuler ici.
+de Ein Klick. Das trägt Ghostlight in Claudes Einstellungen auf diesem PC ein, und du kannst es hier rückgängig machen.
+es Un clic. Añade Ghostlight a los ajustes de Claude en este PC, y puedes deshacerlo aquí.
+= One moment…
+fr Un instant…
+de Einen Moment…
+es Un momento…
+= Only on this PC. Passwords and keys stay on it and are never shown again.
+fr Uniquement sur ce PC. Les mots de passe et les clés y restent et ne sont plus jamais affichés.
+de Nur auf diesem PC. Passwörter und Schlüssel bleiben darauf und werden nie wieder angezeigt.
+es Solo en este PC. Las contraseñas y claves se quedan en él y no se vuelven a mostrar.
+= Open the Bungie page
+fr Ouvrir la page de Bungie
+de Bungie-Seite öffnen
+es Abrir la página de Bungie
+= Or click a question:
+fr Ou cliquez sur une question :
+de Oder klick auf eine Frage:
+es O haz clic en una pregunta:
+= Outer lights breathe: Claude is working.
+fr Les lumières extérieures respirent : Claude travaille.
+de Die äußeren Lichter atmen: Claude arbeitet.
+es Las luces exteriores respiran: Claude está trabajando.
+= Red light blinks: Claude is waiting for you.
+fr La lumière rouge clignote : Claude vous attend.
+de Das rote Licht blinkt: Claude wartet auf dich.
+es La luz roja parpadea: Claude te está esperando.
+= Point the phone's camera at this picture. The phone must be on your home Wi-Fi.
+fr Visez cette image avec l'appareil photo du téléphone. Il doit être sur votre Wi-Fi.
+de Richte die Handykamera auf dieses Bild. Das Handy muss in deinem WLAN sein.
+es Apunta con la cámara del móvil a esta imagen. El móvil debe estar en tu wifi.
+= Preparing the voice…
+fr Préparation de la voix…
+de Stimme wird vorbereitet…
+es Preparando la voz…
+= QR code
+fr Code QR
+de QR-Code
+es Código QR
+= Quit Ghostlight? Your Ghost stops answering and calling you until you start it again.
+fr Quitter Ghostlight ? Votre Spectre ne répondra plus et ne vous appellera plus jusqu'au prochain démarrage.
+de Ghostlight beenden? Dein Geist antwortet und ruft dann nicht mehr, bis du es wieder startest.
+es ¿Cerrar Ghostlight? Tu Espectro dejará de responder y avisarte hasta que lo inicies de nuevo.
+= Reminder removed.
+fr Rappel supprimé.
+de Erinnerung entfernt.
+es Recordatorio eliminado.
+= Raid night added.
+fr Soirée de raid ajoutée.
+de Raid-Abend hinzugefügt.
+es Noche de incursión añadida.
+= Raid night removed.
+fr Soirée de raid supprimée.
+de Raid-Abend entfernt.
+es Noche de incursión eliminada.
+= Said.
+fr C'est dit.
+de Gesagt.
+es Dicho.
+= Sent to your Ghost.
+fr Envoyé à votre Spectre.
+de An deinen Geist gesendet.
+es Enviado a tu Espectro.
+= Saved.
+fr Enregistré.
+de Gespeichert.
+es Guardado.
+= Save the values above first. Then your Ghost also knows your loadouts, friends and weekly rewards.
+fr Enregistrez d'abord les valeurs ci-dessus. Votre Spectre connaîtra alors aussi vos équipements, amis et récompenses de la semaine.
+de Speichere zuerst die Werte oben. Dann kennt dein Geist auch deine Loadouts, Freunde und Wochenbelohnungen.
+es Guarda primero los valores de arriba. Así tu Espectro también conocerá tus equipamientos, amigos y recompensas semanales.
+= Says when the week resets and when Xûr arrives. Silent from 22:00 to 8:00.
+fr Annonce la réinitialisation de la semaine et l'arrivée de Xûr. Silencieux de 22 h à 8 h.
+de Sagt, wann die Woche neu beginnt und wann Xûr kommt. Still von 22 bis 8 Uhr.
+es Avisa del reinicio semanal y de la llegada de Xûr. En silencio de 22:00 a 8:00.
+= Scopes: tick the boxes to read your vault and inventory, to move or equip items, and to read your user data.
+fr Scopes : cochez les cases pour lire votre coffre et votre inventaire, déplacer ou équiper des objets, et lire vos données d'utilisateur.
+de Scopes: Setz die Häkchen zum Lesen von Tresor und Inventar, zum Bewegen oder Ausrüsten von Gegenständen und zum Lesen deiner Nutzerdaten.
+es Scopes: marca las casillas para leer tu depósito e inventario, mover o equipar objetos y leer tus datos de usuario.
+= Sign in there, choose Create New App and give it any name. Then set:
+fr Connectez-vous, choisissez Create New App et donnez-lui un nom au choix. Réglez ensuite :
+de Melde dich dort an, wähle Create New App und gib einen beliebigen Namen ein. Stell dann ein:
+es Inicia sesión allí, elige Create New App y ponle cualquier nombre. Luego ajusta:
+= Sign in with Bungie
+fr Se connecter avec Bungie
+de Bei Bungie anmelden
+es Iniciar sesión con Bungie
+= Sign out of Bungie?
+fr Se déconnecter de Bungie ?
+de Bei Bungie abmelden?
+es ¿Cerrar sesión en Bungie?
+= Signed out.
+fr Déconnecté.
+de Abgemeldet.
+es Sesión cerrada.
+= Something does not work?
+fr Quelque chose ne marche pas ?
+de Etwas funktioniert nicht?
+es ¿Algo no funciona?
+= Sound stopped.
+fr Son arrêté.
+de Ton gestoppt.
+es Sonido detenido.
+= Start a task in Claude Code and walk away. Your Ghost calls you when it matters.
+fr Lancez une tâche dans Claude Code et éloignez-vous. Votre Spectre vous appelle quand il le faut.
+de Starte eine Aufgabe in Claude Code und geh weg. Dein Geist ruft dich, wenn es wichtig ist.
+es Inicia una tarea en Claude Code y aléjate. Tu Espectro te avisa cuando importa.
+= Step {0} of {1}: {2}
+fr Étape {0} sur {1} : {2}
+de Schritt {0} von {1}: {2}
+es Paso {0} de {1}: {2}
+= Summaries are read aloud, so others in the room hear them. From 22:00 to 8:00 only the lights tell you.
+fr Les résumés sont lus à voix haute : les personnes présentes les entendent. De 22 h à 8 h, seules les lumières vous préviennent.
+de Zusammenfassungen werden vorgelesen, andere im Raum hören sie also mit. Von 22 bis 8 Uhr melden sich nur die Lichter.
+es Los resúmenes se leen en voz alta, así que otros en la sala los oyen. De 22:00 a 8:00 solo avisan las luces.
+= Switch it on and your Ghost comes along.
+fr Activez-le et votre Spectre vous accompagne.
+de Schalt es ein, und dein Geist kommt mit.
+es Actívalo y tu Espectro te acompaña.
+= Tell me the news
+fr Me donner les nouvelles
+de Neuigkeiten melden
+es Contarme las novedades
+= Type your own questions in English.
+fr Écrivez vos propres questions en anglais.
+de Stell eigene Fragen auf Englisch.
+es Escribe tus propias preguntas en inglés.
+= Use it on your phone
+fr L'utiliser sur votre téléphone
+de Auf dem Handy benutzen
+es Úsalo en tu móvil
+= Waiting for your Ghost to confirm…
+fr Votre Spectre va confirmer…
+de Warte auf die Bestätigung deines Geistes…
+es Esperando la confirmación de tu Espectro…
+= What it says
+fr Ce qu'il dit
+de Was er sagt
+es Lo que dice
+= What the lights mean
+fr Ce que disent les lumières
+de Was die Lichter bedeuten
+es Qué significan las luces
+= When Claude has a question or needs your permission. It reminds you once after 10 minutes.
+fr Quand Claude a une question ou besoin de votre accord. Il vous le rappelle une fois après 10 minutes.
+de Wenn Claude eine Frage hat oder deine Erlaubnis braucht. Nach 10 Minuten erinnert er dich einmal.
+es Cuando Claude tiene una pregunta o necesita tu permiso. Te lo recuerda una vez a los 10 minutos.
+= When Claude is done, with a short summary.
+fr Quand Claude a terminé, avec un court résumé.
+de Wenn Claude fertig ist, mit einer kurzen Zusammenfassung.
+es Cuando Claude termina, con un breve resumen.
+= Which step it is on, during long tasks.
+fr L'étape en cours, pendant les longues tâches.
+de Bei welchem Schritt er ist, bei langen Aufgaben.
+es En qué paso va, durante las tareas largas.
+= Works right away
+fr Fonctionne tout de suite
+de Geht sofort
+es Funciona al instante
+= You do this once. It takes about 5 minutes and is free. Do it on the PC that runs Ghostlight.
+fr À faire une seule fois. Environ 5 minutes, gratuit. Faites-le sur le PC où tourne Ghostlight.
+de Das machst du einmal. Es dauert etwa 5 Minuten und ist kostenlos. Mach es auf dem PC, auf dem Ghostlight läuft.
+es Se hace una sola vez. Tarda unos 5 minutos y es gratis. Hazlo en el PC donde funciona Ghostlight.
+= You don't need these. Open one if you use it.
+fr Vous n'en avez pas besoin. Ouvrez celle que vous utilisez.
+de Die brauchst du nicht. Öffne eine, wenn du sie nutzt.
+es No las necesitas. Abre una si la usas.
+= Your Bungie name
+fr Votre nom Bungie
+de Dein Bungie-Name
+es Tu nombre de Bungie
+= Your Destiny 2 account: connected
+fr Votre compte Destiny 2 : connecté
+de Dein Destiny-2-Konto: verbunden
+es Tu cuenta de Destiny 2: conectada
+= Your Destiny 2 account: sign in to finish
+fr Votre compte Destiny 2 : connectez-vous pour terminer
+de Dein Destiny-2-Konto: zum Abschluss anmelden
+es Tu cuenta de Destiny 2: inicia sesión para terminar
+= Your Ghost did not confirm this. Try again.
+fr Votre Spectre n'a pas confirmé. Réessayez.
+de Dein Geist hat das nicht bestätigt. Versuch es noch einmal.
+es Tu Espectro no lo confirmó. Inténtalo de nuevo.
+= Your Ghost is connected
+fr Votre Spectre est connecté
+de Dein Geist ist verbunden
+es Tu Espectro está conectado
+= Your Ghost is not connected
+fr Votre Spectre n'est pas connecté
+de Dein Geist ist nicht verbunden
+es Tu Espectro no está conectado
+= Your Ghost is speaking…
+fr Votre Spectre parle…
+de Dein Geist spricht…
+es Tu Espectro está hablando…
+= Your Ghost is thinking…
+fr Votre Spectre réfléchit…
+de Dein Geist denkt nach…
+es Tu Espectro está pensando…
+= Your Ghost keeps the time. Its outer lights fade as it runs out.
+fr Votre Spectre garde l'œil sur l'heure. Ses lumières extérieures s'éteignent peu à peu.
+de Dein Geist behält die Zeit im Blick. Seine äußeren Lichter werden dabei schwächer.
+es Tu Espectro lleva el tiempo. Sus luces exteriores se apagan poco a poco.
+= Your Ghost runs version {0}.
+fr Votre Spectre utilise la version {0}.
+de Dein Geist läuft mit Version {0}.
+es Tu Espectro usa la versión {0}.
+= Your Ghost watches Claude for you
+fr Votre Spectre surveille Claude pour vous
+de Dein Geist behält Claude für dich im Blick
+es Tu Espectro vigila a Claude por ti
+= Your browser did not allow copying.
+fr Votre navigateur n'a pas autorisé la copie.
+de Dein Browser hat das Kopieren nicht erlaubt.
+es Tu navegador no permitió copiar.
+= Your channel name
+fr Le nom de votre chaîne
+de Name deines Kanals
+es El nombre de tu canal
+= Your next task in Claude shows up here.
+fr Votre prochaine tâche dans Claude s'affichera ici.
+de Deine nächste Aufgabe in Claude erscheint hier.
+es Tu próxima tarea en Claude aparecerá aquí.
+= {0} minutes of focus started.
+fr {0} minutes de concentration lancées.
+de {0} Minuten Fokus gestartet.
+es {0} minutos de concentración iniciados.
+= {0}: off
+fr {0} : éteint
+de {0}: aus
+es {0}: apagado
+= {0}: on
+fr {0} : allumé
+de {0}: an
+es {0}: encendido
+= Claude Code was not found on this PC.
+fr Claude Code est introuvable sur ce PC.
+de Claude Code wurde auf diesem PC nicht gefunden.
+es No se encontró Claude Code en este PC.
+= Claude's settings file has a mistake in it, so it was left alone.
+fr Le fichier de réglages de Claude contient une erreur, il n'a donc pas été modifié.
+de Claudes Einstellungsdatei enthält einen Fehler und wurde deshalb nicht verändert.
+es El archivo de ajustes de Claude tiene un error, así que no se modificó.
+= Claude can only be connected on the PC that runs Ghostlight.
+fr Claude ne peut être connecté que sur le PC où tourne Ghostlight.
+de Claude lässt sich nur auf dem PC verbinden, auf dem Ghostlight läuft.
+es Claude solo se puede conectar en el PC donde funciona Ghostlight.
+= Something went wrong on your PC. Try again.
+fr Un problème est survenu sur votre PC. Réessayez.
+de Auf deinem PC ist etwas schiefgegangen. Versuch es noch einmal.
+es Algo falló en tu PC. Inténtalo de nuevo.

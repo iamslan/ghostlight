@@ -81,14 +81,14 @@ public class App : Window {
     static Page Label(string t, Control target) { var l = new Label { Target = target, Padding = new Thickness(0), FontWeight = FontWeights.SemiBold, Foreground = Ink }; return Told(l, () => { l.Content = Lang.T(t); System.Windows.Automation.AutomationProperties.SetName(target, Lang.T(t)); }); }
     static Page Numbered(int n, Page c) { var g = new DockPanel { Margin = new Thickness(0, 0, 0, 2) }; var t = new TextBlock { Text = n.ToString(), FontFamily = Head, FontSize = 22, Foreground = Blue, Width = 30, Margin = new Thickness(0, -3, 0, 0) }; DockPanel.SetDock(t, Dock.Left); g.Children.Add(t); g.Children.Add(c); return g; }
     static Button Push(string t, bool main) {
-        var b = new Button { Foreground = main ? Brushes.White : Ink, Background = main ? Wave : Brushes.Transparent, BorderBrush = main ? Wave : Line, BorderThickness = new Thickness(1), FontWeight = main ? FontWeights.SemiBold : FontWeights.Normal, FontSize = 16, Padding = new Thickness(20, 10, 20, 11), Margin = new Thickness(0, 0, 10, 0), Cursor = Cursors.Hand, IsDefault = main };
+        var b = new Button { Foreground = main ? Brushes.White : Ink, Background = main ? Wave : Brushes.Transparent, BorderBrush = main ? Wave : Line, BorderThickness = new Thickness(1), FontWeight = main ? FontWeights.SemiBold : FontWeights.Normal, FontSize = 16, Padding = new Thickness(20, 10, 20, 11), Margin = new Thickness(0, 10, 10, 0), Cursor = Cursors.Hand, IsDefault = main };
         var edge = new FrameworkElementFactory(typeof(Border), "edge"); foreach (var p in new[] { new[] { Border.BackgroundProperty, Control.BackgroundProperty }, new[] { Border.BorderBrushProperty, Control.BorderBrushProperty }, new[] { Border.BorderThicknessProperty, Control.BorderThicknessProperty }, new[] { Border.PaddingProperty, Control.PaddingProperty } }) edge.SetBinding(p[0], new System.Windows.Data.Binding { Path = new PropertyPath(p[1]), RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
         edge.SetValue(Border.CornerRadiusProperty, new CornerRadius(3)); var c = new FrameworkElementFactory(typeof(ContentPresenter)); c.SetBinding(HorizontalAlignmentProperty, new System.Windows.Data.Binding("HorizontalContentAlignment") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent }); c.SetValue(VerticalAlignmentProperty, VerticalAlignment.Center); c.SetValue(ContentPresenter.RecognizesAccessKeyProperty, true); edge.AppendChild(c); var tpl = new ControlTemplate(typeof(Button)) { VisualTree = edge };
         tpl.Triggers.Add(new Trigger { Property = IsMouseOverProperty, Value = true, Setters = { new Setter(Border.BackgroundProperty, main ? (object)B("#3A55D8") : new DynamicResourceExtension("Card"), "edge") } }); tpl.Triggers.Add(new Trigger { Property = IsEnabledProperty, Value = false, Setters = { new Setter(OpacityProperty, 0.45) } }); b.Template = tpl; return Told(b, () => b.Content = Lang.T(t));
     }
     /// Shows a page and waits for a button. The first button is the main one. 'until' ends the page by itself (answer: "").
     async Task<string> Show(string step, Msg title, IEnumerable<Page> body, string[] buttons, Task until = null, Action<Button> main = null, string id = null) {
-        var done = new TaskCompletionSource<string>(); var dock = new DockPanel { Margin = new Thickness(48, 40, 40, 32), LastChildFill = true }; var row = new WrapPanel { Margin = new Thickness(0, 18, 0, 0) }; Button first = null;
+        var done = new TaskCompletionSource<string>(); var dock = new DockPanel { Margin = new Thickness(48, 40, 40, 32), LastChildFill = true }; var row = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) }; Button first = null;
         foreach (var t in buttons) { var b = Push(t.TrimStart('-'), first == null && !t.StartsWith("-")); if (first == null) first = b; b.Click += (s, e) => done.TrySetResult(t.TrimStart('-')); row.Children.Add(b); }
         DockPanel.SetDock(row, Dock.Bottom); if (buttons.Length > 0) dock.Children.Add(row);
         var st = new StackPanel { MaxWidth = 560, HorizontalAlignment = HorizontalAlignment.Left }; if (step != null) st.Children.Add(P(step, Soft, 14)); var head = new TextBlock { FontFamily = Head, FontWeight = FontWeights.SemiBold, FontSize = 32, LineHeight = 37, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, step == null ? 0 : -10, 0, 18) }; st.Children.Add(Told(head, () => head.Text = title.ToString())); foreach (var x in body) st.Children.Add(x);
@@ -101,7 +101,21 @@ public class App : Window {
     }
     void Snap(string name) { UpdateLayout(); var el = (FrameworkElement)Content; var r = new RenderTargetBitmap((int)(el.ActualWidth * 1.5), (int)(el.ActualHeight * 1.5), 144, 144, PixelFormats.Pbgra32); r.Render(el); var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(r)); using (var f = File.Create(Path.Combine(shots, (++shot).ToString("00") + " " + string.Concat(name.Where(c => char.IsLetterOrDigit(c) || c == ' ')) + ".png"))) e.Save(f); }
     static ProgressBar Bar(bool unknown) { return new ProgressBar { Height = 8, IsIndeterminate = unknown, Foreground = Wave, Background = Line, BorderThickness = new Thickness(0), Margin = new Thickness(0, 8, 0, 18) }; }
-    Task<string> Busy(string step, string title, Msg text, Task work) { Lights(1, 1, 0, true); return Show(step, title, new Page[] { P(text), Bar(shots == null) }, new string[0], work.ContinueWith(t => { })); }
+    async Task<string> Busy(string step, string title, Msg text, Task work) {
+        Lights(1, 1, 0, true); var note = P("", Soft, 14); var began = DateTime.UtcNow; var tick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        tick.Tick += (s, e) => { var t = DateTime.UtcNow - began; if (t.TotalSeconds >= 8) Put(note, Lang.F("Still working: {0}", t.ToString(@"m\:ss"))); }; if (shots == null) tick.Start();
+        try { return await Show(step, title, new Page[] { P(text), Bar(shots == null), note }, new string[0], work.ContinueWith(t => { })); } finally { tick.Stop(); }
+    }
+    /// How far, and how long still
+    static Msg HowFar(double percent, DateTime began) {
+        var gone = (DateTime.UtcNow - began).TotalSeconds; if (percent < 5 || gone < 3) return Lang.F("{0} %", (int)percent); var left = gone * (100 - percent) / percent;
+        return left > 75 ? Lang.F("{0} %, about {1} minutes left", (int)percent, (int)Math.Ceiling(left / 60)) : Lang.F("{0} %, about {1} seconds left", (int)percent, (int)Math.Ceiling(left / 5) * 5);
+    }
+    /// Copies the key where the person wants it, and says that it worked.
+    void SaveKey() {
+        var d = new Microsoft.Win32.SaveFileDialog { FileName = "ghostlight-key.txt", Filter = Lang.T("Text file") + "|*.txt" }; if (d.ShowDialog(this) != true) return;
+        try { File.Copy(keys.File, d.FileName, true); MessageBox.Show(this, Lang.T("The copy of your key is saved."), "Ghostlight"); } catch (Exception e) { MessageBox.Show(this, Lang.F("The copy was not saved. Windows says: {0}", e.Message).ToString(), "Ghostlight"); }
+    }
     /// Runs work behind a waiting page. False after an error, once the person has read it; 'retry' asks again.
     async Task<bool> Do(string step, string title, string text, Func<Task> work) {
         while (true) {
@@ -116,11 +130,11 @@ public class App : Window {
         if (demo == null && (RealPc.HotspotLeft || Helper.Redirected())) await Leftovers();
         while (true) {
             Lights(0, 1, 0); bool known = keys.All().Count > 0;
-            var other = new[] { "Put firmware on my Ghost", "My Ghost lost its Wi-Fi" };
-            var c = await Show(null, known ? "Your Ghost runs Ghostlight" : "Bring your Ghost back", known ? new Page[] { P("Send it a new version or your own firmware over Wi-Fi, or give it other Wi-Fi details.") } : new Page[] {
-                P("Its original service is gone. This app gives your 2017 Destiny 2 Ghost new firmware over Wi-Fi, without opening it. It becomes a speaker with lights for your home."),
-                P("You need this PC with Wi-Fi, your phone, and about 15 minutes.") }, known ? new[] { "Run Ghostlight on this PC", other[0], other[1], "-Set up another Ghost", "-My key" } : new[] { "Set up my Ghost", other[0], "-My key" }, id: "Start");
-            try { if (c == "Run Ghostlight on this PC") await RunOnPc(); else if (c == "My key") await MyKey(); else if (c == other[0]) await Upload(); else if (c == other[1]) await Rescue(); else await Install(); }
+            const string open = "Open Ghostlight on this PC", update = "Update my Ghost", wifi = "Give it another Wi-Fi", has = "My Ghost already has Ghostlight";
+            var c = await Show(null, known ? "Your Ghost runs Ghostlight" : "Bring your Ghost back", known ? new Page[] { P("What would you like to do?") } : new Page[] {
+                P("Its original service is gone. This app gives your 2017 Destiny 2 Ghost new software over Wi-Fi. You don't have to open it. It becomes a speaker with lights for your home."),
+                P("You need this PC with Wi-Fi, your phone, and about 15 minutes.") }, known ? new[] { open, update, wifi, "-Set up another Ghost", "-My key" } : new[] { "Set up my Ghost", has }, id: "Start");
+            try { if (c == open) await RunOnPc(); else if (c == "My key" || c == has) await MyKey(); else if (c == update) await Upload(); else if (c == wifi) await Rescue(); else await Install(); }
             catch (OperationCanceledException) { if (closing) return; }
             finally { busyWithGhost = false; }
             if (closing) return; if (shots != null && demo.Finished) { File.WriteAllLines(Path.Combine(shots, "untranslated.txt"), Lang.Missing); Close(); return; }
@@ -142,9 +156,9 @@ public class App : Window {
     async Task RunOnPc() {
         if (shots == null) {                                              // the demo skips launching and just shows the result
             var exe = Companion();
-            if (exe == null) { Lights(0, 1, 1); await Show(null, "Run Ghostlight on this PC", new Page[] { P("The PC program, GhostlightCompanion.exe, is not next to this app. Download Ghostlight again to get it.") }, new[] { "Back" }); return; }
+            if (exe == null) { Lights(0, 1, 1); await Show(null, "Open Ghostlight on this PC", new Page[] { P("The PC program, GhostlightCompanion.exe, is not next to this app. Download Ghostlight again to get it.") }, new[] { "Back" }); return; }
             try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "--install") { UseShellExecute = true }); }
-            catch (Exception e) { Lights(0, 1, 1); await Show(null, "Run Ghostlight on this PC", new Page[] { P(Lang.F("Windows says: {0}", e.Message)) }, new[] { "Back" }); return; }
+            catch (Exception e) { Lights(0, 1, 1); await Show(null, "Open Ghostlight on this PC", new Page[] { P(Lang.F("Windows says: {0}", e.Message)) }, new[] { "Back" }); return; }
         }
         Lights(1, 1, 0); await Show(null, "Ghostlight runs on this PC", new Page[] { P("It now starts with Windows and runs in the background. Its page has opened in your browser, and a *Ghostlight* shortcut is in your Start menu.") }, new[] { "Finish" });
     }
@@ -152,19 +166,19 @@ public class App : Window {
         while (true) {
             bool has = keys.All().Count > 0; Lights(0, 1, 0);
             var c = await Show(null, "My key", new Page[] { P(has ? "Your Ghost's key lives on this PC. Save a copy somewhere safe — on a new PC, restore it here. *Anyone with this file can change your Ghost.*"
-                                                                 : "This PC has no Ghost key yet. If you saved a copy when the Ghost was set up, restore it here. *Anyone with this file can change your Ghost.*") },
+                                                                 : "Your Ghost only obeys its owner's key. This PC does not have it yet. Open the copy you saved when the Ghost was set up (*ghostlight-key.txt*). *Anyone with this file can change your Ghost.*") },
                 has ? new[] { "Save a copy", "Restore from a file", "Back" } : new[] { "Restore from a file", "Back" });
             if (c == "Back" || c == "" || shots != null) return;          // in the demo, stop at the screen: a file dialog cannot be shown
-            if (c == "Save a copy") { var d = new Microsoft.Win32.SaveFileDialog { FileName = "ghostlight-key.txt", Filter = Lang.T("Text file") + "|*.txt" }; if (d.ShowDialog(this) == true) File.Copy(keys.File, d.FileName, true); }
-            else { var k = new Microsoft.Win32.OpenFileDialog { Filter = Lang.T("Key files") + "|*.txt;*.json" }; if (k.ShowDialog(this) == true) MessageBox.Show(this, keys.Import(k.FileName) > 0 ? Lang.T("Your key is ready. You can change your Ghost's firmware now.") : Lang.T("There is no Ghost key in that file."), "Ghostlight"); }
+            if (c == "Save a copy") SaveKey();
+            else { var k = new Microsoft.Win32.OpenFileDialog { Filter = Lang.T("Key files") + "|*.txt;*.json" }; if (k.ShowDialog(this) == true) MessageBox.Show(this, keys.Import(k.FileName) > 0 ? Lang.T("Your key is ready. You can update your Ghost now.") : Lang.T("There is no Ghost key in that file."), "Ghostlight"); }
         }
     }
 
     // --- 1. from the original firmware to Ghostlight
     async Task Install() {
         while (true) { var bad = pc.Problem(); if (bad == null) break; Lights(0, 1, 1); if (await Show(null, "This PC is not ready", new Page[] { P(bad) }, new[] { "Try again", "Back" }) == "Back") return; }
-        Lights(0, 1, 0); var yes = new CheckBox { Content = P("This Ghost is mine, and I want to replace its firmware."), VerticalContentAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 6, 0, 0) };
-        if (await Show("Before you start", "There is no way back", new Page[] { P("This replaces the original firmware for good. The app cannot put the original back later."),
+        Lights(0, 1, 0); var yes = new CheckBox { Content = P("This Ghost is mine, and I want to replace its software."), VerticalContentAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 6, 0, 0) };
+        if (await Show("Before you start", "There is no way back", new Page[] { P("This replaces the original software for good. The app cannot put the original back later."),
             P("Leave the Ghost plugged in while it installs."), yes }, new[] { "Continue", "Back" }, main: b => { b.IsEnabled = shots != null; yes.Click += (s, e) => b.IsEnabled = yes.IsChecked == true; }) == "Back") return;
         var wifi = await AskWifi("Step 1 of 5", "Which Wi-Fi will your Ghost use?"); if (wifi == null) return;
         var key = Bytes.Random(16); string pass = Bytes.EasyPassword(10); const string net = "GHOSTLIGHT-INSTALL"; changed = true;
@@ -186,9 +200,9 @@ public class App : Window {
                 } finally { watch.Stop(); }
                 if (c == "Cancel") return;
             }
-            busyWithGhost = true; Lights(1, 1, 1, true); var bar = Bar(false); var note = P("", Soft); var tick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) }; int last = -1; var since = DateTime.UtcNow;
-            tick.Tick += (s, e) => { bar.Value = 100.0 * server.Sent / server.Size; if (server.Sent != last) { last = server.Sent; since = DateTime.UtcNow; Put(note, ""); } else if (DateTime.UtcNow - since > TimeSpan.FromMinutes(3)) Put(note, "Nothing has moved for 3 minutes. The download is not complete, so the Ghost still has its original firmware. You may unplug it for ten seconds and plug it in again: it then asks once more."); }; tick.Start();
-            try { await Show("Step 5 of 5", "Your Ghost is updating", new Page[] { P("*Do not unplug the Ghost* and leave this PC on. You don't have to do anything."), bar, note }, new string[0], server.Done.Task); } finally { tick.Stop(); }
+            busyWithGhost = true; Lights(1, 1, 1, true); var bar = Bar(false); var note = P("", Soft); var tick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) }; var speed = P("", Soft); DateTime began = DateTime.MinValue; int last = -1; var since = DateTime.UtcNow;
+            tick.Tick += (s, e) => { bar.Value = 100.0 * server.Sent / server.Size; if (server.Sent > 0 && began == DateTime.MinValue) began = DateTime.UtcNow; if (server.Sent > 0) Put(speed, HowFar(bar.Value, began)); if (server.Sent != last) { last = server.Sent; since = DateTime.UtcNow; Put(note, ""); } else if (DateTime.UtcNow - since > TimeSpan.FromMinutes(3)) Put(note, "Nothing has moved for 3 minutes. The download is not complete, so the Ghost still has its original software. You may unplug it for ten seconds and plug it in again: it then asks once more."); }; tick.Start();
+            try { await Show("Step 5 of 5", "Your Ghost is updating", new Page[] { P("*Do not unplug the Ghost* and leave this PC on. You don't have to do anything."), bar, speed, note }, new string[0], server.Done.Task); } finally { tick.Stop(); }
             await Busy("Step 5 of 5", "Your Ghost is installing", "It has received everything and installs it by itself. *Do not unplug the Ghost.*", Task.Delay(demo != null ? 1500 : 25000));
         } finally { if (server != null && server.Sent == 0) keys.Forget(key); if (!closing) await Tidy(); }
         await Arrive(key, wifi[0]);
@@ -204,8 +218,10 @@ public class App : Window {
     }
     async Task Welcome(Found f) {
         Lights(1, 1, 0);
-        while (await Show(null, "Your Ghost is back", new Page[] { P(Lang.F("It runs Ghostlight {0} at the address *{1}*.", f.Version, demo != null ? "192.168.1.50" : f.Ip)), P("*Home Assistant* finds it by itself, as an ESPHome device: a speaker and three lights."), P("*Keep its key safe.* Only with this key can anybody change the firmware again. It is stored on this PC. Save a copy somewhere else too.") }, new[] { "Finish", "Save a copy of the key" }) != "Finish") {
-            var d = new Microsoft.Win32.SaveFileDialog { FileName = "ghostlight-key.txt", Filter = Lang.T("Text file") + "|*.txt" }; if (d.ShowDialog(this) == true) File.Copy(keys.File, d.FileName, true);
+        bool can = shots != null || Companion() != null; const string open = "Open Ghostlight on this PC", save = "Save a copy of the key";
+        while (true) {
+            var c = await Show(null, "Your Ghost is back", new Page[] { P(Lang.F("It works, and runs Ghostlight {0}.", f.Version)), P("*Save a copy of its key*, for example on a USB stick. Only with this key can you change your Ghost later, on this PC or another one."), P("Do you use *Home Assistant*? It finds the Ghost by itself.", Soft) }, can ? new[] { open, save, "Finish" } : new[] { "Finish", save });
+            if (c == save) SaveKey(); else { if (c == open && shots == null) await RunOnPc(); return; }
         }
     }
     static Page Secret(string s) { var t = new TextBox { Text = s, IsReadOnly = true, FontFamily = Mono, FontSize = 28, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Foreground = Ink, Padding = new Thickness(0), Margin = new Thickness(0) }; System.Windows.Automation.AutomationProperties.SetName(t, Lang.T("Password")); return new Border { Background = Pale, Padding = new Thickness(16, 8, 16, 10), Margin = new Thickness(30, 0, 0, 14), HorizontalAlignment = HorizontalAlignment.Left, Child = t }; }
@@ -219,16 +235,16 @@ public class App : Window {
         }
     }
 
-    // --- 2. any firmware over Wi-Fi, for a Ghost that runs Ghostlight
+    // --- 2. an update, or any firmware, over Wi-Fi, for a Ghost that runs Ghostlight
     async Task Upload() {
         while (keys.All().Count == 0) {
-            if (await Show(null, "This PC has no key for a Ghost", new Page[] { P("Only the owner's key can change a Ghost. It was made when the Ghost got Ghostlight, and is stored on the PC that was used."), P("If you saved a copy (*ghostlight-key.txt* or *ghost-key.json*), open it here. If your Ghost still has its original firmware, go back and choose *Set up my Ghost*.") }, new[] { "Open a key file", "Back" }) == "Back") return;
+            if (await Show(null, "This PC has no key for a Ghost", new Page[] { P("Only the owner's key can change a Ghost. It is stored on the PC that set the Ghost up."), P("If you saved a copy (*ghostlight-key.txt* or *ghost-key.json*), open it here. If your Ghost still has its original software, go back and choose *Set up my Ghost*.") }, new[] { "Open a key file", "Back" }) == "Back") return;
             var k = new Microsoft.Win32.OpenFileDialog { Filter = Lang.T("Key files") + "|*.txt;*.json" }; if (k.ShowDialog(this) == true && keys.Import(k.FileName) == 0) MessageBox.Show(this, Lang.T("There is no Ghost key in that file."), "Ghostlight");
         }
         Lights(0, 1, 0); var ours = Asset("ghost.bin"); byte[] code = null; string name = null;
         while (code == null) {
-            var c = await Show("Step 1 of 2", "Which firmware?", new Page[] { P(Lang.F("*Ghostlight {0}* is the standard firmware: speaker, lights and Home Assistant.", Version)), P("*Your own firmware* is the file *ghost.bin* that build.py makes. The project's guide explains how to write an app.") }, new[] { "Choose my own file", "Ghostlight " + Version, "Back" }); if (c == "Back") return;
-            if (c.StartsWith("Ghostlight ")) { code = ours; name = c; break; }
+            var c = await Show("Step 1 of 2", "Update your Ghost", new Page[] { P(Lang.F("This installs *Ghostlight {0}* over Wi-Fi. It takes a few minutes. Your Wi-Fi and settings stay as they are.", Version)), P("Leave the Ghost plugged in."), P("Did you write your own software for the Ghost? Choose *Use my own file*.", Soft, 14) }, new[] { "Update now", "Use my own file", "Back" }); if (c == "Back") return;
+            if (c == "Update now") { code = ours; name = "Ghostlight " + Version; break; }
             string file = null; if (shots != null) File.WriteAllBytes(file = Path.Combine(shots, "my-ghost.bin"), ours); if (file == null) { var d = new Microsoft.Win32.OpenFileDialog { Filter = Lang.T("Ghost firmware") + "|*.bin" }; if (d.ShowDialog(this) != true) continue; file = d.FileName; }
             if (new FileInfo(file).Length > 16 << 20) { MessageBox.Show(this, Lang.T("This file is too large to be Ghost firmware."), "Ghostlight"); continue; }
             var b = File.ReadAllBytes(file); bool risky; var bad = GhostLink.FileProblem(b, ours, out risky);
@@ -237,20 +253,20 @@ public class App : Window {
         }
         Found f = null, now = null; string before = null;
         if (!await Do("Step 2 of 2", "Looking for your Ghost", "It must be plugged in and on the same network as this PC.", async () => { f = await Finder.Look(TimeSpan.FromSeconds(40), stop.Token, keys.All()[0].Ip, demo != null ? demo.Home : null); if (f == null) throw new Friendly("No Ghost with Ghostlight answered. Check that it is plugged in, and that this PC is on the same network."); })) return;
-        before = f.Version; busyWithGhost = true; Lights(1, 1, 1, true); var bar = Bar(false); Keys.Ghost owner = null;
+        before = f.Version; busyWithGhost = true; Lights(1, 1, 1, true); var bar = Bar(false); var speed = P("", Soft); DateTime began = DateTime.MinValue; Keys.Ghost owner = null;
         while (true) {
             var work = Task.Run(async () => {
-                for (int i = 0; ; i++) try { foreach (var k in keys.All()) using (var g = new GhostLink(f.Ip, Finder.Port)) if (g.Send(k.Key, code, n => Dispatcher.BeginInvoke((Action)(() => bar.Value = n)))) { owner = k; return; } throw new Friendly("This Ghost belongs to another key. Open the key file that was saved when it was set up."); } catch (IOException) { if (i == 3) throw; await Task.Delay(3000); }
+                for (int i = 0; ; i++) try { foreach (var k in keys.All()) using (var g = new GhostLink(f.Ip, Finder.Port)) if (g.Send(k.Key, code, n => Dispatcher.BeginInvoke((Action)(() => { if (began == DateTime.MinValue || n < bar.Value) began = DateTime.UtcNow; bar.Value = n; Put(speed, HowFar(n, began)); })))) { owner = k; return; } throw new Friendly("This Ghost belongs to another key. Open the key file that was saved when it was set up."); } catch (IOException) { if (i == 3) throw; await Task.Delay(3000); }
             });
-            await Show("Step 2 of 2", Lang.F("Sending {0}", name), new Page[] { P(Lang.F("To the Ghost at {0}. Leave it plugged in. If the connection breaks, nothing changes on the Ghost.", f.Ip)), bar }, new string[0], work.ContinueWith(t => { }), id: "Sending"); if (work.Status == TaskStatus.RanToCompletion) break;
-            var e = work.Exception.GetBaseException(); Lights(0, 1, 1); if (await Show("Step 2 of 2", "The Ghost did not take it", new Page[] { P(e is Friendly ? ((Friendly)e).Text : Lang.F("The connection broke several times ({0}). Move the Ghost closer to your router.", e.Message)), P("Nothing was changed on the Ghost.") }, new[] { "Try again", "Stop" }) == "Stop") return; Lights(1, 1, 1, true); bar = Bar(false);
+            await Show("Step 2 of 2", Lang.F("Sending {0}", name), new Page[] { P(Lang.F("To the Ghost at {0}. Leave it plugged in. If the connection breaks, nothing changes on the Ghost.", f.Ip)), bar, speed }, new string[0], work.ContinueWith(t => { }), id: "Sending"); if (work.Status == TaskStatus.RanToCompletion) break;
+            var e = work.Exception.GetBaseException(); Lights(0, 1, 1); if (await Show("Step 2 of 2", "The Ghost did not take it", new Page[] { P(e is Friendly ? ((Friendly)e).Text : Lang.F("The connection broke several times ({0}). Move the Ghost closer to your router.", e.Message)), P("Nothing was changed on the Ghost.") }, new[] { "Try again", "Stop" }) == "Stop") return; Lights(1, 1, 1, true); bar = Bar(false); speed = P("", Soft); began = DateTime.MinValue;
         }
         uint crc = Bytes.Crc(GhostLink.Pad(code));
         while (true) {
             var look = Finder.Look(TimeSpan.FromMinutes(2.5), stop.Token, f.Ip, demo != null ? demo.Home : null, crc); await Busy("Step 2 of 2", "Your Ghost restarts", Lang.F("It installs {0} and comes back in about half a minute. Leave it plugged in.", name), look); busyWithGhost = false; now = look.Status == TaskStatus.RanToCompletion ? look.Result : null; if (now != null) break;
-            Lights(0, 1, 1); if (await Show(null, "Your Ghost has not come back", new Page[] { P("It received the firmware, but does not answer with it yet."), P("Unplug it for ten seconds, plug it in again and look once more. If your own firmware does not start, the recovery program inside can still take another one, but only over the serial pins.") }, new[] { "Look again", "Stop" }) == "Stop") return;
+            Lights(0, 1, 1); if (await Show(null, "Your Ghost has not come back", new Page[] { P("It received the update, but does not answer yet."), P("Unplug it for ten seconds, plug it in again and look once more. If you sent your own file and it does not start, the Ghost can only be repaired over its serial pins.") }, new[] { "Look again", "Stop" }) == "Stop") return;
         }
-        keys.Remember(owner.Key, now.Ip); Lights(1, 1, 0); await Show(null, "It runs", new Page[] { P(Lang.F("Your Ghost at *{0}* came back and confirms that it runs exactly the file you sent: *{1}*.", now.Ip, name)), P(now.Version == before ? Lang.F("Version {0}.", now.Version) : Lang.F("Version {0}, before {1}.", now.Version, before), Soft) }, new[] { "Finish" }, id: "Upload done");
+        keys.Remember(owner.Key, now.Ip); Lights(1, 1, 0); await Show(null, "Your Ghost is updated", new Page[] { P(Lang.F("It came back and confirms that it runs *{0}*.", name)), P(now.Version == before ? Lang.F("Version {0}.", now.Version) : Lang.F("Version {0}, before {1}.", now.Version, before), Soft) }, new[] { "Finish" }, id: "Upload done");
     }
 
     // --- 3. a Ghost with Ghostlight that cannot reach its Wi-Fi
