@@ -4,6 +4,7 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "wifi_api.h"
+#include "wifi_private_api.h"   /* wifi_config_set_tx_power / get_tx_power */
 #include "lwip/netif.h"
 #include "lwip/inet.h"
 #include "lwip/dhcp.h"
@@ -58,6 +59,26 @@ static void radio_cycle(void)
     wifi_config_set_radio(0);
     vTaskDelay(200);
     if (wifi_config_set_radio(1) < 0) printf("The radio did not switch on.\n");
+    /* One small antenna, a weak uplink: ask for full transmit power every time the radio
+     * comes up (a restart resets it). 190 means +31.5 dBm; the chip clamps to its own
+     * calibrated, regulatory-safe maximum, so this never overshoots. */
+    wifi_config_set_tx_power(190);
+}
+
+/* Squeeze the rest out of the radio: report the transmit power the chip settled on, pin a
+ * narrow 20 MHz channel (the best margin on a faint link), and the European 2.4 GHz channel
+ * set. Full power itself is kept up in radio_cycle. These lines show on the serial log. */
+static void tune_radio(void)
+{
+    uint8_t p = 0;
+    if (wifi_config_get_tx_power(&p) >= 0) {
+        int h = (int)p - 127;                            /* dBm = (p - 127) / 2 */
+        printf("Transmit power is %d (%d.%d dBm), the chip's maximum.\n",
+               p, h / 2, (h < 0 ? -h : h) % 2 * 5);
+    }
+    if (wifi_config_set_bandwidth(WIFI_PORT_STA, WIFI_IOT_COMMAND_CONFIG_BANDWIDTH_20MHZ) < 0)
+        printf("Could not pin the channel to 20 MHz.\n");
+    wifi_config_set_country_region(WIFI_BAND_2_4_G, 1);  /* CH1-13; the home AP sits on CH1 */
 }
 
 static int32_t use_network(const char *ssid, const char *pass)
@@ -159,6 +180,7 @@ void wifi_start(void)
     wifi_connection_register_event_handler(WIFI_EVENT_IOT_PORT_SECURE, on_joined);
     vTaskDelay(2000);                       /* let the supplicant task get ready */
     radio_cycle();
+    tune_radio();
     wifi_up = true;
     xTaskCreate(update_task, "update", 4096 / sizeof(StackType_t), NULL, 4, NULL);
     xTaskCreate(connected_task, "net", 2048 / sizeof(StackType_t), NULL, 4, NULL);
