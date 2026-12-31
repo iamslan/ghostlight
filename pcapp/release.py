@@ -9,8 +9,8 @@
 
 manifest.json carries the version and the sha256 of the zip; the PC program reads it to check the download it
 fetches (apps/updates.py). The self-update only ever offers a published, non-draft release, so nothing updates
-until the release is live. The zip carries ffmpeg (a third party), so settle the ffmpeg licence before --live
-(see "Third-party notices.txt" it writes)."""
+until the release is live. The zip bundles third-party software (ffmpeg, WinDivert, ONNX Runtime, numpy,
+WebView2) alongside their licences in a "Licenses" folder; the texts live in pcapp/notices/."""
 import hashlib, json, os, re, shutil, subprocess, sys, zipfile
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(H)
 REPO = "iamslan/ghostlight"
@@ -36,18 +36,7 @@ Click "More info", then "Run anyway". They are not harmful; they are simply new.
 Everything stays on your PC and your Ghost. Nothing is sent to anyone's servers.
 """
 
-NOTICES = """Third-party notices
-===================
-
-GhostlightCompanion carries a copy of ffmpeg (https://ffmpeg.org) to make the Ghost's voice.
-ffmpeg is not part of Ghostlight and keeps its own licence. Before sharing this zip in public,
-include ffmpeg's licence and, where its licence requires it, a link to its source.
-
-The window of GhostlightCompanion uses Microsoft WebView2 (https://aka.ms/webview2).
-Its licence is in GhostlightCompanion\\window\\WebView2 licence.txt.
-
-Everything else in this zip is Ghostlight's own code, under the licence in LICENSE.
-"""
+NOTICES_DIR = os.path.join(H, "notices")   # full third-party licence texts, shipped in the zip as a "Licenses" folder
 
 def version():
     vt = os.path.join(O, "version.txt")
@@ -76,10 +65,11 @@ def main(build=False, publish=False, live=False):
     os.makedirs(stage)
     shutil.copy2(EXE, os.path.join(stage, "Ghostlight.exe"))
     shutil.copytree(COMPANION, os.path.join(stage, "GhostlightCompanion"))
-    for src, dst in ((os.path.join(R, "LICENSE"), "LICENSE.txt"), (os.path.join(R, "README.md"), "README.md")):
+    for src, dst in ((os.path.join(R, "LICENSE.md"), "LICENSE.txt"), (os.path.join(R, "README.md"), "README.md")):
         if os.path.exists(src): shutil.copy2(src, os.path.join(stage, dst))
+    shutil.copytree(NOTICES_DIR, os.path.join(stage, "Licenses"))                                          # ffmpeg GPLv3, WinDivert, onnxruntime, numpy
+    shutil.copy2(os.path.join(NOTICES_DIR, "README.txt"), os.path.join(stage, "Third-party notices.txt"))  # same text, at the top for visibility
     open(os.path.join(stage, "Read me first.txt"), "w", encoding="utf-8").write(READ_ME)
-    open(os.path.join(stage, "Third-party notices.txt"), "w", encoding="utf-8").write(NOTICES)
 
     zip_path = os.path.join(O, name + ".zip")
     if os.path.exists(zip_path): os.remove(zip_path)

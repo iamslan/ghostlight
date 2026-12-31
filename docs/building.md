@@ -34,6 +34,6 @@ It runs two builds and packs the result into `build/Ghostlight-<version>-windows
 - `pcapp/window_build.py`, which it calls, makes its window, tray icon and small panel. It needs Microsoft's `Microsoft.Web.WebView2` package
   in your NuGet folder. Keep the build in a short folder: past 260 characters Windows cannot load the window, and the browser opens instead.
 
-Run the two builds yourself (leave off `--build`) when you only want to repack after a change. The zip also carries a plain-English readme and a `Third-party notices.txt`.
+Run the two builds yourself (leave off `--build`) when you only want to repack after a change. The zip also carries a plain-English readme, a `Third-party notices.txt`, and a `Licenses` folder.
 
-The zip is **not** in git, and it is kept a **draft** release, because `GhostlightCompanion` bundles ffmpeg to make the Ghost's voice. ffmpeg is not ours and keeps its own licence. Before you make the release public, add ffmpeg's licence to the zip and, where its licence asks for it, a link to ffmpeg's source. Everything else in the zip is Ghostlight's own code, under the licence in [LICENSE.md](../LICENSE.md).
+The zip bundles third-party software — ffmpeg (GPLv3) to make the voice, WinDivert (LGPLv3) for the Wi-Fi setup, and ONNX Runtime, numpy and WebView2 for the neural voices and the window. `release.py` ships each one's licence in the `Licenses` folder (the texts live in [`pcapp/notices/`](../pcapp/notices/)); keep that folder up to date if you change a dependency. Everything else in the zip is Ghostlight's own code, under the licence in [LICENSE.md](../LICENSE.md). The zip itself is **not** in git.
