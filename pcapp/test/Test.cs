@@ -10,6 +10,7 @@ static class Test {
                 case "serve": using (var s = new UpdateServer(IPAddress.Loopback, int.Parse(a[1]), File.ReadAllBytes(a[2]))) { Console.WriteLine("ready"); bool ok = s.Done.Task.Wait(40000); Console.WriteLine(ok && s.Asked.Task.IsCompleted && s.Sent == s.Size ? "all sent" : "timeout"); Thread.Sleep(500); } break;
                 case "send": using (var g = new GhostLink("127.0.0.1", int.Parse(a[1]))) { int last = 0; Console.WriteLine(g.Send(Bytes.Hex(a[2]), File.ReadAllBytes(a[3]), p => last = p) ? "sent " + last : "wrong key"); } break;
                 case "wifi": using (var g = new GhostLink("127.0.0.1", int.Parse(a[1]))) Console.WriteLine(g.NewWifi(Bytes.Hex(a[2]), t(a[3]), t(a[4])) ? "done" : "wrong key"); break;
+                case "newkey": using (var g = new GhostLink("127.0.0.1", int.Parse(a[1]))) { byte[] kept = null; var nk = g.NewKey(x => kept = x); Console.WriteLine(nk == null ? "none" : Bytes.Hex(nk) + (nk == kept ? "" : " not kept")); } break;
                 case "setup": Console.WriteLine(GhostLink.SetupPassword(Bytes.Hex(a[1]))); break;
                 case "file": bool risky; var m = GhostLink.FileProblem(File.ReadAllBytes(a[1]), File.ReadAllBytes(a[2]), out risky); Console.WriteLine(m == null ? "fine" : risky ? "risky" : "no"); break;
                 case "hosts": Console.Write(Convert.ToBase64String(Encoding.GetEncoding(28591).GetBytes(Helper.Edit(Encoding.GetEncoding(28591).GetString(Convert.FromBase64String(a[2])), a[1] == "on")))); break;

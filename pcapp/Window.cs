@@ -1,4 +1,4 @@
-// GhostlightWindow.exe: the face of the PC program. An icon next to the clock, a small panel for volume, lights and a quick
+// GhostlightWindow.exe: the face of the PC program. An icon next to the clock, a small panel for the volume and a quick
 // sentence, and a window that shows the control page. The work itself is done by GhostlightCompanion.exe, which starts this
 // program and which it talks to on this PC only.
 using System; using System.Collections.Generic; using System.Diagnostics; using System.IO; using System.Linq; using System.Net; using System.Runtime.InteropServices; using System.Text; using System.Threading; using System.Threading.Tasks;
@@ -38,17 +38,16 @@ sealed class Memory {
 
 sealed class Panel : Window {
     readonly Link link; readonly FrameworkElement root; readonly Action open; readonly DispatcherTimer settle = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(140) }; bool filling, dragging; int turn; public DateTime ClosedAt; public bool Stay;
-    static readonly string[] names = { "Outer lights", "Inner light", "Red light" }; readonly ToggleButton[] lights; readonly Slider volume; readonly TextBlock note, percent;
+    readonly Slider volume; readonly TextBlock note, percent;
     T Get<T>(string n) where T : class { return (T)(object)root.FindName(n); }
     public Panel(Link link, Action open) {
         this.link = link; this.open = open; WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; ShowInTaskbar = false; Topmost = true; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight; FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"); FontSize = 14; Title = "Ghostlight";
-        using (var s = App.Part("Panel.xaml")) root = (FrameworkElement)XamlReader.Load(s); Content = root; volume = Get<Slider>("volume"); note = Get<TextBlock>("note"); percent = Get<TextBlock>("percent"); lights = new[] { Get<ToggleButton>("outer"), Get<ToggleButton>("inner"), Get<ToggleButton>("red") };
+        using (var s = App.Part("Panel.xaml")) root = (FrameworkElement)XamlReader.Load(s); Content = root; volume = Get<Slider>("volume"); note = Get<TextBlock>("note"); percent = Get<TextBlock>("percent");
         Deactivated += (s, e) => { if (!Stay) Away(); }; PreviewKeyDown += (s, e) => { if (e.Key == Key.Escape) Away(); };
         PreviewMouseWheel += (s, e) => { volume.Value += e.Delta > 0 ? 2 : -2; e.Handled = true; };
         volume.ValueChanged += (s, e) => { percent.Text = Math.Round(volume.Value) + " %"; if (filling) return; dragging = true; settle.Stop(); settle.Start(); };
         settle.Tick += async (s, e) => { settle.Stop(); var v = Math.Round(volume.Value) / 100; var said = Lang.T("Volume") + ": " + Math.Round(v * 100) + " %"; await Sure("volume", new { level = v }, () => Math.Abs((link.Number("player", "volume") ?? 9) - v) < .02, said); dragging = false; };
         Get<Button>("mute").Click += async (s, e) => { var on = !link.Is("player", "muted"); await Sure("mute", new { on }, () => link.Is("player", "muted") == on, Lang.T(on ? "Muted" : "Sound is back on")); };
-        for (var i = 0; i < 3; i++) { var n = names[i]; var b = lights[i]; RoutedEventHandler turned = async (s, e) => { if (filling) return; var on = b.IsChecked == true; await Sure("light", new { name = n, on }, () => link.Is("lights", n, "on") == on, Lang.F(on ? "{0}: on" : "{0}: off", Lang.T(n)).ToString()); }; b.Checked += turned; b.Unchecked += turned; }
         Get<Button>("stop").Click += async (s, e) => await Sure("stop", new { }, () => link.Number("player", "state") == 1, Lang.T("Sound stopped."));
         Get<Button>("open").Click += (s, e) => { Away(); open(); }; var words = Get<TextBox>("words"); words.TextChanged += (s, e) => Get<TextBlock>("hint").Visibility = words.Text == "" ? Visibility.Visible : Visibility.Hidden;
         Get<Button>("send").Click += (s, e) => Say(words); words.KeyDown += (s, e) => { if (e.Key == Key.Enter) Say(words); };
@@ -70,10 +69,10 @@ sealed class Panel : Window {
     /// Fills in what the Ghost reported last.
     public void Show(bool fresh) {
         filling = true; var on = link.Connected; Get<TextBlock>("status").Text = Lang.T(on ? "Your Ghost is connected" : "Your Ghost is not connected"); Get<Ellipse>("dot").Fill = on ? Brushes.MediumSeaGreen : Brushes.IndianRed;
-        var c = link.Text("claude", "show"); var t = Get<TextBlock>("claude"); t.Text = !link.Is("claude", "on") || c == null ? "" : c == "working" && link.Text("claude", "plan", "what") != null ? Lang.F("Step {0} of {1}: {2}", link.Number("claude", "plan", "step"), link.Number("claude", "plan", "of"), link.Text("claude", "plan", "what")).ToString() : Lang.T(c == "waiting" ? "Claude is waiting for you" : c == "done" ? "Claude is done" : "Claude is working"); t.Visibility = t.Text == "" ? Visibility.Collapsed : Visibility.Visible;
+        var c = link.Text("claude", "show"); var t = Get<TextBlock>("claude"); t.Text = !link.Is("claude", "on") || c == null ? "" : c == "working" && link.Text("claude", "plan", "what") != null ? Lang.F("Step {0} of {1}: {2}", link.Number("claude", "plan", "step"), link.Number("claude", "plan", "of"), link.Text("claude", "plan", "what")).ToString() : Lang.F(c == "waiting" ? "{0} is waiting for you" : c == "done" ? "{0} is done" : "{0} is working", link.Text("claude", "who") ?? "Claude").ToString(); t.Visibility = t.Text == "" ? Visibility.Collapsed : Visibility.Visible;
         if (!dragging) volume.Value = Math.Round((link.Number("player", "volume") ?? 0) * 100); percent.Text = Math.Round(volume.Value) + " %"; Get<Button>("mute").Content = link.Is("player", "muted") ? "\uE74F" : "\uE767"; Get<Button>("mute").ToolTip = Lang.T(link.Is("player", "muted") ? "Unmute" : "Mute");
-        for (var i = 0; i < 3; i++) { lights[i].Content = new TextBlock { Text = Lang.T(names[i]), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }; System.Windows.Automation.AutomationProperties.SetName(lights[i], Lang.T(names[i])); lights[i].IsChecked = link.Is("lights", names[i], "on"); lights[i].IsEnabled = on; }
-        foreach (var n in new[] { "mute", "stop", "send" }) Get<Button>(n).IsEnabled = on; volume.IsEnabled = on; Get<TextBox>("words").IsEnabled = on;
+        foreach (var n in new[] { "mute", "send" }) Get<Button>(n).IsEnabled = on; Get<Button>("stop").Visibility = on && (link.Number("player", "state") ?? 1) != 1 ? Visibility.Visible : Visibility.Collapsed;      // only while there is something to stop
+        volume.IsEnabled = on; Get<TextBox>("words").IsEnabled = on;
         if (fresh) { Get<Button>("stop").Content = Lang.T("Stop the sound"); Get<Button>("open").Content = Lang.T("Open Ghostlight"); Get<Button>("send").Content = Lang.T("Say it"); Get<TextBlock>("hint").Text = Lang.T("Have it say something"); AutomationNames(); if (turn == 0) Tell(""); }
         filling = false;
     }
@@ -135,6 +134,7 @@ sealed class App : Application {
                 try { if (!one.WaitOne(2500)) return 0; } catch (AbandonedMutexException) { }                              // it was just closing, so this one takes over
             }
             var app = new App { Port = port, ShutdownMode = ShutdownMode.OnExplicitShutdown }; app.Folder = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ghostlight"); var f = Array.IndexOf(a, "--folder"); if (f >= 0 && f + 1 < a.Length) app.Folder = a[f + 1]; Directory.CreateDirectory(app.Folder); Environment.CurrentDirectory = app.Folder;
+            Log.Open("window-log.txt", app.Folder); Log.Write("---- Window starts, port " + port + (quiet ? ", hidden" : "")); AppDomain.CurrentDomain.UnhandledException += (s, e) => Log.Write("Crash", (Exception)e.ExceptionObject);
             ThreadPool.RegisterWaitForSingleObject(show, (o, t) => app.Dispatcher.BeginInvoke((Action)app.Open), null, -1, false); app.Startup += (s, e) => { app.Begin(quiet); app.Follow(a); if (small) app.Small(); }; app.Run(); GC.KeepAlive(one);
         }
         return 0;
@@ -159,29 +159,30 @@ sealed class App : Application {
         for (var gone = 0; gone < (Link.Ever ? 3 : 20); gone = Link.Alive ? 0 : gone + 1) { await Link.Look(); Mark(); if (panel.IsVisible) panel.Show(false); await Task.Delay(!Link.Alive ? 700 : panel.IsVisible ? 900 : 2500); }
         Leave();
     }
-    void Leave() { if (left) return; left = true; if (face != null) { face.Leaving = true; face.Close(); } Shutdown(); }
+    void Leave() { if (left) return; left = true; Log.Write("Window ends"); if (face != null) { face.Leaving = true; face.Close(); } Shutdown(); }
     public void Open() {
-        if (!noFace && face == null) try { Make(); } catch (Exception e) when (e is IOException || e is BadImageFormatException) { noFace = true; }              // a file of the web component is missing
+        if (!noFace && face == null) try { Make(); } catch (Exception e) when (e is IOException || e is BadImageFormatException) { noFace = true; Log.Write("No window, using the browser", e); }              // a file of the web component is missing
         if (noFace) Process.Start(new ProcessStartInfo(Page) { UseShellExecute = true }); else face.Come();
     }
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] void Make() { face = new Face(this); }
     /// Without Windows' web component, the browser shows the page instead.
-    public void NoFace() { noFace = true; if (face != null) { face.Leaving = true; face.Close(); face = null; } Open(); }
-    public void FirstHide() { if (Memory.Get("told") == "1") return; Memory.Set("told", "1"); icon.ShowBalloonTip(8000, "Ghostlight", Lang.T("Ghostlight keeps running here, next to the clock. Click the icon for volume and lights."), Forms.ToolTipIcon.None); }
+    public void NoFace() { noFace = true; Log.Write("No window: the web component is missing, using the browser"); if (face != null) { face.Leaving = true; face.Close(); face = null; } Open(); }
+    public void FirstHide() { if (Memory.Get("told") == "1") return; Memory.Set("told", "1"); icon.ShowBalloonTip(8000, "Ghostlight", Lang.T("Ghostlight keeps running here, next to the clock. Click the icon for the volume and a quick message."), Forms.ToolTipIcon.None); }
     public void Speak(string lang) {
         Lang.Now = lang; var m = new Forms.ContextMenuStrip(); m.Items.Add(new Forms.ToolStripMenuItem(Lang.T("Open Ghostlight"), null, (s, e) => Open()) { Font = new Draw.Font(m.Font, Draw.FontStyle.Bold) }); m.Items.Add(Lang.T("Stop the sound"), null, async (s, e) => await Link.Do("stop", new { }));
         var start = new Forms.ToolStripMenuItem(Lang.T("Start with Windows")); start.Click += async (s, e) => { await Link.Do("autostart", new { on = !start.Checked }); await Link.Look(); }; m.Opening += (s, e) => start.Checked = Link.Is("on_pc", "autostart"); m.Items.Add(start); m.Items.Add(new Forms.ToolStripSeparator());
         m.Items.Add(Lang.T("Quit Ghostlight"), null, async (s, e) => { if (MessageBox.Show(Lang.T("Quit Ghostlight? Your Ghost stops answering and calling you until you start it again."), "Ghostlight", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return; await Link.Do("quit", new { }); Leave(); });
         var old = icon.ContextMenuStrip; icon.ContextMenuStrip = m; if (old != null) old.Dispose(); look = ""; Mark();
     }
-    /// The icon: grey while the Ghost is away, with a red dot while Claude waits for you.
+    /// The icon: our speaker with its blue eye. The eye goes out while the Ghost is away, and turns red while an assistant waits for you.
     void Mark() {
         var waiting = Link.Alive && Link.Is("claude", "on") && Link.Text("claude", "show") == "waiting"; var now = Link.Connected + " " + waiting + Lang.Now; if (now == look) return; look = now;
-        var tip = Lang.T(waiting ? "Claude is waiting for you" : Link.Connected ? "Your Ghost is connected" : "Your Ghost is not connected"); icon.Text = tip.Length > 60 ? tip.Substring(0, 60) : tip;
-        var day = (Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 1) as int?) != 0;
-        using (var s = Part(day ? "tray-day.png" : "tray-night.png")) using (var b = new Draw.Bitmap(s)) using (var to = new Draw.Bitmap(32, 32)) using (var g = Draw.Graphics.FromImage(to)) {
-            g.SmoothingMode = Draw.Drawing2D.SmoothingMode.AntiAlias; g.InterpolationMode = Draw.Drawing2D.InterpolationMode.HighQualityBicubic; var grey = new Draw.Imaging.ImageAttributes(); if (!Link.Connected) grey.SetColorMatrix(new Draw.Imaging.ColorMatrix { Matrix33 = .4f }); g.DrawImage(b, new Draw.Rectangle(0, 0, 32, 32), 0, 0, b.Width, b.Height, Draw.GraphicsUnit.Pixel, grey);
-            if (waiting) g.FillEllipse(Draw.Brushes.Crimson, 17, 17, 15, 15); var h = to.GetHicon(); var made = (Draw.Icon)Draw.Icon.FromHandle(h).Clone(); DestroyIcon(h); var old = icon.Icon; icon.Icon = made; if (old != null) old.Dispose();
+        var tip = Lang.T(waiting ? "Your assistant is waiting for you" : Link.Connected ? "Your Ghost is connected" : "Your Ghost is not connected"); icon.Text = tip.Length > 60 ? tip.Substring(0, 60) : tip;
+        var day = (Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 1) as int?) != 0; var n = Math.Max(16, Forms.SystemInformation.SmallIconSize.Width);
+        using (var s = Part(day ? "tray-day.png" : "tray-night.png")) using (var b = new Draw.Bitmap(s)) using (var to = new Draw.Bitmap(n, n)) using (var g = Draw.Graphics.FromImage(to)) {
+            g.SmoothingMode = Draw.Drawing2D.SmoothingMode.AntiAlias; g.InterpolationMode = Draw.Drawing2D.InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = Draw.Drawing2D.PixelOffsetMode.HighQuality; g.DrawImage(b, new Draw.Rectangle(0, 0, n, n));
+            var eye = Draw.ColorTranslator.FromHtml(waiting ? "#FF3B30" : day ? "#2F62FF" : "#5C9DFF"); float x = n * .4356f, r = n * .1525f; if (waiting || Link.Connected) using (var f = new Draw.SolidBrush(eye)) g.FillEllipse(f, x - r, n * .5f - r, 2 * r, 2 * r);
+            var h = to.GetHicon(); var made = (Draw.Icon)Draw.Icon.FromHandle(h).Clone(); DestroyIcon(h); var old = icon.Icon; icon.Icon = made; if (old != null) old.Dispose();
         }
     }
     public void Paint(bool night) {

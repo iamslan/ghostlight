@@ -131,7 +131,9 @@ ok("a strange answer does not crash", Assistant({"ha_url": "h", "ha_token": "t",
 fake = FakeGhost(6055); cfg = S.Config(os.path.join(tempfile.mkdtemp(), "c.json")); cfg.update(ghost="127.0.0.1", port=8753, style="plain", game_lights=True)
 class Quick:
     style = "plain"
-    def say(self, t, chime=False): spoken.append(t); return b"RIFF" + bytes(3000)
+    gender = "male"
+    def speaks(self): return ["en"]
+    def say(self, t, chime=False, lang=None): spoken.append(t); return b"RIFF" + bytes(3000)
 spoken = []; app = S.Ghostlight(cfg, lambda h: Ghost(h, 6055), Quick()); srv = S.Server(("127.0.0.1", 8753), S.handler(app)); threading.Thread(target=srv.serve_forever, daemon=True).start()
 threading.Thread(target=app.keep_connected, daemon=True).start(); until(lambda: app.ghost); game = Game(); app.destiny.api.fetch = game; app.do("setup", {"bungie_key": "k", "bungie_name": "Me#0001"})
 for f in (app.tick, lambda: app.follow(.1)): threading.Thread(target=f, daemon=True).start()

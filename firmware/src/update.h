@@ -7,6 +7,9 @@
  *  PC:    the code
  *  Ghost: "DONE\n" or "ERR reason\n", then restarts; the loader installs it
  *
+ * For an owner who lost the key: after six quick starts by hand, and for 15 minutes, "GHNK" (72 bytes, the rest zero)
+ * gets "KEY <32 hex digits>\n", a new one. The PC stores it and answers "KEPT"; only then does the Ghost change to it: "DONE\n".
+ *
  * Nothing is written before the sender has proved it holds the key, and the update
  * only counts once all of it has arrived intact. */
 #pragma once
@@ -15,3 +18,6 @@
 void update_serve(const char *version);       /* never returns */
 bool update_session(int socket, const char *version);
 extern volatile bool update_running;
+void update_key_offer(void);                  /* somebody holds this Ghost in their hands and wants a new key */
+bool update_key_open(void);
+#define NEW_KEY_PASSWORD "ghostlight-new-key" /* of GHOSTLIGHT-SETUP, during those minutes only */

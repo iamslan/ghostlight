@@ -4,14 +4,19 @@ Claude Code can send its events to an address on this PC ("hooks"). connect() ad
 disconnect() takes them out again; nothing else in that file changes. ClaudeLink turns the events into a line to say and lights.
 """
 import json, os, re, shutil, threading, time
-from voice import language
+from tongue import language, now_in
 MARK = "/api/claude"
 PLAN = ("TodoWrite", "mcp__ccd_turn__update_plan"); WRAP = "mcp__ccd_turn__wrap_up"; ASK = "AskUserQuestion"
 EVENTS = {"UserPromptSubmit": None, "PreToolUse": ASK, "PostToolUse": "|".join(PLAN + (WRAP, ASK)), "Notification": None, "Stop": None, "StopFailure": None, "SessionEnd": None}
 SHORT = 20            # seconds: after a shorter task you are still sitting there
 WORDS = {"en": {"done": "Guardian, Claude is done.", "ask": "Guardian, Claude needs you.", "step": "Claude is on step %d of %d. %s", "allow": "Guardian, Claude needs your permission to go on.",
                 "still": "Guardian, Claude is still waiting for you.", "stopped": "Guardian, Claude had to stop. Have a look.", "limit": "Guardian, Claude has reached its usage limit."},
-         "fr": {"done": "Gardien, Claude a terminé.", "ask": "Gardien, Claude a besoin de vous.", "step": "Claude est à l'étape %d sur %d. %s"}}
+         "fr": {"done": "Gardien, Claude a terminé.", "ask": "Gardien, Claude a besoin de vous.", "step": "Claude est à l'étape %d sur %d. %s", "allow": "Gardien, Claude a besoin de votre accord pour continuer.",
+                "still": "Gardien, Claude vous attend toujours.", "stopped": "Gardien, Claude a dû s'arrêter. Allez voir.", "limit": "Gardien, Claude a atteint sa limite d'utilisation."},
+         "de": {"done": "Hüter, Claude ist fertig.", "ask": "Hüter, Claude braucht dich.", "step": "Claude ist bei Schritt %d von %d. %s", "allow": "Hüter, Claude braucht deine Erlaubnis, um weiterzumachen.",
+                "still": "Hüter, Claude wartet noch immer auf dich.", "stopped": "Hüter, Claude musste anhalten. Sieh mal nach.", "limit": "Hüter, Claude hat sein Nutzungslimit erreicht."},
+         "es": {"done": "Guardián, Claude ha terminado.", "ask": "Guardián, Claude te necesita.", "step": "Claude va por el paso %d de %d. %s", "allow": "Guardián, Claude necesita tu permiso para continuar.",
+                "still": "Guardián, Claude sigue esperándote.", "stopped": "Guardián, Claude ha tenido que parar. Échale un vistazo.", "limit": "Guardián, Claude ha llegado a su límite de uso."}}
 
 def folder(): return os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
 def _ours(h): return isinstance(h, dict) and h.get("type") == "http" and str(h.get("url", "")).endswith(MARK)
@@ -75,36 +80,38 @@ def question(s):
 class ClaudeLink:
     """event(d) returns a line to say, or None. One entry per conversation, so several can run at once."""
     def __init__(self, clock=time.monotonic): self.clock, self.s, self.lock = clock, {}, threading.RLock()
-    def _say(self, kind, text="", *a):
-        lang = language(text) if text else "en"; w = WORDS[lang].get(kind) or WORDS["en"][kind]
+    def _say(self, x, kind, text="", *a):
+        w = WORDS[language(text, now_in()) if text else now_in()][kind].replace("Claude", x["who"])
         return w % (*a, text) if a else (w + " " + text).strip()
-    def event(self, d):
+    def event(self, d, who="Claude"):
         if not isinstance(d, dict) or d.get("agent_id"): return None                       # helpers report to Claude, not to you
         kind, sid, now = d.get("hook_event_name"), str(d.get("session_id", ""))[:80], self.clock()
         with self.lock:
             if kind == "SessionEnd": self.s.pop(sid, None); return None
             if sid not in self.s and len(self.s) >= 30: self.s.pop(min(self.s, key=lambda k: self.s[k]["at"]))
-            x = self.s.setdefault(sid, {"state": "working", "start": now, "at": now, "plan": [], "spoke": now, "recap": "", "ask": "", "nagged": False}); x["at"] = now
+            x = self.s.setdefault(sid, {"state": "working", "start": now, "at": now, "plan": [], "spoke": now, "recap": "", "ask": "", "nagged": False, "who": who, "text": ""}); x["at"] = now
             tool = d.get("tool_name"); inp = d.get("tool_input") if isinstance(d.get("tool_input"), dict) else {}
             def wait(line, always=False):
                 x.update(state="waiting", nagged=False); quick = now - x["start"] < SHORT; x["at"] = now; return None if quick and not always else line
-            if kind == "UserPromptSubmit":
-                x.update(state="working", start=now, spoke=now, recap="", ask="", plan=[], nagged=False); return None
+            if kind == "Text": x["text"] = str(d.get("text") or ""); return None              # the answer comes before the end
+            if kind == "Busy" and x["state"] == "working" and (x["start"] != now or x["spoke"] != now): return None
+            if kind in ("UserPromptSubmit", "Busy"):
+                x.update(state="working", start=now, spoke=now, recap="", ask="", text="", plan=[], nagged=False); return None
             if kind == "PreToolUse" and tool == ASK:
                 q = inp.get("questions"); q = q[0].get("question", "") if isinstance(q, list) and q and isinstance(q[0], dict) else ""
-                return wait(self._say("ask", brief(str(q))), True)
+                return wait(self._say(x, "ask", brief(str(q))), True)
             if kind == "Notification":
-                return wait(self._say("allow"), True) if d.get("notification_type") in ("permission_prompt", "elicitation_dialog", "agent_needs_input") and x["state"] != "waiting" else None
+                return wait(self._say(x, "allow"), True) if d.get("notification_type") in ("permission_prompt", "elicitation_dialog", "agent_needs_input") and x["state"] != "waiting" else None
             if kind == "PostToolUse":
                 if x["state"] == "waiting": x["state"] = "working"
                 if tool == WRAP: x["recap"], x["ask"] = str(inp.get("recap") or ""), str(inp.get("ask") or "")
                 return self._step(x, inp, now) if tool in PLAN else None
-            if kind == "StopFailure": return wait(self._say("limit" if d.get("error") == "rate_limit" else "stopped"), True)
+            if kind == "StopFailure": return wait(self._say(x, "limit" if d.get("error") == "rate_limit" else "stopped"), True)
             if kind == "Stop":
                 if any(isinstance(t, dict) and t.get("status") in ("running", "pending") for t in d.get("background_tasks") or []): return None   # it goes on by itself
-                text = str(d.get("last_assistant_message") or ""); ask = x["ask"] or question(text); told = brief(x["recap"] or text, 280)
-                if ask: return wait(self._say("ask", (told if ask in told else told + " " + ask).strip()))
-                quick = now - x["start"] < SHORT; x.update(state="done", nagged=False); return None if quick else self._say("done", told)
+                text = str(d.get("last_assistant_message") or x["text"] or ""); ask = x["ask"] or question(text); told = brief(x["recap"] or text, 280)
+                if ask: return wait(self._say(x, "ask", (told if ask in told else told + " " + ask).strip()))
+                quick = now - x["start"] < SHORT; x.update(state="done", nagged=False); return None if quick else self._say(x, "done", told)
             return None
     def _step(self, x, inp, now):
         items = inp.get("todos") or inp.get("items"); old = next((i for i, p in enumerate(x["plan"]) if p[1] == "in_progress"), None)
@@ -119,18 +126,22 @@ class ClaudeLink:
         if isinstance(n, (int, float)) and 1 <= n <= len(p): p[int(n) - 1][1] = "in_progress"
         cur = next((i for i, q in enumerate(p) if q[1] == "in_progress"), None)
         if cur in (None, old, 0) or now - x["spoke"] < 60: return None                     # news, but not a running commentary
-        x["spoke"] = now; return self._say("step", brief(p[cur][0], 120).rstrip(".") + ".", cur + 1, len(p))
+        x["spoke"] = now; return self._say(x, "step", brief(p[cur][0], 120).rstrip(".") + ".", cur + 1, len(p))
     def tick(self):
         """One reminder, ten minutes after it asked for you."""
         now = self.clock()
         with self.lock:
             for x in self.s.values():
-                if x["state"] == "waiting" and not x["nagged"] and now - x["at"] >= 600: x["nagged"] = True; return self._say("still")
+                if x["state"] == "waiting" and not x["nagged"] and now - x["at"] >= 600: x["nagged"] = True; return self._say(x, "still")
     def show(self):
         """What the lights should say: waiting, done, working or None."""
         now = self.clock()
         with self.lock: a = {x["state"] for x in self.s.values() if now - x["at"] < {"waiting": 1800, "done": 20, "working": 3600}[x["state"]]}
         return next((k for k in ("waiting", "done", "working") if k in a), None)
+    def who(self):
+        """The assistant the lights speak of."""
+        k = self.show()
+        with self.lock: x = max((x for x in self.s.values() if x["state"] == k), key=lambda x: x["at"], default=None); return x and x["who"]
     def progress(self):
         with self.lock:
             x = max((x for x in self.s.values() if x["state"] == "working"), key=lambda x: x["at"], default=None)

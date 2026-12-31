@@ -8,6 +8,7 @@ bool player_play(const char *url, bool announcement);   /* false: address too lo
 void player_stop(void);
 void player_pause(bool pause);
 void player_volume(unsigned percent);                   /* remembered after a restart */
+void player_remember(void);                             /* settings changed: store them soon, but not too often */
 void player_mute(bool mute);
 bool player_muted(void);
 player_state_t player_state(void);

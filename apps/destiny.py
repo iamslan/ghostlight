@@ -6,6 +6,7 @@ Nightfall and your own Guardian.  python destiny.py "when is the reset?"
 """
 import http.client, json, random, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
+from tongue import T, now_in, plural, spoken_list
 UTC = timezone.utc
 API = "https://www.bungie.net/Platform"
 XUR, NIGHTFALL = 2190858386, 1942283261
@@ -23,16 +24,14 @@ def xur(now):
     come, go = next_time(now, 4), next_time(now, 1)
     return (True, go) if go < come else (False, come)
 
-def plural(n, word): return "%d %s%s" % (n, word, "" if n == 1 else "s")
 def until(t, now):
     m = max(1, round((t - now).total_seconds() / 60)); d, h, m = m // 1440, m // 60 % 24, m % 60
-    if d: return "in " + plural(d, "day") + (" and " + plural(h, "hour") if h else "")
-    if h: return "in " + plural(h, "hour") + (" and " + plural(m, "minute") if m else "")
-    return "in " + plural(m, "minute")
+    parts = [(d, "day"), (h, "hour")] if d else [(h, "hour"), (m, "minute")]
+    return T("in {0}", spoken_list([plural(n, w) for n, w in parts if n]))
 def moment(t, now):
     t, now = t.astimezone(), now.astimezone(); days = (t.date() - now.date()).days
-    return ("today" if days == 0 else "tomorrow" if days == 1 else "on " + t.strftime("%A")) + " at " + t.strftime("%H:%M")
-def spoken_list(names): return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    day = "today" if days == 0 else "tomorrow" if days == 1 else "on " + "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()[t.weekday()]
+    return T(day + " at {0}", t.strftime("%H:%M"))
 
 class NoKey(Exception): pass
 class Bungie:
@@ -57,8 +56,9 @@ class Bungie:
             with self.lock: self.kept[k] = (time.monotonic() + 600, d["Response"])
         return d["Response"]
     def define(self, kind, h):
-        if (kind, h) not in self.names: self.names[kind, h] = self.ask("/Destiny2/Manifest/Destiny%sDefinition/%d/" % (kind, int(h)))
-        return self.names[kind, h]
+        l = now_in(); k = (kind, h, l)                               # the names of the game in the language of the answer
+        if k not in self.names: self.names[k] = self.ask("/Destiny2/Manifest/Destiny%sDefinition/%d/%s" % (kind, int(h), "" if l == "en" else "?lc=" + l))
+        return self.names[k]
     def xur_sells(self):
         sales = self.ask("/Destiny2/Vendors/?components=402")["sales"]["data"].get(str(XUR), {}).get("saleItems", {})
         out = []
@@ -92,42 +92,42 @@ class Destiny:
     def __init__(self, key="", player="", fetch=None, now=lambda: datetime.now(UTC)): self.api, self.now = Bungie(key, player, fetch), now
     def answer(self, question):
         q = " " + re.sub(r"[^a-z0-9' ]+", " ", question.lower().replace("û", "u").replace("’", "'")) + " "
-        if HOME.search(q): return UNKNOWN + HELP                 # a home-control command: route it onward to Home Assistant
+        if HOME.search(q): return T(UNKNOWN) + T(HELP)                 # a home-control command: route it onward to Home Assistant
         has = lambda *w: any(re.search(r"\b" + x + r"\b", q) for x in w); now = self.now()
         try:
             if has("xur", "zur", "exur", "agent of the nine"): return self.xur(now, has("sell\\w*", "sale", "have", "has", "got", "wares", "inventory", "bring", "brought", "what"))
             if has("nightfall", "strike"):
-                n = self.api.nightfall(); return "This week's Nightfall is %s." % n if n else "I see no Nightfall this week."
-            if has("daily") and has("reset", "when"): t = daily_reset(now); return "The daily reset is %s, %s." % (until(t, now), moment(t, now))
-            if has("reset", "weekly"): t = weekly_reset(now); return "The weekly reset is %s, %s." % (until(t, now), moment(t, now))
+                n = self.api.nightfall(); return T("This week's Nightfall is {0}.", n) if n else T("I see no Nightfall this week.")
+            if has("daily") and has("reset", "when"): t = daily_reset(now); return T("The daily reset is {0}, {1}.", until(t, now), moment(t, now))
+            if has("reset", "weekly"): t = weekly_reset(now); return T("The weekly reset is {0}, {1}.", until(t, now), moment(t, now))
             if has("my power", "power level", "light level", "my guardian", "my character\\w*", "my (titan|hunter|warlock)", "played"):
                 g = self.api.guardians()
-                if has("hours", "played", "long"): return "You have spent %s as a Guardian. I counted every one." % plural(sum(x[2] for x in g), "hour")
-                want = next((x for x in g if has(x[0].lower())), g[0]); return "Your %s is at %d power." % (want[0], want[1])
-            if has("what time is it", "what's the time", "tell me the time", "what is the time"): return "It is " + now.astimezone().strftime("%H:%M") + "."
-            if has("who are you", "your name"): return "I'm your Ghost. The old network went dark, so somebody gave me a new light."
-            if has("hello", "hi", "hey", "good (morning|evening|night)", "are you there") and len(q.split()) < 5: return random.choice(["Hello, Guardian.", "I'm here, Guardian.", "Guardian. Good to hear from you."])
-            if has("thanks?", "thank you"): return random.choice(["Any time, Guardian.", "That's what I'm here for."])
-            if has("help", "what can (you|i)"): return HELP
-        except NoKey: return "For that I need a Bungie key. You can add one in my settings."
-        except LookupError as e: return str(e) if e.args and " " in str(e) else "Bungie's answer made no sense to me."
-        except (OSError, ValueError, TypeError) as e: return "I can't reach Bungie right now." if not str(e).startswith("Bungie") else str(e) + "."
-        return UNKNOWN + HELP
+                if has("hours", "played", "long"): return T("You have spent {0} as a Guardian. I counted every one.", plural(sum(x[2] for x in g), "hour"))
+                want = next((x for x in g if has(x[0].lower())), g[0]); return T("Your {0} is at {1} power.", T(want[0]), want[1])
+            if has("what time is it", "what's the time", "tell me the time", "what is the time"): return T("It is {0}.", now.astimezone().strftime("%H:%M"))
+            if has("who are you", "your name"): return T("I'm your Ghost. The old network went dark, so somebody gave me a new light.")
+            if has("hello", "hi", "hey", "good (morning|evening|night)", "are you there") and len(q.split()) < 5: return T(random.choice(["Hello, Guardian.", "I'm here, Guardian.", "Guardian. Good to hear from you."]))
+            if has("thanks?", "thank you"): return T(random.choice(["Any time, Guardian.", "That's what I'm here for."]))
+            if has("help", "what can (you|i)"): return T(HELP)
+        except NoKey: return T("For that I need a Bungie key. You can add one in my settings.")
+        except LookupError as e: return T(str(e) if e.args and " " in str(e) else "Bungie's answer made no sense to me.")
+        except (OSError, ValueError, TypeError) as e: return T("I can't reach Bungie right now." if not str(e).startswith("Bungie") else str(e) + ".")
+        return T(UNKNOWN) + T(HELP)
     def xur(self, now, wares):
         here, t = xur(now)
-        if not here: return "Xûr is away. He arrives %s, %s." % (until(t, now), moment(t, now))
-        s = "Xûr is here. He leaves %s, %s." % (until(t, now), moment(t, now))
+        if not here: return T("Xûr is away. He arrives {0}, {1}.", until(t, now), moment(t, now))
+        s = T("Xûr is here. He leaves {0}, {1}.", until(t, now), moment(t, now))
         if wares:
             try: w = self.api.xur_sells()
             except NoKey: return s
-            if w: s += " He is selling %s." % spoken_list(w[:8])
+            if w: s += " " + T("He is selling {0}.", spoken_list(w[:8]))
         return s
     def news(self, before, now):
         """What to say by itself, for everything that happened between two moments."""
         out = []
         for t, line in ((next_time(before, 1), "The weekly reset is here, Guardian. New challenges are waiting."), (next_time(before, 4), "Xûr has arrived, Guardian. He stays until Tuesday."),
                         (next_time(before, 1) - timedelta(hours=1), "One hour until the weekly reset. Finish what you started, Guardian.")):
-            if before < t <= now: out.append(line)
+            if before < t <= now: out.append(T(line))
         return out
 
 if __name__ == "__main__": print(Destiny().answer(" ".join(sys.argv[1:]) or "help"))

@@ -43,3 +43,16 @@ def replay():
     s, _, _, _ = o.hello("127.0.0.1", PORT); b = R.randbytes(98); s.sendall(b"GHWF" + b + hmac.new(KEY, b"ghost-wifi-1" + bytes(16) + b, hashlib.sha256).digest()); raise o.OtaError(o.readline(s))
 refused("replayed Wi-Fi details refused", replay, "wrong key"); assert not os.path.exists(W)
 s = o.setup_password(KEY); assert len(s) == 16 and s != o.setup_password(bytes(16)); os.remove(F)
+p = start()
+try: o.new_key("127.0.0.1", PORT); raise SystemExit("FAIL a new key without the switch")
+except o.OtaError as e: assert "not offering" in str(e), e
+p.kill(); p.wait(); print("PASS no new key without the switch")
+p = subprocess.Popen([os.path.join(H, "update_host.exe"), F, str(PORT), "key"], stdout=subprocess.PIPE); time.sleep(0.4)
+s, _, _, _ = o.hello("127.0.0.1", PORT); s.sendall(b"GHNK".ljust(72, b"\0")); lost = bytes.fromhex(o.readline(s)[4:]); s.close(); time.sleep(.3)      # the PC vanished before it stored the key
+try: o.send("127.0.0.1", PORT, lost, b"x" * 64); raise SystemExit("FAIL an unconfirmed key counts")
+except o.OtaError as e: assert "wrong key" in str(e), e
+new = o.new_key("127.0.0.1", PORT); assert len(new) == 16 and new not in (KEY, lost)
+for f, word in ((lambda: o.new_key("127.0.0.1", PORT), "not offering"), (lambda: o.send("127.0.0.1", PORT, KEY, b"x" * 64), "wrong key")):
+    try: f(); raise SystemExit("FAIL " + word)
+    except o.OtaError as e: assert word in str(e), e
+o.send("127.0.0.1", PORT, new, b"x" * 64); assert p.wait(5) == 42; print("PASS a new key: once, only when stored, and the old one ends")

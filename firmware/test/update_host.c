@@ -20,9 +20,10 @@ uint32_t crc32(const void *p, uint32_t n) { const uint8_t *b = p; uint32_t c = ~
 bool settings_save(void) { char n[300]; snprintf(n, sizeof n, "%s.wifi", name); FILE *f = fopen(n, "wb"); fwrite(settings.ssid, 1, 33, f); fwrite(settings.pass, 1, 65, f); fclose(f); return true; }
 int main(int c, char **v)
 {
-    WSADATA w; struct sockaddr_in a = { 0 }; DWORD ms = 1500; name = v[1]; (void)c;
+    WSADATA w; struct sockaddr_in a = { 0 }; DWORD ms = 1500; name = v[1];
     FILE *f = fopen(name, "rb"); fread(flash, 1, sizeof flash, f); fclose(f);
     for (int i = 0; i < 16; i++) settings.update_key[i] = (uint8_t)(i + 1);
+    if (c > 3) update_key_offer();                                      /* six quick starts */
     WSAStartup(0x202, &w); SOCKET ls = socket(AF_INET, SOCK_STREAM, 0);
     a.sin_family = AF_INET; a.sin_port = htons((u_short)atoi(v[2])); a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     if (bind(ls, (struct sockaddr *)&a, sizeof a) || listen(ls, 5)) return 97;

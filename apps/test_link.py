@@ -8,7 +8,8 @@ def ok(what, x):
 class G:
     closed = False; info = {"version": "9"}; lights = {}; player = {}
 class V:
-    style = "ghost"
+    style = "ghost"; gender = "male"
+    def speaks(self): return ["en"]
 c = S.Config(os.path.join(tempfile.mkdtemp(), "c.json"))
 app = S.Ghostlight(c, connect=lambda t: G(), voice=V())
 ok("never seen: not connected, as a plain false", app.state()["connected"] is False)

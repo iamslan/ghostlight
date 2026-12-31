@@ -17,8 +17,8 @@ import re, threading, time
 from serialport import SerialPort
 
 LIGHT = {"Outer lights": "outer", "Inner light": "inner", "Red light": "red"}      # firmware lights.c
-EFFECT = {"None": 0, "Pulse": 1, "Blink": 2, "Flicker": 3, "Sound": 4}             # firmware lights.h enum order
-EFFECTS = ["Pulse", "Blink", "Flicker", "Sound"]
+EFFECT = {"None": 0, "Pulse": 1, "Blink": 2, "Flicker": 3, "Sound": 4, "Auto": 5}             # firmware lights.h enum order
+EFFECTS = ["Pulse", "Blink", "Flicker", "Sound", "Auto"]
 STATE = {"idle": 1, "playing": 2, "paused": 3, "announcing": 4, "?": 0}            # firmware player_report names
 DEFAULTS = {"Outer lights": (False, 1.0, "None"), "Inner light": (True, 120 / 255, "None"), "Red light": (False, 1.0, "None")}
 
@@ -66,7 +66,7 @@ class SerialGhost:
     def close(self): self._gone()
 
     # ---- control (mirrors ghostclient.Ghost) ----
-    def light(self, name, on=True, brightness=None, effect=None):
+    def light(self, name, on=True, brightness=None, effect=None, borrow=False):
         if name not in LIGHT: raise ValueError("no such light: %r" % name)
         cur = self.lights[name]
         b = cur["brightness"] if brightness is None else float(brightness)

@@ -18,6 +18,26 @@ es Tema oscuro
 fr Thème clair
 de Helles Design
 es Tema claro
+= Finish
+fr Terminer
+de Fertig
+es Terminar
+= {0} is working
+fr {0} travaille
+de {0} arbeitet
+es {0} está trabajando
+= Stop
+fr Arrêter
+de Stopp
+es Parar
+= {0} is done
+fr {0} a terminé
+de {0} ist fertig
+es {0} ha terminado
+= {0} is waiting for you
+fr {0} vous attend
+de {0} wartet auf dich
+es {0} te espera
 
 # --- the Windows app
 = Ghostlight is already open.
@@ -40,10 +60,6 @@ es Windows dice: {0}
 fr Réessayer
 de Erneut versuchen
 es Reintentar
-= Stop
-fr Arrêter
-de Stopp
-es Parar
 = Back
 fr Retour
 de Zurück
@@ -56,10 +72,6 @@ es Continuar
 fr Annuler
 de Abbrechen
 es Cancelar
-= Finish
-fr Terminer
-de Fertig
-es Terminar
 = Later
 fr Plus tard
 de Später
@@ -569,10 +581,6 @@ es Mi clave
 fr Ghostlight tourne sur ce PC
 de Ghostlight läuft auf diesem PC
 es Ghostlight funciona en este PC
-= It now starts with Windows. Its window has opened, and its icon is next to the clock: click it for volume and lights. If you do not see the icon, click the small arrow there.
-fr Il démarre maintenant avec Windows. Sa fenêtre s'est ouverte et son icône se trouve à côté de l'horloge : cliquez dessus pour le volume et les lumières. Si vous ne la voyez pas, cliquez sur la petite flèche.
-de Es startet jetzt mit Windows. Sein Fenster hat sich geöffnet, und sein Symbol ist neben der Uhr: Klick darauf für Lautstärke und Lichter. Siehst du es nicht, klick dort auf den kleinen Pfeil.
-es Ahora se inicia con Windows. Su ventana se ha abierto y su icono está junto al reloj: haz clic en él para el volumen y las luces. Si no lo ves, haz clic en la flechita.
 = The PC program, GhostlightCompanion.exe, is not next to this app. Download Ghostlight again to get it.
 fr Le programme pour PC, GhostlightCompanion.exe, n'est pas à côté de cette application. Téléchargez à nouveau Ghostlight pour l'obtenir.
 de Das PC-Programm GhostlightCompanion.exe liegt nicht neben dieser App. Laden Sie Ghostlight erneut herunter, um es zu erhalten.
@@ -737,10 +745,97 @@ es Silenciado
 fr Le son est rétabli
 de Der Ton ist wieder an
 es El sonido vuelve a estar activo
-= Ghostlight keeps running here, next to the clock. Click the icon for volume and lights.
-fr Ghostlight reste ouvert ici, à côté de l'horloge. Cliquez sur l'icône pour le volume et les lumières.
-de Ghostlight läuft hier neben der Uhr weiter. Klick auf das Symbol für Lautstärke und Lichter.
-es Ghostlight sigue activo aquí, junto al reloj. Haz clic en el icono para el volumen y las luces.
+= Auto
+fr Auto
+de Auto
+es Auto
+= {0}: Auto
+fr {0} : auto
+de {0}: Auto
+es {0}: auto
+= Your Ghost needs an update for this. Open the Ghostlight app and choose Update my Ghost.
+fr Votre Spectre a besoin d'une mise à jour. Ouvrez l'application Ghostlight et choisissez Mettre à jour mon Spectre.
+de Dein Geist braucht dafür ein Update. Öffne die Ghostlight-App und wähle Meinen Geist aktualisieren.
+es Tu Espectro necesita una actualización. Abre la aplicación Ghostlight y elige Actualizar mi Espectro.
+
+= Report a problem
+fr Signaler un problème
+de Problem melden
+es Informar de un problema
+= Your report file is in the Downloads folder. It holds no passwords, keys, addresses or names.\n\nTo get help, add it to a new issue on GitHub. Open GitHub now?
+fr Votre fichier de rapport est dans le dossier Téléchargements. Il ne contient ni mot de passe, ni clé, ni adresse, ni nom.\n\nPour obtenir de l'aide, ajoutez-le à un nouveau ticket sur GitHub. Ouvrir GitHub maintenant ?
+de Deine Berichtsdatei liegt im Ordner Downloads. Sie enthält keine Passwörter, Schlüssel, Adressen oder Namen.\n\nFüge sie für Hilfe einem neuen Issue auf GitHub hinzu. GitHub jetzt öffnen?
+es Tu archivo de informe está en la carpeta Descargas. No contiene contraseñas, claves, direcciones ni nombres.\n\nPara recibir ayuda, añádelo a una nueva incidencia en GitHub. ¿Abrir GitHub ahora?
+
+= It now starts with Windows. Its window has opened, and its icon is next to the clock: click it for the volume and a quick message. If you do not see the icon, click the small arrow there.
+fr Il démarre désormais avec Windows. Sa fenêtre est ouverte et son icône se trouve à côté de l'horloge : cliquez dessus pour le volume et un message rapide. Si vous ne la voyez pas, cliquez sur la petite flèche.
+de Es startet jetzt mit Windows. Das Fenster ist offen, und das Symbol sitzt neben der Uhr: Ein Klick zeigt Lautstärke und Kurznachricht. Siehst du es nicht, klicke auf den kleinen Pfeil.
+es Ahora se inicia con Windows. Su ventana está abierta y su icono está junto al reloj: haz clic para el volumen y un mensaje rápido. Si no lo ves, haz clic en la flechita.
+= Ghostlight keeps running here, next to the clock. Click the icon for the volume and a quick message.
+fr Ghostlight reste actif ici, à côté de l'horloge. Cliquez sur l'icône pour le volume et un message rapide.
+de Ghostlight läuft hier neben der Uhr weiter. Klicke auf das Symbol für Lautstärke und Kurznachricht.
+es Ghostlight sigue activo aquí, junto al reloj. Haz clic en el icono para el volumen y un mensaje rápido.
+= Your assistant is waiting for you
+fr Votre assistant vous attend
+de Dein Assistent wartet auf dich
+es Tu asistente te espera
+= I lost my key
+fr J'ai perdu ma clé
+de Schlüssel verloren
+es He perdido mi clave
+= Give your Ghost a new key
+fr Donner une nouvelle clé à votre Spectre
+de Deinem Geist einen neuen Schlüssel geben
+es Dale una clave nueva a tu Espectro
+= Hold the Ghost. Slide the small switch next to its micro USB port *off and on six times*. Leave it on for about two seconds each time, then leave it on.
+fr Prenez le Spectre en main. Faites glisser le petit interrupteur, à côté de sa prise micro USB, *six fois sur arrêt puis marche*. Laissez-le allumé environ deux secondes à chaque fois, puis laissez-le allumé.
+de Nimm den Geist in die Hand. Schiebe den kleinen Schalter neben dem Micro-USB-Anschluss *sechsmal aus und wieder an*. Lass ihn jedes Mal etwa zwei Sekunden an, danach bleibt er an.
+es Coge el Espectro. Desliza el pequeño interruptor junto a su puerto micro USB *seis veces a apagado y encendido*. Déjalo encendido unos dos segundos cada vez y, al final, déjalo encendido.
+= Its red light and outer lights now take turns: it accepts a new key for 15 minutes. The old key stops working.
+fr Sa lumière rouge et ses lumières extérieures s'allument maintenant tour à tour : il accepte une nouvelle clé pendant 15 minutes. L'ancienne clé ne marchera plus.
+de Rotes Licht und Außenlichter wechseln sich jetzt ab: 15 Minuten lang nimmt er einen neuen Schlüssel an. Der alte gilt dann nicht mehr.
+es Su luz roja y las exteriores se alternan: acepta una clave nueva durante 15 minutos. La antigua dejará de funcionar.
+= Its lights take turns
+fr Ses lumières alternent
+de Die Lichter wechseln sich ab
+es Sus luces se alternan
+= It must be on the same network as this PC. This takes up to four minutes.
+fr Il doit être sur le même réseau que ce PC. Cela prend quatre minutes au plus.
+de Er muss im selben Netzwerk sein wie dieser PC. Das dauert höchstens vier Minuten.
+es Debe estar en la misma red que este PC. Tarda cuatro minutos como máximo.
+= Your Ghost has a new key
+fr Votre Spectre a une nouvelle clé
+de Dein Geist hat einen neuen Schlüssel
+es Tu Espectro tiene una clave nueva
+= This PC can change your Ghost again. *Save a copy of the key*, for example on a USB stick.
+fr Ce PC peut de nouveau modifier votre Spectre. *Enregistrez une copie de la clé*, par exemple sur une clé USB.
+de Dieser PC kann deinen Geist wieder ändern. *Sichere eine Kopie des Schlüssels*, zum Beispiel auf einem USB-Stick.
+es Este PC puede volver a cambiar tu Espectro. *Guarda una copia de la clave*, por ejemplo en una memoria USB.
+= No Ghost offered a new key
+fr Aucun Spectre n'a proposé de nouvelle clé
+de Kein Geist hat einen neuen Schlüssel angeboten
+es Ningún Espectro ha ofrecido una clave nueva
+= Did its red light and outer lights take turns? If not, slide the switch again, a little faster.
+fr Sa lumière rouge et ses lumières extérieures alternaient-elles ? Sinon, refaites glisser l'interrupteur, un peu plus vite.
+de Haben sich rotes Licht und Außenlichter abgewechselt? Wenn nicht, schiebe den Schalter noch einmal, etwas schneller.
+es ¿Se alternaban la luz roja y las exteriores? Si no, vuelve a deslizar el interruptor, un poco más rápido.
+= Does the Ghost no longer reach your Wi-Fi either? Then choose *It has no Wi-Fi*: it gets a new key and a new network in one go.
+fr Le Spectre n'atteint plus votre Wi-Fi non plus ? Choisissez *Il n'a pas de Wi-Fi* : il recevra une nouvelle clé et un nouveau réseau en une fois.
+de Erreicht der Geist auch dein WLAN nicht mehr? Dann wähle *Er hat kein WLAN*: Er bekommt Schlüssel und Netzwerk in einem Zug.
+es ¿El Espectro tampoco llega a tu Wi-Fi? Elige *No tiene Wi-Fi*: recibirá una clave y una red nuevas de una vez.
+= It has no Wi-Fi
+fr Il n'a pas de Wi-Fi
+de Er hat kein WLAN
+es No tiene Wi-Fi
+= Slide the Ghost's switch off and on six times once more, then leave it on and wait. It looks for this PC about every 2 minutes.
+fr Refaites glisser l'interrupteur du Spectre six fois sur arrêt puis marche, laissez-le allumé et attendez. Il cherche ce PC environ toutes les 2 minutes.
+de Schiebe den Schalter des Geist noch einmal sechsmal aus und an, lass ihn an und warte. Er sucht diesen PC etwa alle 2 Minuten.
+es Vuelve a deslizar el interruptor del Espectro seis veces a apagado y encendido, déjalo encendido y espera. Busca este PC cada 2 minutos aproximadamente.
+= This Ghost is not offering a new key. Slide its switch off and on six times.
+fr Ce Spectre ne propose pas de nouvelle clé. Faites glisser son interrupteur six fois sur arrêt puis marche.
+de Dieser Geist bietet keinen neuen Schlüssel an. Schiebe seinen Schalter sechsmal aus und an.
+es Este Espectro no ofrece una clave nueva. Desliza su interruptor seis veces a apagado y encendido.
+
 # --- the web page
 = Lights
 fr Lumières
@@ -823,7 +918,7 @@ fr Volume
 de Lautstärke
 es Volumen
 = Stop the sound
-fr Couper le son
+fr Arrêter la lecture
 de Ton stoppen
 es Parar el sonido
 = Follow my Destiny 2 game
@@ -1114,10 +1209,6 @@ es Agente de IA (opcional)
 fr Adresse
 de Adresse
 es Dirección
-= All bright, then back to normal: Claude is done.
-fr Tout s'allume, puis revient à la normale : Claude a terminé.
-de Alles hell, dann wieder normal: Claude ist fertig.
-es Todo brilla y vuelve a la normalidad: Claude ha terminado.
 = Bungie now sends you to a page that does not open. That is normal. Copy the whole address from the top of that window and paste it here:
 fr Bungie vous envoie maintenant vers une page qui ne s'ouvre pas. C'est normal. Copiez toute l'adresse en haut de cette fenêtre et collez-la ici :
 de Bungie schickt dich nun zu einer Seite, die sich nicht öffnet. Das ist normal. Kopiere die ganze Adresse oben in diesem Fenster und füge sie hier ein:
@@ -1126,30 +1217,6 @@ es Bungie te envía ahora a una página que no se abre. Es normal. Copia toda la
 fr Fête vos abonnements, cadeaux, raids et cheers.
 de Feiert deine Abos, Geschenke, Raids und Cheers.
 es Celebra tus suscripciones, regalos, raids y cheers.
-= Claude is connected.
-fr Claude est connecté.
-de Claude ist verbunden.
-es Claude está conectado.
-= Claude is disconnected.
-fr Claude est déconnecté.
-de Claude ist getrennt.
-es Claude está desconectado.
-= Claude is done
-fr Claude a terminé
-de Claude ist fertig
-es Claude ha terminado
-= Claude is waiting for you
-fr Claude vous attend
-de Claude wartet auf dich
-es Claude te está esperando
-= Claude is working
-fr Claude travaille
-de Claude arbeitet
-es Claude está trabajando
-= Click a light on the Ghost to switch it on or off.
-fr Cliquez sur une lumière du Spectre pour l'allumer ou l'éteindre.
-de Klick auf ein Licht am Geist, um es ein- oder auszuschalten.
-es Haz clic en una luz del Espectro para encenderla o apagarla.
 = Connect Claude
 fr Connecter Claude
 de Claude verbinden
@@ -1302,14 +1369,6 @@ es Abrir la página de Bungie
 fr Ou cliquez sur une question :
 de Oder klick auf eine Frage:
 es O haz clic en una pregunta:
-= Outer lights breathe: Claude is working.
-fr Les lumières extérieures respirent : Claude travaille.
-de Die äußeren Lichter atmen: Claude arbeitet.
-es Las luces exteriores respiran: Claude está trabajando.
-= Red light blinks: Claude is waiting for you.
-fr La lumière rouge clignote : Claude vous attend.
-de Das rote Licht blinkt: Claude wartet auf dich.
-es La luz roja parpadea: Claude te está esperando.
 = Point the phone's camera at this picture. The phone must be on your home Wi-Fi.
 fr Visez cette image avec l'appareil photo du téléphone. Il doit être sur votre Wi-Fi.
 de Richte die Handykamera auf dieses Bild. Das Handy muss in deinem WLAN sein.
@@ -1406,10 +1465,6 @@ es Actívalo y tu Espectro te acompaña.
 fr Me donner les nouvelles
 de Neuigkeiten melden
 es Contarme las novedades
-= Type your own questions in English.
-fr Écrivez vos propres questions en anglais.
-de Stell eigene Fragen auf Englisch.
-es Escribe tus propias preguntas en inglés.
 = Use it on your phone
 fr L'utiliser sur votre téléphone
 de Auf dem Handy benutzen
@@ -1426,18 +1481,6 @@ es Lo que dice
 fr Ce que disent les lumières
 de Was die Lichter bedeuten
 es Qué significan las luces
-= When Claude has a question or needs your permission. It reminds you once after 10 minutes.
-fr Quand Claude a une question ou besoin de votre accord. Il vous le rappelle une fois après 10 minutes.
-de Wenn Claude eine Frage hat oder deine Erlaubnis braucht. Nach 10 Minuten erinnert er dich einmal.
-es Cuando Claude tiene una pregunta o necesita tu permiso. Te lo recuerda una vez a los 10 minutos.
-= When Claude is done, with a short summary.
-fr Quand Claude a terminé, avec un court résumé.
-de Wenn Claude fertig ist, mit einer kurzen Zusammenfassung.
-es Cuando Claude termina, con un breve resumen.
-= Which step it is on, during long tasks.
-fr L'étape en cours, pendant les longues tâches.
-de Bei welchem Schritt er ist, bei langen Aufgaben.
-es En qué paso va, durante las tareas largas.
 = Works right away
 fr Fonctionne tout de suite
 de Geht sofort
@@ -1538,3 +1581,187 @@ es Algo falló en tu PC. Inténtalo de nuevo.
 fr Connectez-vous dans la fenêtre qui s'est ouverte. Le reste se fait tout seul.
 de Melde dich im neuen Fenster an. Der Rest geschieht von selbst.
 es Inicia sesión en la ventana que se abrió. El resto ocurre solo.
+= Male voice
+fr Voix masculine
+de Männliche Stimme
+es Voz masculina
+= Female voice
+fr Voix féminine
+de Weibliche Stimme
+es Voz femenina
+= Add a voice
+fr Ajouter une voix
+de Stimme hinzufügen
+es Añadir una voz
+= Windows has no voice for this language yet, so it sounds wrong. Add one: choose Add voices.
+fr Windows n'a pas encore de voix pour cette langue, le résultat sonne donc faux. Pour en ajouter une, choisissez Ajouter des voix.
+de Windows hat für diese Sprache noch keine Stimme, deshalb klingt es falsch. Wähle dort Stimmen hinzufügen.
+es Windows aún no tiene voz para este idioma, por eso suena mal. Para añadir una, elige Agregar voces.
+= Create a report file
+fr Créer un fichier de rapport
+de Berichtsdatei erstellen
+es Crear un archivo de informe
+= For help on GitHub. It says what Ghostlight did and what went wrong, without passwords, keys, addresses, names or anything you asked or said.
+fr Pour demander de l'aide sur GitHub. Il dit ce que Ghostlight a fait et ce qui n'a pas marché, sans mot de passe, clé, adresse, nom, ni rien de ce que vous avez demandé ou dit.
+de Für Hilfe auf GitHub. Darin steht, was Ghostlight getan hat und was schiefging, ohne Passwörter, Schlüssel, Adressen, Namen oder etwas, das du gefragt oder gesagt hast.
+es Para pedir ayuda en GitHub. Dice qué hizo Ghostlight y qué falló, sin contraseñas, claves, direcciones, nombres ni nada de lo que preguntaste o dijiste.
+= Open GitHub and add the file
+fr Ouvrir GitHub et ajouter le fichier
+de GitHub öffnen und Datei hinzufügen
+es Abrir GitHub y añadir el archivo
+= Collecting what happened…
+fr Je rassemble ce qui s'est passé…
+de Ich sammle, was passiert ist…
+es Reuniendo lo que ha pasado…
+= {0} is in your Downloads folder. This is what is in it:
+fr {0} est dans votre dossier Téléchargements. Voici son contenu :
+de {0} liegt in deinem Ordner Downloads. Das steht darin:
+es {0} está en tu carpeta Descargas. Esto es lo que contiene:
+= Your report file is ready.
+fr Votre fichier de rapport est prêt.
+de Deine Berichtsdatei ist fertig.
+es Tu archivo de informe está listo.
+= Report
+fr Rapport
+de Bericht
+es Informe
+= Off
+fr Éteint
+de Aus
+es Apagada
+= Show my AI assistant
+fr Montrer mon assistant IA
+de Meinen KI-Assistenten zeigen
+es Mostrar mi asistente de IA
+= Breathing: it works. Blinking red: it waits for you. All bright: it is done.
+fr Respiration : il travaille. Rouge clignotant : il vous attend. Tout allumé : il a terminé.
+de Atmen: Er arbeitet. Rotes Blinken: Er wartet auf dich. Alles hell: Er ist fertig.
+es Respiración: trabaja. Rojo intermitente: te espera. Todo encendido: ha terminado.
+= Tells about its life
+fr Il raconte sa vie
+de Erzählt aus seinem Leben
+es Cuenta su vida
+= Small stories from its life, at random. Never at night, during a call or a focus timer, or while nobody uses this PC.
+fr De petites anecdotes sur sa vie, au hasard. Jamais la nuit, ni pendant un appel ou un minuteur, ni quand personne n'utilise ce PC.
+de Kleine Geschichten aus seinem Leben, zufällig. Nie nachts, bei Anrufen oder einem Timer, oder wenn niemand am PC ist.
+es Pequeñas historias de su vida, al azar. Nunca de noche, durante una llamada o un temporizador, ni si nadie usa este PC.
+= Never
+fr Jamais
+de Nie
+es Nunca
+= Now and then
+fr De temps en temps
+de Ab und zu
+es De vez en cuando
+= Often
+fr Souvent
+de Oft
+es A menudo
+= Hear one
+fr En écouter une
+de Eine anhören
+es Escuchar una
+= Your other assistants
+fr Vos autres assistants
+de Deine anderen Assistenten
+es Tus otros asistentes
+= The same service for these. Only the ones on this PC are shown.
+fr Le même service pour ceux-ci. Seuls ceux installés sur ce PC apparaissent.
+de Derselbe Dienst für diese. Nur die auf diesem PC werden gezeigt.
+es El mismo servicio para estos. Solo aparecen los de este PC.
+= When your assistant is done, with a short summary if it gives one.
+fr Quand votre assistant a terminé, avec un court résumé s'il en donne un.
+de Wenn dein Assistent fertig ist, mit kurzer Zusammenfassung, falls er eine liefert.
+es Cuando tu asistente ha terminado, con un breve resumen si lo da.
+= When it has a question or needs your permission. It reminds you once after 10 minutes.
+fr Quand il a une question ou besoin de votre accord. Un seul rappel après 10 minutes.
+de Wenn er eine Frage hat oder deine Erlaubnis braucht. Nach 10 Minuten erinnert er dich einmal.
+es Cuando tiene una pregunta o necesita tu permiso. Te lo recuerda una vez a los 10 minutos.
+= Claude only: which step it is on, during long tasks.
+fr Claude uniquement : l'étape en cours, pendant les longues tâches.
+de Nur Claude: bei welchem Schritt er ist, bei langen Aufgaben.
+es Solo Claude: en qué paso está, durante tareas largas.
+= Outer lights breathe: your assistant is working.
+fr Les lumières extérieures respirent : votre assistant travaille.
+de Die Außenlichter atmen: Dein Assistent arbeitet.
+es Las luces exteriores respiran: tu asistente trabaja.
+= Red light blinks: it is waiting for you.
+fr La lumière rouge clignote : il vous attend.
+de Das rote Licht blinkt: Er wartet auf dich.
+es La luz roja parpadea: te espera.
+= All bright, then back to normal: it is done.
+fr Tout s'allume, puis retour à la normale : il a terminé.
+de Alles hell, dann wieder normal: Er ist fertig.
+es Todo se ilumina y vuelve a la normalidad: ha terminado.
+= AI assistants
+fr Assistants IA
+de KI-Assistenten
+es Asistentes de IA
+= Claude Code is not on this PC
+fr Claude Code n'est pas sur ce PC
+de Claude Code ist nicht auf diesem PC
+es Claude Code no está en este PC
+= Connect
+fr Connecter
+de Verbinden
+es Conectar
+= {0} is connected.
+fr {0} est connecté.
+de {0} ist verbunden.
+es {0} está conectado.
+= {0} is disconnected.
+fr {0} est déconnecté.
+de {0} ist getrennt.
+es {0} está desconectado.
+= One more step: type /hooks in Codex once and trust Ghostlight.
+fr Encore une étape : tapez /hooks une fois dans Codex et approuvez Ghostlight.
+de Noch ein Schritt: Gib in Codex einmal /hooks ein und vertraue Ghostlight.
+es Un paso más: escribe /hooks una vez en Codex y confía en Ghostlight.
+= Works from the next time you start Copilot.
+fr Fonctionne dès le prochain démarrage de Copilot.
+de Gilt ab dem nächsten Start von Copilot.
+es Funciona desde la próxima vez que inicies Copilot.
+= Your Ghost is watching your AI assistants
+fr Votre Spectre surveille vos assistants IA
+de Dein Geist behält deine KI-Assistenten im Blick
+es Tu Espectro vigila a tus asistentes de IA
+= Let your Ghost watch Claude for you
+fr Laissez votre Spectre surveiller Claude
+de Lass deinen Geist auf Claude achten
+es Deja que tu Espectro vigile a Claude
+= It tells you when one is done or needs you.
+fr Il vous prévient quand l'un d'eux a terminé ou a besoin de vous.
+de Er sagt dir, wenn einer fertig ist oder dich braucht.
+es Te avisa cuando uno termina o te necesita.
+= It tells you when a task is done or needs you. One click.
+fr Il vous prévient quand une tâche est finie ou a besoin de vous. En un clic.
+de Er sagt dir, wenn eine Aufgabe fertig ist oder dich braucht. Ein Klick.
+es Te avisa cuando una tarea termina o te necesita. Un clic.
+= Assistants can only be connected on the PC that runs Ghostlight.
+fr Les assistants se connectent uniquement sur le PC qui fait tourner Ghostlight.
+de Assistenten lassen sich nur auf dem PC verbinden, auf dem Ghostlight läuft.
+es Los asistentes solo se pueden conectar en el PC que ejecuta Ghostlight.
+= This assistant was not found on this PC.
+fr Cet assistant est introuvable sur ce PC.
+de Dieser Assistent wurde auf diesem PC nicht gefunden.
+es Este asistente no se encontró en este PC.
+= Its settings file has a mistake in it, so it was left alone.
+fr Son fichier de réglages contient une erreur, il n'a donc pas été modifié.
+de Seine Einstellungsdatei enthält einen Fehler und blieb unverändert.
+es Su archivo de ajustes tiene un error, así que no se ha tocado.
+= Automatic lights
+fr Lumières automatiques
+de Automatische Lichter
+es Luces automáticas
+= The eye breathes and blinks, all three follow voice and music, and a red glow means muted.
+fr L'œil respire et cligne, les trois suivent la voix et la musique, et une lueur rouge signale que le son est coupé.
+de Das Auge atmet und blinzelt, alle drei folgen Stimme und Musik, und ein rotes Glimmen heißt: stumm.
+es El ojo respira y parpadea, las tres siguen la voz y la música, y un brillo rojo indica que está silenciado.
+= Automatic lights are on
+fr Lumières automatiques activées
+de Automatische Lichter sind an
+es Luces automáticas activadas
+= Automatic lights are off
+fr Lumières automatiques désactivées
+de Automatische Lichter sind aus
+es Luces automáticas desactivadas

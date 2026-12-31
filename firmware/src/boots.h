@@ -3,6 +3,7 @@
 #pragma once
 #include <stdbool.h>
 #define BOOTS_FOR_SETUP 3       /* slide off and on three times */
+#define BOOTS_FOR_KEY   6       /* six times: the owner lost the key */
 #define BOOTS_CALM_MS   8000    /* a start that lasts this long is not part of the gesture */
-bool boots_count(void);         /* once, at the start; true: the owner asks for Wi-Fi setup */
+unsigned boots_count(void);     /* once, at the start: how many quick starts in a row, this one included */
 void boots_calm(void);          /* once, after BOOTS_CALM_MS */

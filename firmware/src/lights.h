@@ -3,10 +3,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 enum { OUTER, INNER, RED, LIGHTS };                         /* light numbers */
-enum { FX_NONE, FX_PULSE, FX_BLINK, FX_FLICKER, FX_SOUND, FX_COUNT };
+enum { FX_NONE, FX_PULSE, FX_BLINK, FX_FLICKER, FX_SOUND, FX_AUTO, FX_COUNT };
 extern const char *const light_name[LIGHTS], *const fx_name[FX_COUNT];
 typedef struct { bool on; uint8_t bright, fx; } light_t;    /* bright: 0-255 */
-extern light_t lights[LIGHTS];                              /* what the owner asked for; write it freely */
+extern light_t lights[LIGHTS];                              /* what they show now. Written directly, a change is only borrowed: */
+void lights_set(unsigned i, light_t l);                     /* the owner's choice: also remembered after a restart */
+void lights_return(void);                                   /* back from borrowed to the owner's choice */
 
 /* What the Ghost itself wants to show; it covers the above for as long as it lasts.
  * The last four are start-up status, so you can read the Ghost across the room:

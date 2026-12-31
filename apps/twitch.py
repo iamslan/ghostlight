@@ -3,6 +3,7 @@
 It only reads the public chat, so it needs no account and no key.   python twitch.py CHANNEL   prints what it would say
 """
 import re, socket, ssl, sys, threading, time
+from tongue import T
 
 def unescape(v): return re.sub(r"\\(.)", lambda m: {"s": " ", ":": ";", "r": " ", "n": " "}.get(m[1], m[1]), v)
 def parse(line):
@@ -15,25 +16,25 @@ def parse(line):
 
 def clean(s, n=160):
     """Strangers write this: no links, no wall of text, no letter repeated for ever."""
-    s = re.sub(r"(?i)\b(?:https?://|www\.)\S+|\b\S+\.(?:com|net|org|gg|tv|io|ly)\b\S*", "a link", s); s = "".join(c if c.isprintable() else " " for c in s)
+    s = re.sub(r"(?i)\b(?:https?://|www\.)\S+|\b\S+\.(?:com|net|org|gg|tv|io|ly)\b\S*", T("a link"), s); s = "".join(c if c.isprintable() else " " for c in s)
     return re.sub(r"\s+", " ", re.sub(r"(.)\1{4,}", r"\1\1\1", s)).strip()[:n]
-def name(s): return clean(s.replace("_", " "), 30) or "Somebody"
+def name(s): return clean(s.replace("_", " "), 30) or T("Somebody")
 def count(v): return int(v) if v.isdigit() else 0
 
 def react(tags, who, command, p):
     """What the Ghost says about one line, or None. The second value is True for events that may interrupt."""
     if command == "USERNOTICE":
         k, n = tags.get("msg-id", ""), name(tags.get("display-name") or tags.get("login", ""))
-        if k == "raid": v = count(tags.get("msg-param-viewerCount", "")); return "Incoming! %s is raiding with %d %s." % (name(tags.get("msg-param-displayName") or n), v, "Guardian" if v == 1 else "Guardians"), True
-        if k == "sub": return "%s just joined the fireteam. Welcome, Guardian." % n, True
-        if k == "resub": m = count(tags.get("msg-param-cumulative-months", "")); return "%s is back%s. The Light is strong with this one." % (n, " for month %d" % m if m > 1 else ""), True
-        if k == "submysterygift": v = count(tags.get("msg-param-mass-gift-count", "")); return "%s brought %d %s for the fireteam!" % (n, v, "gift" if v == 1 else "gifts"), True
-        if k == "subgift" and not tags.get("msg-param-community-gift-id"): return "%s gave %s a subscription. Generous." % (n, name(tags.get("msg-param-recipient-display-name", ""))), True
+        if k == "raid": v = count(tags.get("msg-param-viewerCount", "")); return T("Incoming! {0} is raiding with 1 Guardian." if v == 1 else "Incoming! {0} is raiding with {1} Guardians.", name(tags.get("msg-param-displayName") or n), v), True
+        if k == "sub": return T("{0} just joined the fireteam. Welcome, Guardian.", n), True
+        if k == "resub": m = count(tags.get("msg-param-cumulative-months", "")); return T("{0} is back for month {1}. The Light is strong with this one." if m > 1 else "{0} is back. The Light is strong with this one.", n, m), True
+        if k == "submysterygift": v = count(tags.get("msg-param-mass-gift-count", "")); return T("{0} brought 1 gift for the fireteam!" if v == 1 else "{0} brought {1} gifts for the fireteam!", n, v), True
+        if k == "subgift" and not tags.get("msg-param-community-gift-id"): return T("{0} gave {1} a subscription. Generous.", n, name(tags.get("msg-param-recipient-display-name", ""))), True
     if command == "PRIVMSG" and len(p) > 1:
         n = name(tags.get("display-name") or who)
-        if count(tags.get("bits", "")): v = count(tags["bits"]); return "%s sent %d %s. Thank you, Guardian." % (n, v, "bit" if v == 1 else "bits"), True
+        if count(tags.get("bits", "")): v = count(tags["bits"]); return T("{0} sent 1 bit. Thank you, Guardian." if v == 1 else "{0} sent {1} bits. Thank you, Guardian.", n, v), True
         m = re.match(r"(?i)!ghost\s+(\S.*)", p[1])
-        if m and clean(m[1]): return "%s says: %s" % (n, clean(m[1])), False
+        if m and clean(m[1]): return T("{0} says: {1}", n, clean(m[1])), False
     return None
 
 class Twitch:

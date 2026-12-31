@@ -41,6 +41,9 @@ def upload(port, size):
 with cf.ThreadPoolExecutor(4) as ex: ok("the Ghost's update code accepts uploads of 16 to %d bytes" % ghostota.MAX, all(ex.map(upload, range(5731, 5736), (16, 3584, 3600, 366001, ghostota.MAX))))
 q, n = ghost(5741); ok("a wrong key is refused", app("send", "5741", "00" * 16, f("p0")) == "wrong key"); ok("finds the Ghost", app("find", "5741") != "nobody"); r = app("wifi", "5741", KEY.hex(), hx("Café ☕"), hx("motdepassé")); q.wait(5)
 ok("new Wi-Fi details arrive", r == "done" and open(n + ".wifi", "rb").read() == "Café ☕".encode().ljust(33, b"\0") + "motdepassé".encode().ljust(65, b"\0"))
+q, n = ghost(5742); ok("no new key without the switch", app("newkey", "5742") == "none"); q.kill()
+n = f("gk"); open(n, "wb").write(b"\x5a" * 0x400000); q = subprocess.Popen([R + "/firmware/test/update_host.exe", n, "5743", "key"], stdout=subprocess.DEVNULL); time.sleep(0.5); k = app("newkey", "5743")
+r = app("wifi", "5743", k, hx("Home"), hx("correct horse")); q.wait(5); ok("a lost key is replaced, and the new one works", len(k) == 32 and k != KEY.hex() and r == "done", k + r)
 ok("setup network password", app("setup", KEY.hex()) == ghostota.setup_password(KEY))
 for name, data, want in (("our firmware", code, "fine"), ("a full dump", dump, "no"), ("a picture", b"\x89PNG" * 9000, "no"), ("the loader", loader, "no"), ("firmware without Wi-Fi updates", code.replace(b"GHOST2 ", b"NOTHING"), "risky")):
     open(f("t"), "wb").write(data); ok("file check: %s is %s" % (name, want), app("file", f("t"), B + "/ghost.bin") == want)

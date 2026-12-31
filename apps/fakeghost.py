@@ -3,7 +3,7 @@ It fetches and measures the sounds it is told to play."""
 import os, socket, struct, sys, threading, time, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 from ghostclient import field, parse, varint, u32, f32, text
-LIGHTS = {1: "Inner light", 2: "Outer lights", 3: "Red light"}; EFFECTS = ["Pulse", "Blink", "Flicker", "Sound"]
+LIGHTS = {1: "Inner light", 2: "Outer lights", 3: "Red light"}; EFFECTS = ["Pulse", "Blink", "Flicker", "Sound", "Auto"]
 class FakeGhost:
     def __init__(self, port=6053):
         self.light = {k: [k == 1, 1.0, "None"] for k in LIGHTS}; self.volume, self.muted, self.state, self.heard, self.clients = 0.5, False, 1, [], []

@@ -28,3 +28,4 @@ install/redirect-is-on
 # Third-party WinDivert binaries (LGPL) bundled into the installer at build time; flag for licensing before public release
 pcapp/windivert/*.dll
 pcapp/windivert/*.sys
+firmware/test/t_flash.bin*

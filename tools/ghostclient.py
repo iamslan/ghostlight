@@ -45,6 +45,7 @@ class Ghost:
     def __init__(self, host, port=6053, timeout=8):
         self.s = socket.create_connection((host, port), timeout); self.s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1); self.buf = b""; self.lock = threading.Lock()
         self.info, self.lights, self.player, self.keys, self.media, self.closed = {}, {}, {}, {}, {}, False
+        self.changed = None                                     # called when the player changes
         self._ready = threading.Event(); self._send(1, field(1, "ghostclient") + field(2, 1) + field(3, 14))
         for t in (9, 11, 20): self._send(t)
         self.s.settimeout(20); threading.Thread(target=self._loop, daemon=True).start()
@@ -94,11 +95,14 @@ class Ghost:
             if name in self.lights: self.lights[name].update(on=bool(m.get(2, [0])[0]), brightness=f32(m, 3), effect=text(m, 9))
         elif t == 64:
             self.player = {"state": m.get(2, [0])[0], "volume": f32(m, 3), "muted": bool(m.get(4, [0])[0])}; self._ready.set()
+            if self.changed: self.changed()
         elif t == 7: self._send(8)
-    def light(self, name, on=True, brightness=None, effect=None):
+    def light(self, name, on=True, brightness=None, effect=None, borrow=False):
+        """borrow: only for now. The Ghost does not remember it, and goes back when this connection ends."""
         k = next(k for k, n in self.keys.items() if n == name); b = key(k) + field(2, True) + field(3, on)
         if brightness is not None: b += field(4, True) + field(5, float(brightness))
         if effect is not None: b += field(18, True) + field(19, effect)
+        if borrow: b += field(16, True)
         self._send(32, b)
     def play(self, url, announcement=False): self._send(65, key(self.player_key) + field(6, True) + field(7, url) + field(8, True) + field(9, announcement))
     def say(self, url): self.play(url, True)

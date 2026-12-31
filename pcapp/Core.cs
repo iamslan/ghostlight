@@ -2,7 +2,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Net; using System.Net.NetworkInformation; using System.Net.Sockets;
 using System.Security.Cryptography; using System.Text; using System.Text.RegularExpressions; using System.Threading; using System.Threading.Tasks;
 
-public class Friendly : Exception { public readonly Msg Text; public Friendly(Msg m) : base(m.ToString()) { Text = m; } }      // a message meant for the person using the app
+public class Friendly : Exception, Friendly2 { public string Plain { get { return Text.Key; } } public readonly Msg Text; public Friendly(Msg m) : base(m.ToString()) { Text = m; } }      // a message meant for the person using the app
 
 public static class Bytes {
     static readonly uint[] table = Enumerable.Range(0, 256).Select(i => { uint c = (uint)i; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320 ^ (c >> 1) : c >> 1; return c; }).ToArray();
@@ -115,6 +115,11 @@ public class GhostLink : IDisposable {
         var plain = new byte[98]; Encoding.UTF8.GetBytes(name).CopyTo(plain, 0); Encoding.UTF8.GetBytes(pass).CopyTo(plain, 33);
         for (int i = 0; i < 98; i++) if (i % 32 == 0) { var pad = Bytes.Mac(key, Encoding.ASCII.GetBytes("ghost-wifi-x"), nonce, new[] { (byte)(i / 32) }); for (int k = 0; k < 32 && i + k < 98; k++) plain[i + k] ^= pad[k]; }
         Write(Bytes.Join(Encoding.ASCII.GetBytes("GHWF"), plain, Bytes.Mac(key, Encoding.ASCII.GetBytes("ghost-wifi-1"), nonce, plain))); var r = Line(); if (r.Contains("wrong key")) return false; if (r != "DONE") throw new Friendly(Lang.F("The Ghost refused the Wi-Fi details: {0}", r)); return true;
+    }
+    public const string NewKeyPassword = "ghostlight-new-key";
+    /// A new key for an owner who lost it. null: this Ghost is not offering one (its switch was not slid six times).
+    public byte[] NewKey(Action<byte[]> keep) {
+        Write(Bytes.Join(Encoding.ASCII.GetBytes("GHNK"), new byte[68])); var r = Line(); if (!r.StartsWith("KEY ") || r.Length != 36) return null; var key = Bytes.Hex(r.Substring(4)); keep(key); Write(Encoding.ASCII.GetBytes("KEPT")); if (Line() != "DONE") throw new IOException("no answer"); return key;
     }
     public static byte[] Pad(byte[] code) { return Bytes.Join(code, Enumerable.Repeat((byte)0xFF, -code.Length & 15).ToArray()); }
     public static string SetupPassword(byte[] key) { return Bytes.Hex(Bytes.Mac(key, Encoding.ASCII.GetBytes("ghost-setup-net"))).Substring(0, 16); }

@@ -13,6 +13,7 @@
 #include "top.h"
 #include "boots.h"
 #include "ghost.h"
+#include "update.h"
 
 enum { PRIO_WORK = 4, PRIO_CONSOLE = 9 };
 
@@ -94,7 +95,7 @@ static void command(char *s)
     if (!*s) return;
     if (!strcmp(s, "help"))
         printf("  info                 what is running\n"
-               "  light outer|inner|red 0-255 [effect 0-4]\n"
+               "  light outer|inner|red 0-255 [effect 0-5]\n"
                "  pins                 show button pins as they change (again to stop)\n"
                "  scan                 list Wi-Fi networks\n"
                "  join                 connect to one, and remember it\n"
@@ -117,7 +118,7 @@ static void command(char *s)
         if (got >= 2) i = !strcmp(n, "outer") ? OUTER : !strcmp(n, "inner") ? INNER : !strcmp(n, "red") ? RED : -1;
         if (i < 0 || v < 0 || v > 255 || fx < 0 || fx >= FX_COUNT) { printf("For example: light red 128\n"); return; }
         lights_show = SHOW_NOTHING;
-        lights[i] = (light_t){ v > 0, (uint8_t)(v ? v : 1), (uint8_t)fx };
+        lights_set((unsigned)i, (light_t){ v > 0, (uint8_t)(v ? v : 1), (uint8_t)fx });
     } else if (!strcmp(s, "pins")) watch_pins = !watch_pins;
     else if (!strcmp(s, "scan")) run_job(wifi_scan);
     else if (!strcmp(s, "join")) {
@@ -215,7 +216,9 @@ int main(void)
 {
     board_init();
     settings_load();
-    ask_setup = boots_count();
+    unsigned quick = boots_count();
+    if (quick >= BOOTS_FOR_KEY) update_key_offer();
+    ask_setup = quick >= BOOTS_FOR_SETUP && (quick < BOOTS_FOR_KEY || !*settings.ssid);
     setvbuf(stdout, NULL, _IONBF, 0);       /* several tasks print: no shared buffer */
     log_init(NULL, NULL, NULL);
     xTaskCreate(console_task, "cons", 5120 / sizeof(StackType_t), NULL, PRIO_CONSOLE, NULL);

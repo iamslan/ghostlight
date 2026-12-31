@@ -20,13 +20,9 @@ if FROZEN:
     ff = os.path.join(sys._MEIPASS, "ffmpeg.exe")             # the voice uses the ffmpeg we carry, not one on the PATH
     if os.path.exists(ff): os.environ["GHOST_FFMPEG"] = ff
 
-import onpc, server
+import journal, onpc, server
 if FROZEN and (sys.stdout is None or sys.stderr is None):     # a windowless app has nowhere to print: keep a small log instead
-    try:
-        _log = os.path.join(onpc.data_dir(), "log.txt")
-        if os.path.exists(_log) and os.path.getsize(_log) > 1_000_000: open(_log, "w").close()   # don't let it grow forever
-        sys.stdout = sys.stderr = open(_log, "a", encoding="utf-8", buffering=1)
-    except OSError: pass
+    journal.start(os.path.join(onpc.data_dir(), "log.txt"))
 
 def page_url(c): return "http://localhost:%d/" % c["port"]   # the same PC is always trusted, so it needs no code
 

@@ -15,7 +15,7 @@ public class Demo : IPc {
     static void Say(Stream s, string t) { var b = Encoding.ASCII.GetBytes(t); s.Write(b, 0, b.Length); }
     static byte[] Read(Stream s, int n) { var b = new byte[n]; for (int i = 0; i < n;) { int x = s.Read(b, i, n - i); if (x <= 0) throw new IOException(); i += x; } return b; }
     void Talk(Stream s) {
-        Say(s, "GHOST2 0.12.0 " + crc.ToString("x8") + " " + new string('0', 32) + "\n"); var what = Encoding.ASCII.GetString(Read(s, 4)); if (what == "GHWF") { Read(s, 130); Say(s, "DONE\n"); return; }
+        Say(s, "GHOST2 0.12.0 " + crc.ToString("x8") + " " + new string('0', 32) + "\n"); var what = Encoding.ASCII.GetString(Read(s, 4)); if (what == "GHNK") { Read(s, 68); Say(s, "KEY " + new string('5', 32) + "\n"); Read(s, 4); Say(s, "DONE\n"); return; } if (what == "GHWF") { Read(s, 130); Say(s, "DONE\n"); return; }
         var h = Read(s, 68); int size = BitConverter.ToInt32(h, 0), at = 0, n = 3584; Say(s, "OK\n"); var all = new List<byte>(); while (at < size) { int k = Math.Min(n, size - at); all.AddRange(Read(s, k)); at += k; n = 4096; Thread.Sleep(15); if (at < size) Say(s, "+\n"); } Say(s, "DONE\n"); crc = Bytes.Crc(all.ToArray());
     }
     /// which button the picture tour presses

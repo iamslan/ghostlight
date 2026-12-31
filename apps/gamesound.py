@@ -44,7 +44,7 @@ class Mixer:
 
 class SoundLights:
     """Sends the lights about 12 times a second, and only when they change. `free()` says whether they may be used now."""
-    def __init__(self, ghost, free=lambda: True, meter=Meter): self.ghost, self.free, self.make, self.on, self.problem, self.thread, self.busy = ghost, free, meter, False, "", None, False
+    def __init__(self, ghost, free=lambda: True, meter=Meter): self.ghost, self.free, self.make, self.on, self.problem, self.thread, self.busy, self.before = ghost, free, meter, False, "", None, False, None
     def start(self):
         if self.on: return
         self.on, self.problem = True, ""; self.thread = threading.Thread(target=self._run, daemon=True); self.thread.start()
@@ -54,11 +54,11 @@ class SoundLights:
     def _run(self):
         try: meter = self.make()
         except OSError as e: self.on, self.problem = False, str(e) if "Windows only" in str(e) else "Windows shows no sound output."; return
-        mix, before, sent, g, last_open = Mixer(), None, {}, None, time.monotonic()
+        mix, sent, g, last_open = Mixer(), {}, None, time.monotonic(); self.before = None
         def put_back():
-            if g and before and not g.closed:
+            if g and self.before and not g.closed:
                 try:
-                    for n, l in before.items(): g.light(n, l["on"], l["brightness"] or 1.0, l["effect"] or "None")
+                    for n, (on, b, e) in self.before.items(): g.light(n, bool(on), b or 1.0, e or "None", borrow=True)
                 except OSError: pass
         while self.on:
             time.sleep(0.08)
@@ -67,19 +67,19 @@ class SoundLights:
                 loud = meter.read()
             except OSError: loud = 0.0
             now = self.ghost()
-            if now is None or now.closed: g = before = None; self.busy = False; continue
+            if now is None or now.closed: g = self.before = None; self.busy = False; continue
             if not self.free():
-                if before: put_back(); before = None
+                if self.before: put_back(); self.before = None
                 self.busy = False
                 continue
             self.busy = True
-            if now is not g or before is None: g, sent = now, {}; before = {n: {k: l.get(k) for k in ("on", "brightness", "effect")} for n, l in g.lights.items()}
+            if now is not g or self.before is None: g, sent = now, {}; self.before = {n: (l.get("on"), l.get("brightness"), l.get("effect")) for n, l in g.lights.items()}
             try:
                 for n, v in mix.step(loud).items():
                     v = round(v * 20) / 20
-                    if n in g.lights and sent.get(n) != v: g.light(n, v > 0, max(v, 0.05), "None"); sent[n] = v
+                    if n in g.lights and sent.get(n) != v: g.light(n, v > 0, max(v, 0.05), "None", borrow=True); sent[n] = v
             except OSError: pass
-        put_back(); self.busy = False; getattr(meter, "close", lambda: None)()   # free the COM objects, or each restart leaks them
+        put_back(); self.before = None; self.busy = False; getattr(meter, "close", lambda: None)()   # free the COM objects, or each restart leaks them
 
 if __name__ == "__main__":
     m = Meter()

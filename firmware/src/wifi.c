@@ -177,6 +177,7 @@ static void use_setup_network(void)
     hmac_add(&m, "ghost-setup-net", 15);
     hmac_end(&m, mac);
     for (int i = 0; i < 8; i++) snprintf(pass + 2 * i, 3, "%02x", mac[i]);
+    if (update_key_open()) { use_network("GHOSTLIGHT-SETUP", NEW_KEY_PASSWORD, NULL); return; }   /* the owner has no key to derive it from */
     use_network("GHOSTLIGHT-SETUP", pass, NULL);
 }
 
@@ -220,7 +221,7 @@ static void connected_task(void *arg)
                 if (wanted) go_home(settings.ssid, settings.pass);
             }
         } else if (away && away % 90 == 0 && !stuck && !joining) {   /* every 45 s; three times home, once the setup network */
-            bool setup = away % 360 == 270;
+            bool setup = update_key_open() ? away % 180 == 0 : away % 360 == 270;
             printf(setup ? "Looking for GHOSTLIGHT-SETUP...\n" : "No Wi-Fi, joining again...\n");
             if (setup) { picked = false; use_setup_network(); } else go_home(settings.ssid, settings.pass);
         }

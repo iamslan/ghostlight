@@ -17,15 +17,14 @@ static uint32_t stored(void)    /* half-written by a power cut counts as nothing
 {
     uint32_t head[3];
     memcpy(head, flash_ptr(FLASH_SPARE), sizeof head);
-    return head[0] == MAGIC && head[2] == (MAGIC ^ head[1]) && head[1] < BOOTS_FOR_SETUP ? head[1] : 0;
+    return head[0] == MAGIC && head[2] == (MAGIC ^ head[1]) && head[1] < BOOTS_FOR_KEY ? head[1] : 0;
 }
 
-bool boots_count(void)
+unsigned boots_count(void)
 {
     uint32_t n = stored() + 1;
-    bool setup = n >= BOOTS_FOR_SETUP;
-    store(setup ? 0 : n);
-    return setup;
+    store(n >= BOOTS_FOR_KEY ? 0 : n);
+    return n;
 }
 
 void boots_calm(void)

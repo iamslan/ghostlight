@@ -23,7 +23,7 @@ enum { K_PLAYER = 1, K_LIGHT = 2, K_RESTART = 10 };
 #define PLAYER_FEATURES (1u | 4 | 8 | 512 | 1024 | 4096 | 16384 | 131072 | 1048576)
 
 typedef struct { int fd; bool subscribed; uint32_t heard; unsigned n; uint8_t in[1100];
-                 light_t light[LIGHTS]; uint8_t player, volume, muted; } client_t;
+                 light_t light[LIGHTS]; uint8_t player, volume, muted; bool borrowed; } client_t;
 static client_t cl[CLIENTS];
 static const char *version;
 static char name[20], mac_text[18];
@@ -123,8 +123,11 @@ static unsigned scaled(uint32_t bits, unsigned top)             /* float 0..1 to
     return f >= 1 ? top : f > 0 ? (unsigned)(f * (float)top + 0.5f) : 0;
 }
 
-static void light_command(reader_t r)
+/* A "flash" command borrows the light: it is not remembered, and ends with the connection at the latest. The PC program
+ * shows Claude, games and sound that way. */
+static void light_command(client_t *c, reader_t r)
 {
+    bool borrow = false;
     uint32_t key = 0, has = 0, on = 0, bright = 0; const uint8_t *fx = NULL; unsigned fxn = 0;
     while (next(&r)) switch (r.field) {
         case 1: key = r.v; break;
@@ -132,6 +135,7 @@ static void light_command(reader_t r)
         case 3: on = r.v; break;
         case 4: has |= r.v ? 2 : 0; break;
         case 5: bright = r.v; break;
+        case 16: borrow = r.v; break;
         case 18: has |= r.v ? 4 : 0; break;
         case 19: fx = r.s; fxn = r.len; break;
     }
@@ -140,7 +144,7 @@ static void light_command(reader_t r)
     if (has & 1) l.on = on;
     if (has & 2) { l.bright = (uint8_t)scaled(bright, 255); if (!l.bright) { l.on = false; l.bright = 1; } }
     if (has & 4) for (uint8_t k = 0; k < FX_COUNT; k++) if (strlen(fx_name[k]) == fxn && fx && !memcmp(fx, fx_name[k], fxn)) l.fx = k;
-    lights[key - K_LIGHT] = l;
+    if (borrow) { lights[key - K_LIGHT] = l; c->borrowed = true; } else lights_set(key - K_LIGHT, l);
 }
 
 static void player_command(reader_t r)
@@ -196,7 +200,7 @@ static bool handle(client_t *c, unsigned type, const uint8_t *p, unsigned n)
         for (unsigned i = 0; i < LIGHTS; i++) if (!send_light(c, i)) return false;
         return send_player(c);
     }
-    case 32: light_command(r); return true;
+    case 32: light_command(c, r); return true;
     case 65: player_command(r); return true;
     case 62:
         while (next(&r)) if (r.field == 1 && r.v == K_RESTART) wifi_restart();
@@ -223,7 +227,7 @@ static bool frames(client_t *c)
     }
 }
 
-static void drop(client_t *c) { lwip_close(c->fd); c->fd = -1; }
+static void drop(client_t *c) { lwip_close(c->fd); c->fd = -1; if (c->borrowed) lights_return(); }
 
 void esphome_serve(void)
 {

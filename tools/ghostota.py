@@ -65,13 +65,23 @@ def new_wifi(ip, port, key, ssid, password):
         s.sendall(b"GHWF" + b + mac(b"ghost-wifi-1" + nonce + b)); r = readline(s)
         if r != "DONE": raise OtaError("the Ghost refused: " + r)
 
+def new_key(ip, port):
+    """For an owner who lost the key: works for 15 minutes after the Ghost's switch was slid off and on six times."""
+    s, _, _, _ = hello(ip, port)
+    with s:
+        s.sendall(b"GHNK".ljust(72, b"\0")); r = readline(s)
+        if not r.startswith("KEY "): raise OtaError("the Ghost refused: " + r)
+        key = bytes.fromhex(r[4:]); s.sendall(b"KEPT"); r = readline(s)
+        if r != "DONE": raise OtaError("the Ghost refused: " + r)
+    return key
+
 def setup_password(key):
     """of the network GHOSTLIGHT-SETUP, which the Ghost looks for when its own Wi-Fi stays away"""
     return hmac.new(key, b"ghost-setup-net", hashlib.sha256).hexdigest()[:16]
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["pair", "info", "flash", "wifi"]); p.add_argument("file", nargs="?")
+    p.add_argument("command", choices=["pair", "info", "flash", "wifi", "newkey"]); p.add_argument("file", nargs="?")
     p.add_argument("--ip"); p.add_argument("--tcp", type=int, default=4647); p.add_argument("--port", default="COM7"); p.add_argument("--wait", type=int, default=150)
     a = p.parse_args(); k = json.load(open(KEYS)) if os.path.exists(KEYS) else {}
     try:
@@ -84,6 +94,9 @@ def main():
             if not m: raise OtaError("the Ghost did not show its key")
             k = {"key": m[1], "ip": i[1] if i else k.get("ip")}; json.dump(k, open(KEYS, "w")); print("Paired. Address: %s" % k["ip"]); return
         ip = a.ip or k.get("ip")
+        if a.command == "newkey":
+            if not ip: raise OtaError("give the Ghost's address with --ip")
+            k = {"key": new_key(ip, a.tcp).hex(), "ip": ip}; json.dump(k, open(KEYS, "w")); print("The Ghost has a new key, kept in %s." % KEYS); return
         if not ip or "key" not in k: raise OtaError("run 'pair' first")
         if a.command == "info":
             s, v, c, _ = hello(ip, a.tcp); s.close(); print("Ghost at %s runs version %s (CRC %08x)" % (ip, v, c)); return

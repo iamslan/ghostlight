@@ -1,5 +1,6 @@
 """Hands a question to Home Assistant, and so to whichever AI you chose there. Its answer comes back as text."""
 import json, re, threading, urllib.error, urllib.request
+from tongue import T, now_in
 
 class Assistant:
     def __init__(self, config, fetch=None): self.c, self.fetch, self.talk, self.lock = config, fetch or self._fetch, None, threading.Lock()
@@ -11,12 +12,13 @@ class Assistant:
     def answer(self, text):
         body = {"text": text}
         if self.c["ha_agent"]: body["agent_id"] = self.c["ha_agent"]
+        if now_in() != "en": body["language"] = now_in()
         with self.lock:
             if self.talk: body["conversation_id"] = self.talk             # so that "and tomorrow?" makes sense
             try: d = self.fetch(body)
-            except urllib.error.HTTPError as e: return "Home Assistant does not accept my key." if e.code == 401 else "Home Assistant did not understand me."
-            except (OSError, ValueError): return "I can't reach Home Assistant right now."
+            except urllib.error.HTTPError as e: return T("Home Assistant does not accept my key." if e.code == 401 else "Home Assistant did not understand me.")
+            except (OSError, ValueError): return T("I can't reach Home Assistant right now.")
             self.talk = d.get("conversation_id") if isinstance(d, dict) else None
         try: s = d["response"]["speech"]["plain"]["speech"]
         except (KeyError, TypeError): s = ""
-        s = re.sub(r"https?://\S+", "a link", re.sub(r"[*_#`]+", "", s)); return re.sub(r"\s+", " ", s).strip()[:900] or "I have no answer to that."
+        s = re.sub(r"https?://\S+", T("a link"), re.sub(r"[*_#`]+", "", s)); return re.sub(r"\s+", " ", s).strip()[:900] or T("I have no answer to that.")

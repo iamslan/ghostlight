@@ -82,6 +82,32 @@ static bool new_wifi(int s, const uint8_t *nonce, const uint8_t *start)
     return true;
 }
 
+static volatile bool offered;
+static uint32_t offered_at;
+void update_key_offer(void) { offered_at = now_ms(); offered = true; }
+bool update_key_open(void) { if (offered && now_ms() - offered_at > 15 * 60000u) offered = false; return offered; }
+static bool new_key(int s)
+{
+    uint8_t key[16], kept[4];
+    char t[40] = "KEY ";
+    if (!update_key_open()) return fail(s, "not offering a new key");
+    for (int i = 0; i < 4; i++) {
+        uint32_t r;
+        if (!random_word(&r)) return fail(s, "no random numbers");
+        memcpy(key + 4 * i, &r, 4);
+    }
+    for (int i = 0; i < 16; i++) snprintf(t + 4 + 2 * i, 3, "%02x", key[i]);
+    strcat(t, "\n");
+    say(s, t);
+    if (!get(s, kept, 4) || memcmp(kept, "KEPT", 4)) return false;       /* nobody stored it: the old one stays */
+    memcpy(settings.update_key, key, 16);
+    if (!settings_save()) return fail(s, "flash error");
+    offered = false;                                                    /* once */
+    say(s, "DONE\n");
+    printf("This Ghost has a new key.\n");
+    return false;                                                       /* no restart needed */
+}
+
 static bool receive(int s, const char *version)
 {
     uint8_t nonce[16], h[72], mac[32], sum[32], diff = 0, any = 0;
@@ -103,6 +129,7 @@ static bool receive(int s, const char *version)
 
     if (!get(s, h, sizeof h)) return false;                              /* only looking */
     if (!memcmp(h, "GHWF", 4)) return new_wifi(s, nonce, h);
+    if (!memcmp(h, "GHNK", 4)) return new_key(s);
     if (memcmp(h, "GHUP", 4)) return false;
     for (int i = 0; i < 16; i++) any |= settings.update_key[i];
     if (!any) return fail(s, "this Ghost has no update key");

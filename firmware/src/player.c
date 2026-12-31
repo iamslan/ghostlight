@@ -21,7 +21,7 @@ static volatile bool wanted[2], cancel[2], paused, muted;       /* set by anyone
 static volatile player_state_t state = PLAYER_IDLE;
 static volatile struct { unsigned hz, ms; } tone;
 static volatile int chime = -1;                                 /* a tune to play: see player.h */
-static volatile TickType_t volume_changed;
+static volatile TickType_t changed;
 static char problem[80] = "none";
 
 static bool stop_now(int k) { return cancel[k] || wanted[k]; }
@@ -136,7 +136,13 @@ static void player_task(void *arg)
         state = k == VOICE ? PLAYER_ANNOUNCING : k < 0 ? PLAYER_IDLE : paused ? PLAYER_PAUSED : PLAYER_PLAYING;
         if (lights_show == SHOW_SPEAKING && k != VOICE) lights_show = SHOW_NOTHING;
         if (lights_show == SHOW_NOTHING && k == VOICE) lights_show = SHOW_SPEAKING;
-        if (volume_changed && xTaskGetTickCount() - volume_changed > 10000 && k < 0) { volume_changed = 0; settings_save(); }
+        /* Ten seconds after the last change, while no sound can stutter. The flash wears out, so an automation that
+         * changes something all day long gets ten writes, then one an hour. */
+        static unsigned writes = 10;
+        static TickType_t hour;
+        TickType_t tick = xTaskGetTickCount();
+        if (tick - hour > 3600000) { hour = tick; if (writes < 10) writes++; }
+        if (changed && tick - changed > 10000 && (k < 0 || (k == MUSIC && paused)) && writes) { writes--; changed = 0; settings_save(); }
         if (tone.hz && k < 0) { sound_beep(tone.hz, tone.ms); tone.hz = 0; }
         if (chime >= 0 && k < 0) {
             int c = chime;
@@ -177,8 +183,9 @@ void player_volume(unsigned v)
     settings.volume = (uint8_t)(v > 100 ? 100 : v);
     muted = false;
     if (sound_init()) sound_volume(settings.volume);
-    volume_changed = xTaskGetTickCount() | 1;
+    player_remember();
 }
+void player_remember(void) { changed = xTaskGetTickCount() | 1; }
 void player_mute(bool m) { muted = m; if (sound_init()) sound_volume(m ? 0 : settings.volume); }
 bool player_muted(void) { return muted; }
 player_state_t player_state(void) { return state; }

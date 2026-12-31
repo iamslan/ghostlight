@@ -5,7 +5,8 @@ It knows only what bungie.net knows, and as late as bungie.net knows it. It neve
 """
 import base64, json, random, re, secrets, threading, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
-from destiny import API, CLASSES, NoKey, plural, spoken_list
+from destiny import API, CLASSES, NoKey
+from tongue import T, cap, plural, spoken_list
 ORBIT, LOST_ITEMS = 82913930, 215593132
 RAID, PVP, PATROL, STRIKE, NIGHTFALL, SOCIAL, GAMBIT, DUNGEON, TRIALS = 4, 5, 6, 18, 46, 40, 63, 82, 84
 # the outer, inner and red light for a kind of activity: (brightness, effect)
@@ -20,7 +21,7 @@ def kind(modes):
     m = set(modes)
     return ("raid" if RAID in m else "dungeon" if DUNGEON in m else "fight" if m & {PVP, GAMBIT, TRIALS} else "calm" if m & {SOCIAL, PATROL} else "mission")
 def scene(k): return SCENES["raid" if k == "dungeon" else k]
-def spoken_time(s): m, s = divmod(int(s), 60); h, m = divmod(m, 60); return spoken_list([plural(n, w) for n, w in ((h, "hour"), (m, "minute"), (s if not h and m < 5 else 0, "second")) if n] or ["no time at all"])
+def spoken_time(s): m, s = divmod(int(s), 60); h, m = divmod(m, 60); return spoken_list([plural(n, w) for n, w in ((h, "hour"), (m, "minute"), (s if not h and m < 5 else 0, "second")) if n] or [T("no time at all")])
 def date(s): return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 class Account:
@@ -79,7 +80,7 @@ class Companion:
             else:
                 modes = a.get("currentActivityModeTypes") or d.get("activityModeTypes") or []; self.show = kind(modes); self.fought = self.show != "calm"
                 n = d.get("displayProperties", {}).get("name") or ""; self.name = n or "Somewhere unknown"
-                if n and not self.first and self.show != "calm": out.append(random.choice(ARRIVE[self.show]).format(name=n.split(":")[0].strip()))
+                if n and not self.first and self.show != "calm": out.append(T(random.choice(ARRIVE[self.show]), name=n.split(":")[0].strip()))
         self.first = False
         if self.owed:
             try: out += self.debrief(now)
@@ -95,16 +96,16 @@ class Companion:
             return []
         self.owed = None; v = got[0].get("values", {}); n = lambda k: (v.get(k, {}).get("basic") or {}).get("value", 0)
         m = got[0].get("activityDetails", {}); fight = PVP in (m.get("modes") or []); k, d = int(n("kills")), int(n("deaths"))
-        if not fight and not n("completed"): return ["We left before the end. It will still be there tomorrow. %s." % plural(k, "kill").capitalize()] if k else []
-        s = ("Victory! " if n("standing") == 0 else "We'll get them next time. ") if fight else "Done. "
-        s += "%s, %s, " % (spoken_time(n("activityDurationSeconds")).capitalize(), plural(k, "kill"))
-        return [s + ("and not a single death. Impressive." if not d else "%s. You can't blame me for that one." % plural(d, "death") if d == 1 else "%s. We don't talk about the last one." % plural(d, "death") if d < 8 else "%s. My arms are tired, and I don't have arms." % plural(d, "death"))]
+        if not fight and not n("completed"): return [T("We left before the end. It will still be there tomorrow. {0}.", cap(plural(k, "kill")))] if k else []
+        s = T(("Victory!" if n("standing") == 0 else "We'll get them next time.") if fight else "Done."), cap(spoken_time(n("activityDurationSeconds"))), plural(k, "kill")
+        if not d: return [T("{0} {1}, {2}, and not a single death. Impressive.", *s)]
+        return [T("{0} {1}, {2}, {3}. " + ("You can't blame me for that one." if d == 1 else "We don't talk about the last one." if d < 8 else "My arms are tired, and I don't have arms."), *s, plural(d, "death"))]
     def warnings(self, p, char, now):
         out = []; items = ((p.get("characterInventories", {}).get("data") or {}).get(char) or {}).get("items") or []; lost = sum(i.get("bucketHash") == LOST_ITEMS for i in items)
-        if lost >= 18 and self.fresh("post", now, 60): out.append("Your postmaster holds %s. At twenty-one it starts throwing things away." % plural(lost, "item"))
+        if lost >= 18 and self.fresh("post", now, 60): out.append(T("Your postmaster holds {0}. At twenty-one it starts throwing things away.", plural(lost, "item")))
         ms = ((p.get("characterProgressions", {}).get("data") or {}).get(char) or {}).get("milestones") or {}
         n = sum(bool(e.get("earned") and not e.get("redeemed")) for m in ms.values() for c in m.get("rewards") or [] for e in c.get("entries") or [])
-        if n and self.fresh("rewards", now, 240): out.append("You have %s waiting at the Tower." % plural(n, "weekly reward"))
+        if n and self.fresh("rewards", now, 240): out.append(T("You have {0} waiting at the Tower.", plural(n, "weekly reward")))
         return out
     def fresh(self, what, now, minutes):
         if what in self.warned and now - self.warned[what] < timedelta(minutes=minutes): return False
@@ -112,10 +113,10 @@ class Companion:
     def friends(self):
         """Names of the friends who are playing, or None when we are not signed in."""
         if not self.account.signed_in: return None
-        return [re.sub(r"#\d+$", "", f.get("bungieGlobalDisplayName") or "a friend") for f in self.api.ask("/Social/Friends/", fresh=True).get("friends") or [] if f.get("onlineStatus") == 1]
+        return [re.sub(r"#\d+$", "", f.get("bungieGlobalDisplayName") or T("a friend")) for f in self.api.ask("/Social/Friends/", fresh=True).get("friends") or [] if f.get("onlineStatus") == 1]
     def loadout(self, text):
         """Puts on a loadout by its number or name."""
-        if not self.account.signed_in: return "To change your loadout I need you to sign in with Bungie, on my page."
+        if not self.account.signed_in: return T("To change your loadout I need you to sign in with Bungie, on my page.")
         p = self.profile("200,204,206"); acts = p.get("characterActivities", {}).get("data") or {}; chars = p.get("characters", {}).get("data") or {}
         if not chars: raise LookupError("I can't see your Guardians.")
         char = max(chars, key=lambda c: (acts.get(c, {}).get("dateActivityStarted", ""), chars[c].get("dateLastPlayed", "")))
@@ -124,17 +125,17 @@ class Companion:
         words = {w: n for n, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)}; m = re.search(r"\b(\d{1,2}|" + "|".join(words) + r")\b", text.lower())
         want = next((x for x in named if x[1] and re.search(r"\b" + re.escape(x[1].lower()) + r"\b", text.lower())), None)
         if want is None and m: n = int(m[1]) if m[1].isdigit() else words[m[1]]; want = next((x for x in named if x[0] == n - 1), None)
-        if want is None: return "I know these loadouts: %s." % spoken_list(["number %d%s" % (i + 1, ", " + n if n else "") for i, n in named]) if named else "You have no saved loadouts on this Guardian."
+        if want is None: return T("I know these loadouts: {0}.", spoken_list([T("number {0}, {1}", i + 1, n) if n else T("number {0}", i + 1) for i, n in named])) if named else T("You have no saved loadouts on this Guardian.")
         try: self.api.ask("/Destiny2/Actions/Loadouts/EquipLoadout/", {"loadoutIndex": want[0], "characterId": char, "membershipType": self.me()[0]}, fresh=True)
         except OSError as e:
-            return "Bungie won't let me do that here. It works in orbit, in the Tower, or before you start the game." if acts.get(char, {}).get("currentActivityHash") not in (None, 0, ORBIT) else "That did not work. " + (str(e) if str(e).startswith("Bungie") else "Bungie did not answer") + "."
-        return "Loadout %d%s is on. Looking sharp." % (want[0] + 1, ", %s," % want[1] if want[1] else "")
+            return T("Bungie won't let me do that here. It works in orbit, in the Tower, or before you start the game.") if acts.get(char, {}).get("currentActivityHash") not in (None, 0, ORBIT) else T("That did not work.") + " " + T((str(e) if str(e).startswith("Bungie") else "Bungie did not answer") + ".")
+        return T("Loadout {0}, {1}, is on. Looking sharp.", want[0] + 1, want[1]) if want[1] else T("Loadout {0} is on. Looking sharp.", want[0] + 1)
     def answer(self, q):
         """The answer, or None when the question is not about the running game."""
         q = q.lower()
         if re.search(r"\bloadouts?\b", q): return self.loadout(q)
         if re.search(r"\b(who|friends?|anyone|anybody)\b.*\b(online|playing|around|friends)\b", q):
             f = self.friends()
-            return "To see your friends I need you to sign in with Bungie, on my page." if f is None else "Nobody is online. Just you and me, Guardian." if not f else "%s online: %s." % (plural(len(f), "friend").capitalize() + (" is" if len(f) == 1 else " are"), spoken_list(f[:6]))
-        if re.search(r"\b(where am i|what am i (doing|playing))\b", q): return "We're in %s." % self.name.lower() if self.name == "Orbit" else "We're in %s." % self.name if self.name else "I don't see you in the game right now."
+            return T("To see your friends I need you to sign in with Bungie, on my page.") if f is None else T("Nobody is online. Just you and me, Guardian.") if not f else T("1 friend is online: {0}." if len(f) == 1 else "{1} friends are online: {0}.", spoken_list(f[:6]), len(f))
+        if re.search(r"\b(where am i|what am i (doing|playing))\b", q): return T("We're in orbit.") if self.name == "Orbit" else T("We're in {0}.", self.name) if self.name else T("I don't see you in the game right now.")
         return None

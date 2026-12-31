@@ -6,21 +6,25 @@ import argparse, hmac, http.server, ipaddress, json, os, secrets, socket, socket
 from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 FROZEN = getattr(sys, "frozen", False); DATA = getattr(sys, "_MEIPASS", HERE)     # the page and icon live here when frozen into the companion
-import claudelink, discover
+import assistants, claudelink, discover
 from assistant import Assistant
 from companion import Account, Companion, scene
+from chatter import OFTEN, Chatter
 from desk import Desk
-from destiny import UNKNOWN, Destiny, NoKey, spoken_list
+from destiny import UNKNOWN, Destiny, NoKey
+from tongue import spoken_list
 from gamesound import SoundLights
 from ghostclient import Ghost
 from twitch import Twitch
-from voice import STYLES, Voice, package
-SWITCHES = ("speak_up", "follow_game", "game_lights", "pc_sound", "twitch_chat", "light_sound")
+import journal, tongue
+from tongue import LANGS, T
+from voice import STYLES, Voice, levels, package
+SWITCHES = ("speak_up", "follow_game", "game_lights", "pc_sound", "twitch_chat", "light_sound", "claude_lights")
 SETUP = ("bungie_key", "bungie_name", "bungie_client", "bungie_secret", "ha_url", "ha_token", "ha_agent", "twitch")
 
 class Config(dict):
     def __init__(self, path):
-        self.path = path; super().__init__(ghost="", light_sound=False, port=8750, code="", bungie_key="", bungie_name="", style="ghost", voices={}, speak_up=False, quiet=[22, 8],
+        self.path = path; super().__init__(ghost="", light_sound=False, port=8750, code="", bungie_key="", bungie_name="", style="ghost", gender="male", lang="en", voices={}, speak_up=False, chatter="some", claude_lights=True, quiet=[22, 8],
                          follow_game=False, game_lights=True, pc_sound=False, twitch="", twitch_chat=True, bungie_client="", bungie_secret="", bungie_pass={}, ha_url="", ha_token="", ha_agent="", reminders=[], raid_nights=[]); self.lock = threading.RLock()
         if os.path.exists(path): self.update(json.load(open(path, encoding="utf-8"))); self.pop("serial", None)      # older versions could also use a cable
         if not self["code"]: self["code"] = secrets.token_urlsafe(9)
@@ -31,15 +35,18 @@ class Config(dict):
 
 class Ghostlight:
     def __init__(self, config, connect=Ghost, voice=None, exe=None):
+        journal.knows(config); self.why = ""
         self.c, self.connect, self.ghost, self.sounds, self.lock, self.stop, self.exe = config, connect, None, {}, threading.Lock(), False, exe
-        self.voice, self.said = voice or Voice(config["style"], config["voices"]), ""; self.destiny = Destiny(config["bungie_key"], config["bungie_name"])
-        self.account = Account(config, config.save); self.destiny.api.token = self.account.token; self.companion = Companion(self.destiny.api, self.account); self.desk = Desk(config, config.save); self.claude = claudelink.ClaudeLink(); self.assistant = Assistant(config)
+        self.voice, self.said = voice or Voice(config["style"], config["voices"], config["gender"]), ""; tongue.usual["lang"] = config["lang"] if config["lang"] in LANGS else "en"; self.destiny = Destiny(config["bungie_key"], config["bungie_name"])
+        self.account = Account(config, config.save); self.destiny.api.token = self.account.token; self.companion = Companion(self.destiny.api, self.account); self.desk = Desk(config, config.save); self.chatter = Chatter(config); self.claude = claudelink.ClaudeLink(); self.assistant = Assistant(config)
         self.sound = SoundLights(lambda: self.ghost, lambda: self.wish is None and self.painted is None); self.wish = self.painted = self.base = None; self.twitch = None; self.problem = ""; self.queue, self.more = [], threading.Condition(); self.speaker = None
-        self.now = lambda: datetime.now().astimezone(); self._gen = 0        # bumps whenever the address is set by hand
+        self.now = lambda: datetime.now().astimezone(); self._looked = (-1e9, []); self.live = threading.Condition(); self._next = self._voice = None; self._turn = 0; self._gen = 0        # bumps whenever the address is set by hand
         self._seen = 0.0; self._last = {"version": None, "lights": {}, "player": {}}   # hold "connected" over a brief drop on a weak link
     def _try(self, target):
-        try: self.ghost = self.connect(target); print("Connected to the Ghost, version %s." % self.ghost.info["version"]); return True
-        except OSError: self.ghost = None; return False
+        try: self.ghost = self.connect(target); print("Connected to the Ghost, version %s." % self.ghost.info["version"]); self.why = ""; return True
+        except OSError as e:
+            if self.why != repr(e): self.why = repr(e); print("The Ghost at %s does not answer: %s" % (target, repr(e)[:200]))      # once, not every three seconds
+            self.ghost = None; return False
     def _is_ghost(self, g):
         """True when the device we reached calls itself a Ghost, so a stray ESPHome device on the network is not adopted."""
         getattr(g, "wait", lambda *a, **k: None)(lambda: getattr(g, "info", None), 2)   # its description arrives just after the handshake
@@ -51,6 +58,7 @@ class Ghostlight:
             try:
                 g = self.ghost
                 if g is None or g.closed:
+                    if g is not None: print("Lost the connection to the Ghost.")
                     self.ghost = None
                     want, gen = self.c["ghost"], self._gen      # the saved address is usually right; try it first
                     if want and self._try(want):
@@ -66,7 +74,8 @@ class Ghostlight:
                             elif self.ghost:
                                 self.ghost.close(); self.ghost = None                            # a hand-set address wins
                             break
-            except Exception:                                       # a background program must never let this thread die
+            except Exception as e:                                  # a background program must never let this thread die
+                print("Problem while connecting:", repr(e)[:300])
                 self.ghost = None
             time.sleep(3)
     def need(self):
@@ -84,13 +93,28 @@ class Ghostlight:
         try: s.connect((toward, 9)); return s.getsockname()[0]
         except OSError: return socket.gethostbyname(socket.gethostname())
         finally: s.close()
-    def say(self, text, chime=False):
-        g = self.need(); clip = self.voice.say(text, chime); name = secrets.token_urlsafe(16)
+    def say(self, text, chime=False, lang=None):
+        """lang: when we know it. Otherwise the text itself tells, and in doubt it is the language of the app."""
+        g = self.need(); clip = self.voice.say(text, chime, lang or tongue.language(text, tongue.now_in())); name = secrets.token_urlsafe(16)
         data, ext, ctype = package(clip) if self.c["light_sound"] else (clip, "wav", "audio/wav")
         with self.lock:
             self.sounds[name] = (data, ctype)
             while len(self.sounds) > 12: self.sounds.pop(next(iter(self.sounds)))
+        with self.live: self._next = (time.monotonic(), levels(clip)); g.changed = lambda: self._heard(g)
         g.say("http://%s:%d/sound/%s.%s" % (self._my_ip(), self.c["port"], name, ext)); self.said = text
+    def _heard(self, g):
+        """The Ghost began or stopped to speak: the picture in the page follows."""
+        with self.live:
+            now = time.monotonic(); on = g.player.get("state") == 4
+            if on and not self._voice and self._next and now - self._next[0] < 20: self._voice = (now, self._next[1]); self._next = None
+            elif not on and self._voice: self._voice = None
+            else: return
+            self._turn += 1; self.live.notify_all()
+    def speaking(self, turn, wait=15):
+        """Waits until its voice begins or ends, so the picture starts together with the sound."""
+        with self.live:
+            self.live.wait_for(lambda: self._turn != turn or self.stop, wait); v = self._voice
+            return {"turn": self._turn, "levels": v and v[1], "at": v and round(time.monotonic() - v[0], 3)}
     def tell(self, text, minutes=5):
         """Says it when the Ghost is free: lines wait for each other, and for a Ghost that is away for a moment."""
         with self.more:
@@ -126,10 +150,15 @@ class Ghostlight:
     def lights_wanted(self, now):
         left = self.desk.left(now)
         if left is not None: return {"Outer lights": (max(.05, round(left * 20) / 20), "None"), "Inner light": (.3, "None"), "Red light": (0, "None")}
-        c = self.claude.show()
+        c = self.claude.show() if self.c["claude_lights"] else None
         if c == "waiting" or c and not self.sound.on and not (self.c["follow_game"] and self.c["game_lights"] and self.companion.show): return dict(zip(("Outer lights", "Inner light", "Red light"), claudelink.LIGHTS[c]))
         if self.sound.on or not (self.c["follow_game"] and self.c["game_lights"]) or not self.companion.show: return None
         return dict(zip(("Outer lights", "Inner light", "Red light"), scene(self.companion.show)))
+    def choose(self, g, name, on, b, effect):
+        """The owner sets a light. If Claude, a game or the sound borrows it right now, this is what it goes back to."""
+        for kept in (self.base, self.sound.before):
+            if kept and name in kept: x = kept[name]; kept[name] = (on, x[1] if b is None else b, effect or x[2])
+        g.light(name, on, b, effect)
     def paint(self):
         """Shows the focus timer or the game on the lights, and puts them back afterwards. The sound lights wait meanwhile."""
         g = self.ghost; self.wish = want = self.lights_wanted(self.now())
@@ -138,9 +167,9 @@ class Ghostlight:
         if want and self.base is None: self.base = {n: (l.get("on"), l.get("brightness"), l.get("effect")) for n, l in g.lights.items()}
         if want:
             for n, (b, e) in want.items():
-                if n in g.lights: g.light(n, b > 0, max(b, .05), e)
+                if n in g.lights: g.light(n, b > 0, max(b, .05), e, borrow=True)
         elif self.base:
-            for n, (on, b, e) in self.base.items(): g.light(n, bool(on), b or 1.0, e or "None")
+            for n, (on, b, e) in self.base.items(): g.light(n, bool(on), b or 1.0, e or "None", borrow=True)
             self.base = None; time.sleep(.3)                             # the Ghost confirms before anybody else looks at the lights
         self.painted = want
     def tick(self):
@@ -155,23 +184,31 @@ class Ghostlight:
                 if r:
                     try: f = self.companion.friends()
                     except Exception: f = None
-                    self.tell(("Raid night, Guardian. We leave in thirty minutes." if r == "soon" else "It's time. The raid is waiting.") + (" %s already online." % (spoken_list(f[:6]) + (" is" if len(f) == 1 else " are")) if f else ""))
+                    self.tell(T("Raid night, Guardian. We leave in thirty minutes." if r == "soon" else "It's time. The raid is waiting.") + (" " + T("{0} is already online." if len(f) == 1 else "{0} are already online.", spoken_list(f[:6])) if f else ""))
+                line = self.chatter.tick(now, lambda: self.free(now))
+                if line: self.tell(line, 1)
                 self.paint()
             except (OSError, KeyError, StopIteration) as e: print("Problem:", repr(e)[:200])
             before = now
+    def free(self, now):
+        """Would a little story bother nobody right now?"""
+        g = self.ghost
+        return bool(g and not g.closed and not self.queue and not self.quiet_now(now) and g.player.get("state") in (None, 1) and not g.player.get("muted") and self.desk.left(now) is None
+                    and self.claude.show() != "waiting" and not self.sound.busy)
     def listen(self):
         """Joins or leaves the Twitch channel in the settings."""
         if self.twitch: self.twitch.stop(); self.twitch = None
         if self.c["twitch"]: self.twitch = Twitch(self.c["twitch"], self.tell, self.c["twitch_chat"]); self.twitch.start()
-    def answer(self, q):
-        a = self.desk.answer(q, self.now())
+    def answer(self, asked):
+        q = tongue.understand(tongue.now_in(), asked); a = self.desk.answer(q, self.now())
         if a: return a
+        if __import__("re").search(r"\btell me (?:something|more|a (?:story|joke)|about (?:yourself|your life))\b|\ba (?:joke|story)\b", q.lower()): return self.chatter.line()
         if self.c["bungie_key"]:
             try: a = self.companion.answer(q)
-            except LookupError as e: a = str(e) if " " in str(e) else "Bungie's answer made no sense to me."
-            except (OSError, ValueError, TypeError) as e: a = str(e) + "." if str(e).startswith("Bungie") else "I can't reach Bungie right now."
+            except LookupError as e: a = T(str(e) if " " in str(e) else "Bungie's answer made no sense to me.")
+            except (OSError, ValueError, TypeError) as e: a = T(str(e) + "." if str(e).startswith("Bungie") else "I can't reach Bungie right now.")
             if a: return a
-        a = self.destiny.answer(q); return self.assistant.answer(q) if a.startswith(UNKNOWN) and self.assistant.ready else a
+        a = self.destiny.answer(q); return self.assistant.answer(asked) if a.startswith(T(UNKNOWN)) and self.assistant.ready else a
     def quiet_now(self, now): a, b = self.c["quiet"]; h = now.astimezone().hour; return (a <= h or h < b) if a > b else a <= h < b
     def watch(self, clock=lambda: datetime.now(timezone.utc), pause=20):
         before = clock()
@@ -194,24 +231,49 @@ class Ghostlight:
         last = self._last if on else {"version": None, "lights": {}, "player": {}}
         return {"connected": on, "version": (g.info.get("version") if live else last["version"]) if on else None,
                 "lights": (g.lights if live else last["lights"]) if on else {}, "player": (g.player if live else last["player"]) if on else {}, "said": self.said,
-                "speak_up": self.c["speak_up"], "bungie": bool(self.c["bungie_key"]), "style": self.voice.style, "styles": list(STYLES),
+                "speak_up": self.c["speak_up"], "bungie": bool(self.c["bungie_key"]), "style": self.voice.style, "styles": list(STYLES), "gender": self.voice.gender, "chatter": self.c["chatter"], "lang": self.c["lang"], "speaks": self.voice.speaks(),
                 **{k: self.c[k] for k in SWITCHES}, "set": [k for k in SETUP if self.c[k]], "bungie_name": self.c["bungie_name"], "twitch": self.c["twitch"], "twitch_joined": bool(self.twitch and self.twitch.joined),
                 "focus": f and {"left": max(0, int((f["end"] - self.now()).total_seconds())), "rest": f["rest"]}, "reminders": sorted(self.c["reminders"], key=lambda r: r["at"]), "raid_nights": self.c["raid_nights"],
                 "game": {"where": c.name, "kind": c.show, "problem": self.problem, "behind": c.lag, "signed_in": self.account.signed_in}, "sound_problem": self.sound.problem,
-                "claude": {**claudelink.status(), "show": self.claude.show(), "plan": self.claude.progress()},
+                "claude": self.watched(),
                 "on_pc": self.exe and {"autostart": __import__("onpc").autostart_on(self.exe), "ghost": self.c["ghost"], "light_sound": self.c["light_sound"], **({"link": self.phone_link(), "pid": os.getpid()} if here else {})}}
+    def watched(self):
+        """The assistants on this PC, and what the one that matters most is doing."""
+        if time.monotonic() - self._looked[0] > 4: c = claudelink.status(); self._looked = (time.monotonic(), [{"id": "claude", "name": "Claude", **c}] + assistants.status())      # not from the disk every second
+        l = self._looked[1]
+        return {"here": any(x["here"] for x in l), "on": any(x["on"] for x in l), "all": l, "show": self.claude.show(), "who": self.claude.who(), "plan": self.claude.progress()}
     def do(self, what, a, here=True):
+        what, _, query = what.partition("?")
+        if what.startswith("ai/"):                                  # another assistant on this PC reports
+            who = what[3:]; e = here and who in assistants.ALL and assistants.translate(who, a, query.partition("event=")[2])
+            line = e and self.claude.event(e, assistants.ALL[who][0])
+            if line and not self.quiet_now(self.now()): self.tell(line, 2)
+            return {}
+        if what == "assistant" and a["id"] != "claude":
+            if not here: raise ValueError("Assistants can only be connected on the PC that runs Ghostlight.")
+            name = assistants.ALL[a["id"]][0]; self._looked = (-1e9, [])
+            if a["on"]: assistants.connect(a["id"], self.c["port"]); self.tell(T("I'm listening to {0} now, Guardian. I'll tell you when it needs you.", name), 1)
+            else: assistants.disconnect(a["id"])
+            return {}
+        if what == "assistant": what = "claude"; a = {"on": a["on"]}
         if what == "say": self.say(str(a["text"]), bool(a.get("chime"))); return {"said": self.said}
         if what == "ask":
-            answer = self.answer(str(a["text"])[:300]); r = {"answer": answer, "spoken": True}
-            try: self.say(answer)
+            lang = a["lang"] if a.get("lang") in LANGS else tongue.now_in()
+            with tongue.use(lang): answer = self.answer(str(a["text"])[:300])
+            r = {"answer": answer, "spoken": True}
+            try: self.say(answer, lang=lang)
             except ConnectionError: r["spoken"] = False
             return r
         if what == "light":
             g = self.need(); b = a.get("brightness")
             if a["name"] not in g.lights: raise ValueError("There is no such light.")
             if a.get("effect") is not None and a["effect"] not in ["None"] + g.lights[a["name"]]["effects"]: raise ValueError("There is no such effect.")
-            g.light(a["name"], bool(a.get("on", True)), None if b is None else min(1.0, max(0.0, float(b))), a.get("effect")); return {}
+            b = None if b is None else min(1.0, max(0.0, float(b))); self.choose(g, a["name"], bool(a.get("on", True)), b, a.get("effect")); return {}
+        if what == "auto":                                          # all three lights by themselves, or a plain steady eye
+            g = self.need()
+            if not all("Auto" in l["effects"] for l in g.lights.values()): raise ValueError("Your Ghost needs an update for this. Open the Ghostlight app and choose Update my Ghost.")
+            for n in g.lights: self.choose(g, n, bool(a["on"]) or n == "Inner light", 1.0 if a["on"] else .5, "Auto" if a["on"] else "None")
+            return {}
         if what == "volume": self.need().volume(min(1.0, max(0.0, float(a["level"])))); return {}
         if what == "stop": self.need().command("stop"); return {}
         if what == "mute": self.need().command("mute" if a["on"] else "unmute"); return {}
@@ -222,7 +284,20 @@ class Ghostlight:
             if "twitch_chat" in a and self.twitch: self.twitch.chat = self.c["twitch_chat"]
             if "raid_nights" in a: self.c["raid_nights"] = [{"day": str(r["day"])[:9], "time": time.strftime("%H:%M", time.strptime(str(r["time"]), "%H:%M"))} for r in a["raid_nights"][:7]]
             if a.get("style") in STYLES: self.c["style"] = self.voice.style = a["style"]
+            if a.get("chatter") in OFTEN: self.c["chatter"] = a["chatter"]
+            if a.get("gender") in ("male", "female"): self.c["gender"] = self.voice.gender = a["gender"]
+            if here and a.get("lang") in LANGS: self.c["lang"] = tongue.usual["lang"] = a["lang"]
             self.c.save(); return {}
+        if what == "report":
+            if not here: raise ValueError("That can only be done on the PC that runs Ghostlight.")
+            import onpc
+            text = journal.report(self, onpc.data_dir()); p = journal.save(text)
+            if os.name == "nt" and a.get("show", True): __import__("subprocess").Popen('explorer.exe /select,"%s"' % p)
+            return {"file": os.path.basename(p), "text": text, "issues": journal.ISSUES}
+        if what == "chatter": self.tell(self.chatter.line(self.now()), 1); return {}
+        if what == "voices":                                        # Windows' own page for adding a voice
+            if not here or os.name != "nt": raise ValueError("That can only be done on the PC that runs Ghostlight.")
+            os.startfile("ms-settings:speech"); return {}
         if what == "focus":
             r = self.desk.start_focus(self.now(), int(a["minutes"])) if a.get("minutes") else self.desk.stop_focus(); self.tell(r); return {"answer": r}
         if what == "claude":
@@ -231,7 +306,8 @@ class Ghostlight:
                 if line and not self.quiet_now(self.now()): self.tell(line, 2)
                 return {}
             if not here: raise ValueError("Claude can only be connected on the PC that runs Ghostlight.")
-            if a.get("on"): claudelink.connect(self.c["port"]); self.tell("I'm listening to Claude now, Guardian. I'll tell you when it needs you.", 1)
+            self._looked = (-1e9, [])
+            if a.get("on"): claudelink.connect(self.c["port"]); self.tell(T("I'm listening to {0} now, Guardian. I'll tell you when it needs you.", "Claude"), 1)
             else: claudelink.disconnect(); self.claude.forget()
             return {}
         if what == "forget": self.c["reminders"][:] = [r for r in self.c["reminders"] if r != a["reminder"]]; self.c.save(); return {}
@@ -293,6 +369,7 @@ def handler(app):
             if not self.allowed(): return self.reply(403, "Open the link that Ghostlight shows on your PC. It contains the code for this device.".encode(), "text/plain; charset=utf-8")
             if path == "/": return self.reply(200, page, "text/html; charset=utf-8")
             if path == "/api/state": return self.reply(200, app.state(ipaddress.ip_address(self.client_address[0]).is_loopback))
+            if path == "/api/live": t = self.path.partition("?")[2]; return self.reply(200, app.speaking(int(t) if t.isascii() and t.isdigit() and len(t) < 9 else -1))
             self.reply(404, {"error": "There is nothing here."})
         do_HEAD = do_GET
         def do_POST(self):
@@ -301,17 +378,22 @@ def handler(app):
             if not self.allowed() or self.headers.get("Content-Type", "").split(";")[0] != "application/json" or not self.path.startswith("/api/"): return self.reply(403, {"error": "Not allowed."})
             try:
                 n = int(self.headers.get("Content-Length", "0"))
-                if not 0 <= n <= (4_000_000 if self.path == "/api/claude" else 8192): return self.reply(413, {"error": "That is too long."})
+                if not 0 <= n <= (4_000_000 if self.path.startswith(("/api/claude", "/api/ai/")) else 8192): return self.reply(413, {"error": "That is too long."})
                 a = json.loads(self.rfile.read(n) or b"{}")
                 if not isinstance(a, dict): raise ValueError("That request makes no sense.")
-                self.reply(200, app.do(self.path[5:], a, ipaddress.ip_address(self.client_address[0]).is_loopback))
-            except ConnectionError as e: self.reply(503, {"error": str(e)})
+                began = time.monotonic(); r = app.do(self.path[5:], a, ipaddress.ip_address(self.client_address[0]).is_loopback)
+                if "hook_event_name" not in a and not self.path.startswith("/api/ai/"): print("Did: %s, %.1f s" % (self.path[5:], time.monotonic() - began))       # what kind of thing, never its words
+                self.reply(200, r)
+            except ConnectionError as e: print("Refused:", self.path[5:], "-", e); self.reply(503, {"error": str(e)})
             except KeyError as e: self.reply(400, {"error": "Missing: %s" % e})
             except LookupError: self.reply(404, {"error": "There is nothing here."})
-            except (ValueError, TypeError) as e: self.reply(400, {"error": str(e)})
-            except Exception as e: print("Problem:", repr(e)[:300]); self.reply(500, {"error": "Something went wrong on your PC. Try again."})
+            except (ValueError, TypeError) as e: print("Refused:", self.path[5:40], "-", str(e)[:200]); self.reply(400, {"error": str(e)})
+            except Exception as e: print("Problem:", __import__("traceback").format_exc()[-3000:]); self.reply(500, {"error": "Something went wrong on your PC. Try again."})
     return H
-class Server(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True; allow_reuse_address = os.name != "nt"
+class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True; allow_reuse_address = os.name != "nt"
+    def handle_error(self, request, address):
+        if not isinstance(sys.exc_info()[1], ConnectionError): super().handle_error(request, address)      # a page that was closed is no problem
 
 def serve(c, exe=None):
     """Starts the web page and the background workers, and returns the server to run. Binding fails if one is already up."""
