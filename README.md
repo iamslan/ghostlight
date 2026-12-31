@@ -33,6 +33,18 @@ PC: no account, no cloud, nothing to pay. [How it works](docs/assistants.md)
 
 It cannot hear you: like the original, it has no working microphone. You ask from your PC, your phone or Home Assistant.
 
+### Still your Ghost in Destiny
+
+The part it was sold for in 2017, finally working — long after the servers went dark.
+
+<img src="docs/pictures/destiny.jpg" alt="The Ghost and a phone: &quot;Is Xûr here?&quot; — &quot;Xûr is here. He leaves Tuesday at 6 PM.&quot;" width="100%">
+
+- **It follows your game**, on any console or PC, through Bungie's own service. It names the raid or strike you walk into, and afterwards tells you how it went: *"Victory. Twelve minutes, nine kills, not a single death."*
+- **It keeps the week for you**: the reset, when Xûr lands and leaves, the Nightfall, your power, the friends who are online, the rewards waiting at the Tower.
+- **It sets the scene**: calm blue in the Tower, red in a raid. Ask it to equip a loadout by name or number, hands free, before you drop in.
+
+The whole of it is in the [Destiny 2 guide](docs/destiny.md).
+
 <img src="docs/pictures/page.jpg" alt="The Ghostlight window: on the left the Ghost, moving like the real one; on the right what Claude is doing, questions, speech and volume" width="100%">
 
 The app runs quietly next to the clock. One click there gives you the volume and a quick message.

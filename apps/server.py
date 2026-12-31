@@ -16,15 +16,15 @@ from tongue import spoken_list
 from gamesound import SoundLights
 from ghostclient import Ghost
 from twitch import Twitch
-import journal, tongue
+import journal, tongue, updates
 from tongue import LANGS, T
 from voice import STYLES, Voice, levels, package
-SWITCHES = ("speak_up", "follow_game", "game_lights", "pc_sound", "twitch_chat", "light_sound", "claude_lights")
+SWITCHES = ("speak_up", "follow_game", "game_lights", "pc_sound", "twitch_chat", "light_sound", "claude_lights", "check_updates")
 SETUP = ("bungie_key", "bungie_name", "bungie_client", "bungie_secret", "ha_url", "ha_token", "ha_agent", "twitch")
 
 class Config(dict):
     def __init__(self, path):
-        self.path = path; super().__init__(ghost="", light_sound=False, port=8750, code="", bungie_key="", bungie_name="", style="ghost", gender="male", lang="en", voices={}, people={}, speak_up=False, chatter="some", claude_lights=True, quiet=[22, 8],
+        self.path = path; super().__init__(ghost="", light_sound=False, port=8750, code="", bungie_key="", bungie_name="", style="ghost", gender="male", lang="en", voices={}, people={}, speak_up=False, chatter="some", claude_lights=True, check_updates=True, quiet=[22, 8],
                          follow_game=False, game_lights=True, pc_sound=False, twitch="", twitch_chat=True, bungie_client="", bungie_secret="", bungie_pass={}, ha_url="", ha_token="", ha_agent="", reminders=[], raid_nights=[]); self.lock = threading.RLock()
         if os.path.exists(path): self.update(json.load(open(path, encoding="utf-8"))); self.pop("serial", None)      # older versions could also use a cable
         if not self["code"]: self["code"] = secrets.token_urlsafe(9)
@@ -42,6 +42,7 @@ class Ghostlight:
         self.sound = SoundLights(lambda: self.ghost, lambda: self.wish is None and self.painted is None); self.wish = self.painted = self.base = None; self.twitch = None; self.problem = ""; self.queue, self.more = [], threading.Condition(); self.speaker = None
         self.now = lambda: datetime.now().astimezone(); self._looked = (-1e9, []); self.fetch = {"part": None, "problem": ""}; self.live = threading.Condition(); self._next = self._voice = None; self._turn = 0; self._gen = 0        # bumps whenever the address is set by hand
         self._seen = 0.0; self._last = {"version": None, "lights": {}, "player": {}}   # hold "connected" over a brief drop on a weak link
+        self.updates = {"checked": False, "app": {"have": False}, "ghost": {"have": False}}; self._latest = None; self._checked_at = -1e9
     def _try(self, target):
         try: self.ghost = self.connect(target); print("Connected to the Ghost, version %s." % self.ghost.info["version"]); self.why = ""; return True
         except OSError as e:
@@ -221,6 +222,21 @@ class Ghostlight:
             if self.c["speak_up"] and not self.quiet_now(now) and (now - before).total_seconds() < 3600:      # after sleep mode, old news stays unsaid
                 for line in self.destiny.news(before, now): self.tell(line)
             before = now
+    def _check_updates(self, force=False):
+        """Look on GitHub for a newer Ghostlight, at most a few times a day. Quiet on any trouble, offline included."""
+        if not self.exe or not self.c.get("check_updates", True): return         # only the installed PC program, and only when wanted
+        now = time.monotonic()
+        if not force and now - self._checked_at < 6 * 3600: return
+        self._checked_at = now
+        info = updates.latest()
+        self._latest = info
+        self.updates = updates.state(journal.VERSION, self._last.get("version"), info)
+    def updates_loop(self, pause=1800):
+        time.sleep(20)                                                           # let the first Ghost contact settle, so we know its version
+        while not self.stop:
+            try: self._check_updates()
+            except Exception: pass
+            time.sleep(pause)
     def phone_link(self):
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try: s.connect(("10.255.255.255", 1)); ip = s.getsockname()[0]       # the PC's own address on the home network
@@ -239,7 +255,7 @@ class Ghostlight:
                 **{k: self.c[k] for k in SWITCHES}, "set": [k for k in SETUP if self.c[k]], "bungie_name": self.c["bungie_name"], "twitch": self.c["twitch"], "twitch_joined": bool(self.twitch and self.twitch.joined),
                 "focus": f and {"left": max(0, int((f["end"] - self.now()).total_seconds())), "rest": f["rest"]}, "reminders": sorted(self.c["reminders"], key=lambda r: r["at"]), "raid_nights": self.c["raid_nights"],
                 "game": {"where": c.name, "kind": c.show, "problem": self.problem, "behind": c.lag, "signed_in": self.account.signed_in}, "sound_problem": self.sound.problem,
-                "claude": self.watched(),
+                "claude": self.watched(), "app_version": journal.VERSION, "update": self.updates if self.exe else None,
                 "on_pc": self.exe and {"autostart": __import__("onpc").autostart_on(self.exe), "ghost": self.c["ghost"], "light_sound": self.c["light_sound"], **({"link": self.phone_link(), "pid": os.getpid()} if here else {})}}
     def watched(self):
         """The assistants on this PC, and what the one that matters most is doing."""
@@ -293,6 +309,7 @@ class Ghostlight:
                 if a.get("person") in l: self.voice.people[k] = a["person"]; self.c["people"] = dict(self.voice.people)
             if a.get("gender") in ("male", "female"): self.c["gender"] = self.voice.gender = a["gender"]
             if here and a.get("lang") in LANGS: self.c["lang"] = tongue.usual["lang"] = a["lang"]
+            if "check_updates" in a and self.c["check_updates"]: threading.Thread(target=self._check_updates, args=(True,), daemon=True).start()
             self.c.save(); return {}
         if what == "report":
             if not here: raise ValueError("That can only be done on the PC that runs Ghostlight.")
@@ -329,6 +346,22 @@ class Ghostlight:
             g = self.ghost; self.ghost = None
             if g: g.close()                                                                   # reconnect to the new address at once
             return {}
+        if what == "update":
+            if not here or not self.exe: raise ValueError("Updates can only be installed on the PC that runs Ghostlight.")
+            which = a.get("what")
+            if which == "check":                                     # look again right now, then report what we have
+                self._check_updates(force=True); return self.updates
+            if which in ("app", "ghost"):
+                if not self._latest: raise ValueError("There is no update to install.")
+                import onpc
+                paths = updates.stage(self._latest, onpc.data_dir())
+                if not paths["updater"]: raise ValueError("This release has no Windows installer.")
+                flag = "--update-app" if which == "app" else "--update-ghost"
+                __import__("subprocess").Popen([paths["updater"], flag], close_fds=True)
+                if which == "app":                                   # the installer will replace this program's folder: step aside so its files are free
+                    threading.Thread(target=lambda: (time.sleep(1.2), os._exit(0)), daemon=True).start()
+                return {"started": True}
+            raise ValueError("unknown update")
         if what in ("autostart", "quit"):
             if not here or not self.exe: raise ValueError("That can only be done on the PC that runs Ghostlight.")
             import onpc
@@ -408,7 +441,7 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
 def serve(c, exe=None):
     """Starts the web page and the background workers, and returns the server to run. Binding fails if one is already up."""
     app = Ghostlight(c, exe=exe); s = Server(("0.0.0.0", c["port"]), handler(app))
-    for t in (app.keep_connected, app.watch, app.tick, app.follow): threading.Thread(target=t, daemon=True).start()
+    for t in (app.keep_connected, app.watch, app.tick, app.follow, app.updates_loop): threading.Thread(target=t, daemon=True).start()
     app.listen()
     if c["pc_sound"]: app.sound.start()
     where = "On your phone:         http://%s:%d/?code=%s" % (socket.gethostbyname(socket.gethostname()), c["port"], c["code"])

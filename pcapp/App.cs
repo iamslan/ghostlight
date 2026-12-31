@@ -16,21 +16,21 @@ public class App : Window {
 
     readonly IPc pc; readonly Demo demo; readonly string shots; readonly Keys keys; readonly Border stage = new Border { Background = Paper }; readonly Image[] lamps = new Image[3];
     readonly GradientStop top = new GradientStop(Colors.White, 0), bottom = new GradientStop(Colors.White, 1); readonly string lookFile; bool ownTheme; Button langButton, themeButton;
-    UpdateServer server; bool busyWithGhost, closing, changed; CancellationTokenSource stop = new CancellationTokenSource(); int shot;
+    UpdateServer server; bool busyWithGhost, closing, changed; CancellationTokenSource stop = new CancellationTokenSource(); int shot; readonly string auto;
 
     [STAThread] public static int Main(string[] a) {
         if (a.Length == 3 && a[0] == "--helper") return Helper.Run(int.Parse(a[1]), a[2]);
         if (a.Length == 1 && a[0] == "--restore") { try { Helper.Off(); } catch (Exception) { return 1; } return 0; }
         Lang.Load(Encoding.UTF8.GetString(Asset("texts.txt"))); Lang.Now = Lang.Usual(); bool first; using (new Mutex(true, "Local\\GhostlightApp" + string.Concat(a).Replace("\\", ""), out first)) {
             if (!first) { MessageBox.Show(Lang.T("Ghostlight is already open."), "Ghostlight"); return 0; }
-            var app = new Application(); var w = new App(a.Contains("--demo"), a.Length >= 3 && a[1] == "--shots" ? a[2] : null, a.Length == 5 ? a[3] : null, a.Length == 5 ? a[4] : null);
+            var app = new Application(); var w = new App(a.Contains("--demo"), a.Length >= 3 && a[1] == "--shots" ? a[2] : null, a.Length == 5 ? a[3] : null, a.Length == 5 ? a[4] : null, a.Contains("--update-app") ? "app" : a.Contains("--update-ghost") ? "ghost" : null);
             if (w.shots == null && !a.Contains("--demo")) { Log.Open("install-log.txt"); Log.Write("---- Installer starts, firmware " + Encoding.ASCII.GetString(Asset("version.txt")).Trim() + ", Windows " + Environment.OSVersion.Version); AppDomain.CurrentDomain.UnhandledException += (s, e) => Log.Write("Crash", (Exception)e.ExceptionObject); }
             app.DispatcherUnhandledException += (s, e) => { e.Handled = true; Log.Write("Unexpected", e.Exception); if (w.shots != null) { File.WriteAllText(Path.Combine(w.shots, "error.txt"), e.Exception.ToString()); Environment.Exit(1); } MessageBox.Show(Lang.F("Something unexpected happened: {0}\n\nIf the Ghost is updating, leave it plugged in.", e.Exception.Message).ToString(), "Ghostlight"); };
             return app.Run(w);
         }
     }
-    App(bool pretend, string shotsDir, string lang, string theme) {
-        shots = shotsDir; demo = pretend ? new Demo() : null; pc = pretend ? (IPc)demo : new RealPc();
+    App(bool pretend, string shotsDir, string lang, string theme, string autoDo = null) {
+        auto = autoDo; shots = shotsDir; demo = pretend ? new Demo() : null; pc = pretend ? (IPc)demo : new RealPc();
         keys = new Keys(pretend ? Path.Combine(Path.GetTempPath(), "ghostlight-demo-" + Guid.NewGuid().ToString("N"), "ghosts.txt") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Ghostlight", "ghosts.txt"));
         lookFile = pretend ? null : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Ghostlight", "look.txt"); try { if (lookFile != null && File.Exists(lookFile)) { var l = File.ReadAllText(lookFile).Split(' '); lang = l[0]; theme = l[1]; } } catch (Exception) { }
         if (Lang.Codes.Contains(lang ?? "")) Lang.Now = lang; ownTheme = theme == "dark" || theme == "light"; dark = ownTheme ? theme == "dark" : WindowsIsDark();
@@ -134,6 +134,10 @@ public class App : Window {
     // --- the start page
     async Task Main() {
         if (demo == null && (RealPc.HotspotLeft || Helper.Redirected())) await Leftovers();
+        if (auto != null) {                                               // launched by the PC program to update itself or the Ghost: do the one thing, then close
+            try { if (auto == "app") await RunOnPc(); else await Upload(); } catch (OperationCanceledException) { } catch (Exception x) { if (shots == null) MessageBox.Show(this, x.Message, "Ghostlight"); }
+            Close(); return;
+        }
         while (true) {
             Lights(0, 1, 0); bool known = keys.All().Count > 0;
             const string open = "Open Ghostlight on this PC", update = "Update my Ghost", wifi = "Give it another Wi-Fi", has = "My Ghost already has Ghostlight";

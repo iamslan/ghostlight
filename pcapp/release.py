@@ -2,12 +2,18 @@
 
   python pcapp/build.py                 # makes build/Ghostlight.exe
   python pcapp/companion_build.py       # makes build/GhostlightCompanion/
-  python pcapp/release.py               # zips both into build/Ghostlight-<version>-windows.zip
+  python pcapp/release.py               # zips both into build/Ghostlight-<version>-windows.zip + manifest.json
+  python pcapp/release.py --build       # run both builds first
+  python pcapp/release.py --publish      # also create the GitHub release (a DRAFT) and upload the zip + manifest
+  python pcapp/release.py --publish --live   # publish it for real: the self-update then offers it
 
-Pass --build to run both builds first. The zip carries ffmpeg (a third party), so it is kept out of git and
-stays a draft release until the ffmpeg licence question is settled (see "Third-party notices.txt" it writes)."""
-import os, re, shutil, subprocess, sys, zipfile
+manifest.json carries the version and the sha256 of the zip; the PC program reads it to check the download it
+fetches (apps/updates.py). The self-update only ever offers a published, non-draft release, so nothing updates
+until the release is live. The zip carries ffmpeg (a third party), so settle the ffmpeg licence before --live
+(see "Third-party notices.txt" it writes)."""
+import hashlib, json, os, re, shutil, subprocess, sys, zipfile
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(H)
+REPO = "iamslan/ghostlight"
 O = os.path.join(H, "build")
 EXE = os.path.join(O, "Ghostlight.exe")
 COMPANION = os.path.join(O, "GhostlightCompanion")
@@ -55,7 +61,7 @@ def tree_size(p):
     if os.path.isfile(p): return os.path.getsize(p)
     return sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(p) for f in fs)
 
-def main(build=False):
+def main(build=False, publish=False, live=False):
     if build:
         subprocess.run([sys.executable, os.path.join(H, "build.py")], check=True)
         subprocess.run([sys.executable, os.path.join(H, "companion_build.py")], check=True)
@@ -84,7 +90,50 @@ def main(build=False):
                 full = os.path.join(dp, f)
                 z.write(full, os.path.relpath(full, base))      # keep the Ghostlight-<version>/ top folder
     print("%s  (%d MB, from %d MB of files)" % (zip_path, os.path.getsize(zip_path) // 1048576, tree_size(stage) // 1048576))
-    print("A draft release: it carries ffmpeg. Settle the licence before sharing it in public.")
+
+    # manifest.json sits next to the zip on the Releases page. The PC program reads it to check the download it fetches
+    # (apps/updates.py), so the sha256 keys must be the asset file names exactly.
+    bin_path = os.path.join(O, "ghost.bin")
+    man = {"version": v, "sha256": {os.path.basename(zip_path): digest(zip_path)}}
+    if os.path.exists(bin_path): man["sha256"]["ghost.bin"] = digest(bin_path)
+    man_path = os.path.join(O, "manifest.json")
+    open(man_path, "w", encoding="utf-8").write(json.dumps(man, indent=1))
+    print("%s  (version %s, sha256 of the zip for the self-update check)" % (man_path, v))
+
+    if publish:
+        publish_release(v, zip_path, man_path, live)
+    else:
+        print("A draft until you settle the ffmpeg licence (see \"Third-party notices.txt\"). To put it on GitHub: "
+              "python pcapp/release.py --publish   (adds --live to make it the one the self-update offers).")
+
+def digest(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""): h.update(chunk)
+    return h.hexdigest()
+
+def notes(v):
+    f = os.path.join(H, "RELEASE_NOTES.md")
+    if os.path.exists(f): return open(f, encoding="utf-8").read().strip()
+    return "Ghostlight %s for Windows.\n\nDownload the zip, open Ghostlight.exe and follow the pages." % v
+
+def publish_release(v, zip_path, man_path, live):
+    """Create (or update) the GitHub release for this version and upload the zip and manifest. Needs the gh CLI, signed in.
+
+    A draft by default: the self-update only ever offers a published, non-draft release, so nothing updates until you
+    promote it in GitHub (or pass --live). The ffmpeg licence should be settled first: the zip carries ffmpeg."""
+    tag = "v" + v
+    exists = subprocess.run(["gh", "release", "view", tag, "--repo", REPO], capture_output=True).returncode == 0
+    if exists:
+        subprocess.run(["gh", "release", "upload", tag, zip_path, man_path, "--repo", REPO, "--clobber"], check=True)
+        print("Updated the assets on %s." % tag)
+    else:
+        cmd = ["gh", "release", "create", tag, zip_path, man_path, "--repo", REPO, "--title", "Ghostlight " + v, "--notes", notes(v)]
+        if not live: cmd.append("--draft")
+        subprocess.run(cmd, check=True)
+        print("%s release %s on GitHub, with the zip and manifest." % ("Published" if live else "Drafted", tag))
+    if not live: print("It is a draft: the self-update will not offer it until you publish it in GitHub.")
 
 if __name__ == "__main__":
-    main(build="--build" in sys.argv[1:])
+    args = sys.argv[1:]
+    main(build="--build" in args, publish="--publish" in args, live="--live" in args)

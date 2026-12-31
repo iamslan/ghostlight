@@ -171,6 +171,14 @@ sealed class App : Application {
     public void Speak(string lang) {
         Lang.Now = lang; var m = new Forms.ContextMenuStrip(); m.Items.Add(new Forms.ToolStripMenuItem(Lang.T("Open Ghostlight"), null, (s, e) => Open()) { Font = new Draw.Font(m.Font, Draw.FontStyle.Bold) }); m.Items.Add(Lang.T("Stop the sound"), null, async (s, e) => await Link.Do("stop", new { }));
         var start = new Forms.ToolStripMenuItem(Lang.T("Start with Windows")); start.Click += async (s, e) => { await Link.Do("autostart", new { on = !start.Checked }); await Link.Look(); }; m.Opening += (s, e) => start.Checked = Link.Is("on_pc", "autostart"); m.Items.Add(start); m.Items.Add(new Forms.ToolStripSeparator());
+        var check = new Forms.ToolStripMenuItem(Lang.T("Check for updates")); check.Click += async (s, e) => {
+            check.Enabled = false; try { await Link.Do("update", new { what = "check" }); await Link.Look(); } catch (Exception) { } check.Enabled = true;
+            if (Link.Is("update", "app", "have") || Link.Is("update", "ghost", "have")) Open();      // the page shows what is new and updates in one click
+            else icon.ShowBalloonTip(5000, "Ghostlight", Lang.T("You have the latest Ghostlight."), Forms.ToolTipIcon.None);
+        };
+        var ver = new Forms.ToolStripMenuItem("Ghostlight") { Enabled = false };
+        m.Opening += (s, e) => { var v = Link.Text("app_version"); ver.Text = v != null ? "Ghostlight " + v : "Ghostlight"; check.Text = Link.Is("update", "app", "have") || Link.Is("update", "ghost", "have") ? Lang.T("Update available — open Ghostlight") : Lang.T("Check for updates"); };
+        m.Items.Add(check); m.Items.Add(ver); m.Items.Add(new Forms.ToolStripSeparator());
         m.Items.Add(Lang.T("Quit Ghostlight"), null, async (s, e) => { if (MessageBox.Show(Lang.T("Quit Ghostlight? Your Ghost stops answering and calling you until you start it again."), "Ghostlight", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return; await Link.Do("quit", new { }); Leave(); });
         var old = icon.ContextMenuStrip; icon.ContextMenuStrip = m; if (old != null) old.Dispose(); look = ""; Mark();
     }

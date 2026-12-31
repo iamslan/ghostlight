@@ -1169,6 +1169,78 @@ es En este PC
 fr Démarrer avec Windows
 de Mit Windows starten
 es Iniciar con Windows
+= Check for updates
+fr Rechercher des mises à jour
+de Nach Updates suchen
+es Buscar actualizaciones
+= Update available — open Ghostlight
+fr Mise à jour disponible — ouvrir Ghostlight
+de Update verfügbar — Ghostlight öffnen
+es Actualización disponible — abrir Ghostlight
+= You have the latest Ghostlight.
+fr Vous avez la dernière version de Ghostlight.
+de Du hast die neueste Version von Ghostlight.
+es Tienes la última versión de Ghostlight.
+= Keep Ghostlight up to date
+fr Gardez Ghostlight à jour
+de Ghostlight aktuell halten
+es Mantén Ghostlight actualizado
+= Looks now and then for a new Ghostlight and tells you here. Nothing is installed without your click.
+fr Cherche de temps en temps une nouvelle version et vous prévient ici. Rien n'est installé sans votre clic.
+de Sucht ab und zu nach einer neuen Version und sagt es dir hier. Ohne deinen Klick wird nichts installiert.
+es Busca de vez en cuando una versión nueva y te avisa aquí. No se instala nada sin tu clic.
+= Ghostlight {0} is installed.
+fr Ghostlight {0} est installé.
+de Ghostlight {0} ist installiert.
+es Ghostlight {0} está instalado.
+= Ghostlight {0} is ready
+fr Ghostlight {0} est prêt
+de Ghostlight {0} ist bereit
+es Ghostlight {0} está listo
+= A newer Ghostlight for your Ghost: {0}
+fr Une nouvelle version pour votre Spectre : {0}
+de Eine neuere Version für deinen Geist: {0}
+es Una versión más reciente para tu Espectro: {0}
+= A new version of the PC program is ready to install.
+fr Une nouvelle version du programme PC est prête à installer.
+de Eine neue Version des PC-Programms kann installiert werden.
+es Hay una nueva versión del programa de PC lista para instalar.
+= Update your Ghost to the latest firmware. The PC program does it for you.
+fr Mettez votre Spectre à la dernière version. Le programme PC s'en charge.
+de Bring deinen Geist auf die neueste Version. Das PC-Programm erledigt das.
+es Actualiza tu Espectro a la última versión. El programa de PC lo hace por ti.
+= Update Ghostlight
+fr Mettre Ghostlight à jour
+de Ghostlight aktualisieren
+es Actualizar Ghostlight
+= Update the Ghost
+fr Mettre le Spectre à jour
+de Geist aktualisieren
+es Actualizar el Espectro
+= Update the Ghost too
+fr Mettre aussi le Spectre à jour
+de Auch den Geist aktualisieren
+es Actualizar también el Espectro
+= Update Ghostlight now? It closes and reopens by itself.
+fr Mettre Ghostlight à jour maintenant ? Il se ferme et se rouvre tout seul.
+de Ghostlight jetzt aktualisieren? Es schließt sich und öffnet sich von selbst wieder.
+es ¿Actualizar Ghostlight ahora? Se cierra y se vuelve a abrir solo.
+= Updating Ghostlight. It will reopen in a moment.
+fr Mise à jour de Ghostlight. Il se rouvre dans un instant.
+de Ghostlight wird aktualisiert. Es öffnet sich gleich wieder.
+es Actualizando Ghostlight. Se vuelve a abrir en un momento.
+= Opening the updater for your Ghost. Keep it plugged in.
+fr Ouverture de la mise à jour de votre Spectre. Laissez-le branché.
+de Das Update für deinen Geist wird geöffnet. Lass ihn eingesteckt.
+es Abriendo la actualización de tu Espectro. Déjalo enchufado.
+= Looking for a new Ghostlight…
+fr Recherche d'une nouvelle version…
+de Suche nach einer neuen Version…
+es Buscando una versión nueva…
+= An update is ready.
+fr Une mise à jour est prête.
+de Ein Update ist bereit.
+es Hay una actualización lista.
 = Quit Ghostlight
 fr Quitter Ghostlight
 de Ghostlight beenden
