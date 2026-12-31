@@ -74,3 +74,24 @@ Ghostlight does **not** keep that behaviour. Our firmware:
 
 So the same weakness that let us in is shut, and what replaces it is in your hands, not a company's. That is the whole point:
 the Ghost outlives the service it was sold with, and you decide what it does next.
+
+## 6. The Wi-Fi it refused to join
+
+One puzzle was left. The Ghost ignored an access point two metres away and joined one at the far end of the house. Password,
+channel and signal were all fine. We tried more power, other radio settings and a newer version of MediaTek's Wi-Fi software.
+None of it helped.
+
+The answer was in the announcements, the short messages in which every access point describes its networks several times a
+second. We noted their length and whether the Ghost joined:
+
+| Access point | Length of the announcement | Joined? |
+|---|---|---|
+| UniFi AC Pro | 296 bytes | yes |
+| UniFi U7 Pro XGS | 297 to 405 bytes | yes |
+| UniFi U6 Enterprise, network with a very short name | 505 bytes | yes, 3 of 3 times |
+| the same U6 Enterprise, longer name | 513 bytes and more | never |
+
+The Ghost's Wi-Fi chip gives up when an announcement is longer than about 510 bytes. This is in the chip's own software, which
+we do not change. New access points say much more about themselves than those of 2017, so they can cross that line.
+The way around it is almost silly: **a shorter network name**. Each letter less saves a byte.
+[Which Wi-Fi works](install.md#which-wi-fi-works) has the practical advice.

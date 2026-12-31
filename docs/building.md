@@ -12,12 +12,12 @@ python check.py %GHOST_GCC%\bin\arm-none-eabi-   # do this before every install
 ```
 
 `check.py` looks at the finished image: does it fit, does it start where the loader jumps to, does it stay away from the
-SDK functions that hang this board? `firmware/test/all.sh`, `apps/test_server.py` and `apps/test_destiny.py` run on a PC
+SDK functions that hang this board? `firmware/test/all.sh`, `apps/test_*.py` run on a PC
 without a Ghost. `loader/test/` plays the recovery loader against a simulated flash chip and needs `GHOST_DUMP`, your own dump.
 
 Do not replace the recovery loader unless you can open the Ghost and use a flash clip.
 
-To send `build/ghost.bin` to your Ghost, use the Windows app ("Put firmware on my Ghost") or `tools/ghostota.py`: see [install.md](install.md).
+To send `build/ghost.bin` to your Ghost, use the Windows app (*Update my Ghost*, then *Use my own file*) or `tools/ghostota.py`: see [install.md](install.md).
 
 ## Making a Windows release
 

@@ -64,7 +64,7 @@ The Ghost has no microphone of its own. You speak to a Home Assistant voice devi
    > You are a small, loyal machine companion floating beside a Guardian. Dry humour, warm heart. Answer in one to three short
    > sentences, as speech: no lists, no symbols. Never claim to have done something you did not do.
 2. In your profile, *Security*, create a long-lived access token.
-3. On the Ghostlight page, *Accounts and keys*, enter Home Assistant's address, the token and the agent, such as `conversation.claude`.
+3. On the Ghostlight page, *Settings*, *Home Assistant*, enter Home Assistant's address, the token and the agent, such as `conversation.claude`.
 4. Add the *Ask your Ghost aloud* blueprint.
 
 The Ghost answers what it knows itself (Destiny 2, reminders, focus) and passes everything else to your agent.

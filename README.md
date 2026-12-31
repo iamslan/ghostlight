@@ -2,10 +2,10 @@
 
 **The 2017 Destiny 2 Ghost speaker lost its service. Ghostlight brings it back.**
 
-It is new firmware that you install over Wi-Fi, without opening the speaker. Your Ghost plays sound, moves its three
+It is new software that you install over Wi-Fi, without opening the speaker. Your Ghost plays sound, moves its three
 lights to it, joins Home Assistant and answers questions about Destiny 2. And you can put your own programs on it.
 
-[Install it](#install-it) · [What it does](#what-it-does) · [Write your own firmware](#write-your-own-firmware) · [Guides](#guides)
+[Install it](#install-it) · [What it does](#what-it-does) · [Write your own firmware](#write-your-own-firmware) · [Guides](#guides) · [FAQ](docs/faq.md)
 
 ## What it does
 
@@ -16,6 +16,8 @@ lights to it, joins Home Assistant and answers questions about Destiny 2. And yo
 | **Home Assistant** | Appears as an ESPHome device: one media player and three lights. Nothing to add. |
 | **A voice** | An original, slightly metallic Ghost-like voice for any text, made on your PC. |
 | **Destiny 2** | Ask about resets, Xûr, the Nightfall or your Guardian from a web page. The Ghost answers aloud. |
+| **Claude** | Start a task in Claude Code and walk away. The Ghost calls you when it is done or needs you, and its lights show it from across the room. |
+| **Start sounds** | Original robotic chirps tell you that it wakes up, joined your Wi-Fi, or cannot reach it. |
 | **Updates over Wi-Fi** | Signed with a key that only you have. If a firmware breaks, a recovery program inside takes a new one. |
 
 The Ghost cannot hear you: like the original, which left listening to an Alexa device. You ask from a phone, a PC or Home Assistant.
@@ -23,18 +25,21 @@ The Ghost cannot hear you: like the original, which left listening to an Alexa d
 **With the program on your PC**
 
 - **In your game:** it names the raid you enter, tells you how it went, warns about a full postmaster and puts on a loadout when asked.
+- **With Claude:** it calls you when Claude Code is done or needs you, so you can walk away. [How](docs/claude.md)
 - **With your sound:** explosions and music move its lights.
 - **At your desk:** a focus timer in light, reminders, raid nights, and cheers for your Twitch channel.
 - **At home:** doorbell, laundry, the garage left open, and an AI that answers in character, through Home Assistant.
 
-Open the app and choose **Run Ghostlight on this PC**: it runs quietly in the background, starts with Windows, and opens its control page. No Python to install.
+Open the app and choose **Open Ghostlight on this PC**: it runs quietly in the background, starts with Windows, and opens its control page. No Python to install.
+
+<img src="docs/pictures/page.jpg" alt="The control page: the Ghost with its lights on the left, questions, speech, volume and focus timer on the right" width="100%">
 
 ## Install it
 
 **You need** a 2017 Ghost speaker, a Windows 10 or 11 PC with Wi-Fi, a phone, and about 15 minutes.
 Get `Ghostlight.exe` from [Releases](../../releases) and open it. It is not signed, so Windows asks first: *More info*, then *Run anyway*.
 
-> This replaces the original firmware for good. The app cannot put it back.
+> This replaces the original software for good. The app cannot put it back.
 
 | | |
 |---|---|
@@ -42,12 +47,12 @@ Get `Ghostlight.exe` from [Releases](../../releases) and open it. It is not sign
 | **2. Let the app prepare your PC**<br><br>It opens a small hotspot for the Ghost. Windows asks for permission: choose *Yes*. The app puts everything back at the end. | <img src="docs/pictures/prepare.png" alt="The app prepares the PC" width="420"> |
 | **3. Wake the setup mode**<br><br>Quickly slide the small switch next to the Ghost's micro USB port 3 times. Off and back on counts as once. Your phone then sees a network called `GHOST_COMPANION`.<br><br>*Not there?* Slide it 10 times. This resets the Ghost to its factory settings, and the network comes back. | <img src="docs/pictures/wake.png" alt="Quickly slide the switch 3 times" width="420"> |
 | **4. Connect the Ghost to your PC**<br><br>Join `GHOST_COMPANION` with the phone and open `192.168.0.1`. Choose `GHOSTLIGHT-INSTALL` and type the password that the app shows.<br><br>*Serial number:* the 8 digits on the sticker at the back. Sticker lost? Type `00000000`. | <img src="docs/pictures/connect.png" alt="The app shows the network and the password for the Ghost" width="420"> |
-| **5. Wait**<br><br>The Ghost fetches its new firmware and restarts. Do not unplug it. | <img src="docs/pictures/update.png" alt="The Ghost is updating" width="420"> |
-| **Done**<br><br>The app finds your Ghost on your Wi-Fi. Save a copy of its key: only this key can change the firmware again. | <img src="docs/pictures/done.png" alt="Your Ghost is back" width="420"> |
+| **5. Wait**<br><br>The Ghost fetches its new software and restarts. The bar shows how far it is. Do not unplug it. | <img src="docs/pictures/update.png" alt="The Ghost is updating" width="420"> |
+| **Done**<br><br>The app finds your Ghost on your Wi-Fi. Save a copy of its key, then choose *Open Ghostlight on this PC*. Only this key can change your Ghost later. | <img src="docs/pictures/done.png" alt="Your Ghost is back" width="420"> |
 
 Then add it to [Home Assistant](docs/home-assistant.md) or start the [Destiny 2 program](docs/destiny.md).
 
-**Mistyped the password, or bought a new router?** Choose *My Ghost lost its Wi-Fi* in the app. [What the lights say](docs/install.md#what-the-lights-say).
+**Mistyped the password, or bought a new router?** Choose *Give it another Wi-Fi* in the app. [What the lights say](docs/install.md#what-the-lights-say).
 
 ## Write your own firmware
 
@@ -78,9 +83,9 @@ void app_main(void)                                 // red light on while someth
 
 1. Set up the compiler: [docs/building.md](docs/building.md).
 2. Build: `python build.py --app my_app.c` makes `build/ghost.bin`.
-3. Open the Windows app, choose *Put firmware on my Ghost*, then your file. It checks the file, sends it, and confirms that the Ghost runs it.
+3. Open the Windows app, choose *Update my Ghost*, then *Use my own file*. It checks the file, sends it, and confirms that the Ghost runs it.
 
-<img src="docs/pictures/firmware.png" alt="The app asks which firmware to send" width="420">
+<img src="docs/pictures/firmware.png" alt="The app offers the update, or your own file" width="420">
 
 [docs/apps.md](docs/apps.md) lists what your code can call, and the few rules that keep your Ghost recoverable.
 
@@ -88,11 +93,13 @@ void app_main(void)                                 // red light on while someth
 
 | | |
 |---|---|
+| [**Questions and answers**](docs/faq.md) | start here when something is unclear or does not work |
 | [Installing](docs/install.md) | the app, the command line, the serial pins, and what to do when something is wrong |
 | [Home Assistant](docs/home-assistant.md) | speech, lights, ready-made automations, and an AI in character |
 | [Destiny 2](docs/destiny.md) | the PC program: your game, sound lights, focus, Twitch |
+| [Claude](docs/claude.md) | your Ghost calls you when Claude is done or needs you |
 | [Writing apps](docs/apps.md) and [building](docs/building.md) | for your own firmware |
-| [How we got in](docs/how-we-got-in.md) | opening the Ghost, the unsigned update, and how we replaced its firmware |
+| [How we got in](docs/how-we-got-in.md) | opening the Ghost, the unsigned update, how we replaced its firmware, and the Wi-Fi it refused to join |
 | [Hardware](docs/hardware.md) | the pins, the memory and the chips, as we found them |
 
 ## License

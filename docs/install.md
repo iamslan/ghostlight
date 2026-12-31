@@ -11,8 +11,8 @@ After that, every update goes over Wi-Fi.
 ## The Windows app
 
 `Ghostlight.exe` needs only a PC with Windows 10 or 11 and Wi-Fi, and a phone. It opens the hotspot, says what to do on
-each page, installs without opening the Ghost, and puts the PC back as it was. It also sends your own `ghost.bin` over
-Wi-Fi and gives a Ghost new Wi-Fi details. The [read me](../README.md#install-it) shows its pages.
+each page, installs without opening the Ghost, and puts the PC back as it was. Later it updates the Ghost (*Update my Ghost*), sends it
+your own `ghost.bin` (*Use my own file*) or gives it new Wi-Fi details (*Give it another Wi-Fi*). The [read me](../README.md#install-it) shows its pages.
 
 - **There is no way back to the original firmware**, except with a dump made before (see below).
 - `Ghostlight.exe --demo` shows every page with a pretend Ghost and changes nothing.
@@ -121,7 +121,12 @@ If the Ghost is still connected and you only want to move it: `python tools/ghos
 | the eye and the outer lights take turns | waiting for GHOSTLIGHT-SETUP |
 | the lights run in a circle | receiving an update: do not unplug it |
 
+It also chirps: once when it wakes up, brightly when it joins your Wi-Fi, like a question when it waits for GHOSTLIGHT-SETUP, and
+drooping when it cannot reach your Wi-Fi. These chirps play at full volume. Mute the Ghost to silence them.
+
 ## When something is wrong
+
+The [questions and answers](faq.md#trouble) cover the common cases. These are for those who use the command line:
 
 - **"Wi-Fi chip stuck" in `info`:** unplug the Ghost for a few seconds. With a serial cable connected, `python tools/revive/revive.py` does the same without unplugging.
 - **The firmware does not start:** the loader listens on the serial pins at every start. Run `ghostflash.py flash ...`, then replug.
