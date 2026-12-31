@@ -10,4 +10,4 @@
  * It may return, or loop forever as long as it calls vTaskDelay(). */
 void app_main(void);
 
-#define GHOST_VERSION "0.14.0"
+#define GHOST_VERSION "0.15.0"

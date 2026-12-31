@@ -8,6 +8,7 @@
 #define FLASH_APP      0x07D000u    /* running firmware: 512-byte header, then code */
 #define FLASH_STAGE    0x170000u    /* an update waits here for the loader          */
 #define FLASH_SLOT     0x0F3000u    /* size of each of the two                      */
+#define FLASH_SPARE    0x263000u    /* one sector: counts quick power-ons (boots.c)  */
 #define FLASH_SETTINGS 0x264000u    /* two copies, one sector each                  */
 #define FLASH_LIMIT    0x266000u
 

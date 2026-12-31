@@ -86,7 +86,22 @@ network called GHOSTLIGHT-SETUP, about every 3 minutes. Its password follows fro
 python install/install.py rescue
 ```
 
+**In a hurry?** Slide the small switch off and on three times, leaving it on for about two seconds each time. The Ghost
+then looks only for GHOSTLIGHT-SETUP for 5 minutes (the eye and the outer lights take turns), and goes back to its own
+Wi-Fi if nobody offers it. Nothing is erased. This needs firmware 0.15 or newer.
+
 If the Ghost is still connected and you only want to move it: `python tools/ghostota.py wifi "New network"`.
+
+## What the lights say
+
+| Lights | Meaning |
+|---|---|
+| all three breathe together | starting |
+| the eye breathes | joining your Wi-Fi |
+| the outer lights sweep once | connected |
+| the eye breathes, the red light blinks | it cannot reach your Wi-Fi, and keeps trying |
+| the eye and the outer lights take turns | waiting for GHOSTLIGHT-SETUP |
+| the lights run in a circle | receiving an update: do not unplug it |
 
 ## When something is wrong
 

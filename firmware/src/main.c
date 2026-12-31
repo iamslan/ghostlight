@@ -11,6 +11,7 @@
 #include "hal.h"
 #include "syslog.h"
 #include "top.h"
+#include "boots.h"
 #include "ghost.h"
 
 enum { PRIO_WORK = 4, PRIO_CONSOLE = 9 };
@@ -29,6 +30,7 @@ static void prompt(void)
     fflush(stdout);
 }
 
+static bool ask_setup;                 /* the switch was slid three times */
 static void do_join(void) { wifi_join(ssid, pass); wipe(pass, sizeof pass); }
 
 static void work_task(void *job)
@@ -71,28 +73,6 @@ static void pins_poll(void)
         last[i] = v;
     }
     on = true;
-}
-
-/* The slide switch (GPIO37, read only, never driven): three quick slides ask the Ghost to
- * look for GHOSTLIGHT-SETUP, so the owner's PC can hand it a new Wi-Fi. Like the original. */
-static void gesture_poll(void)
-{
-    static bool init, level;
-    static uint8_t steady, slides;
-    static unsigned window;
-    hal_gpio_data_t v = HAL_GPIO_DATA_LOW;
-    if (!init) {
-        hal_gpio_init((hal_gpio_pin_t)HAL_GPIO_37);
-        hal_gpio_set_direction((hal_gpio_pin_t)HAL_GPIO_37, HAL_GPIO_DIRECTION_INPUT);
-        hal_pinmux_set_function((hal_gpio_pin_t)HAL_GPIO_37, HAL_GPIO_37_GPIO37);
-        hal_gpio_get_input((hal_gpio_pin_t)HAL_GPIO_37, &v);
-        init = true; level = v; return;
-    }
-    hal_gpio_get_input((hal_gpio_pin_t)HAL_GPIO_37, &v);
-    if ((bool)v != level) { if (++steady >= 2) { level = v; steady = 0; if (slides < 200) slides++; window = 1; } }
-    else steady = 0;
-    if (window && ++window > 60) { window = 0; slides = 0; }     /* slides must come within a few seconds */
-    if (slides >= 3) { slides = 0; window = 0; wifi_enter_setup(); }
 }
 
 /* ---- console ---- */
@@ -182,10 +162,12 @@ static void console_task(void *arg)
 {
     static char line[300];
     unsigned len = 0, tick = 0;
+    bool calm = false;
     (void)arg;
     printf("\n\n*** Ghost firmware " GHOST_VERSION " ***\nType help.\n");
     prompt();
-    if (*settings.ssid) {
+    if (ask_setup) run_job(wifi_enter_setup);
+    else if (*settings.ssid) {
         strcpy(ssid, settings.ssid);
         strcpy(pass, settings.pass);
         run_job(do_join);
@@ -212,7 +194,7 @@ static void console_task(void *arg)
             }
         }
         if (++tick % 20 == 0) pins_poll();
-        if (tick % 50 == 0) gesture_poll();
+        if (!calm && xTaskGetTickCount() > pdMS_TO_TICKS(BOOTS_CALM_MS)) { calm = true; boots_calm(); }
         if (tick % 500 == 0) board_feed_watchdog();
         vTaskDelay(1);
     }
@@ -228,6 +210,7 @@ int main(void)
 {
     board_init();
     settings_load();
+    ask_setup = boots_count();
     setvbuf(stdout, NULL, _IONBF, 0);       /* several tasks print: no shared buffer */
     log_init(NULL, NULL, NULL);
     xTaskCreate(console_task, "cons", 5120 / sizeof(StackType_t), NULL, PRIO_CONSOLE, NULL);

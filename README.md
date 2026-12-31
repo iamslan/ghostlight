@@ -47,7 +47,7 @@ Get `Ghostlight.exe` from [Releases](../../releases) and open it. It is not sign
 
 Then add it to [Home Assistant](docs/home-assistant.md) or start the [Destiny 2 program](docs/destiny.md).
 
-**Mistyped the password, or bought a new router?** Choose *My Ghost lost its Wi-Fi* in the app.
+**Mistyped the password, or bought a new router?** Choose *My Ghost lost its Wi-Fi* in the app. [What the lights say](docs/install.md#what-the-lights-say).
 
 ## Write your own firmware
 

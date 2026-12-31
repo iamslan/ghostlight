@@ -37,9 +37,9 @@ class Ghostlight:
         self.account = Account(config, config.save); self.destiny.api.token = self.account.token; self.companion = Companion(self.destiny.api, self.account); self.desk = Desk(config, config.save); self.assistant = Assistant(config)
         self.sound = SoundLights(lambda: self.ghost, lambda: self.wish is None and self.painted is None); self.wish = self.painted = self.base = None; self.twitch = None; self.problem = ""; self.queue, self.more = [], threading.Condition(); self.speaker = None
         self.now = lambda: datetime.now().astimezone(); self._gen = 0        # bumps whenever the address is set by hand
-        self._seen = 0.0; self._last = {"version": None, "lights": {}, "player": {}}   # hold "connected" over a brief drop on a weak link
+        self._seen = 0.0; self._usb = False; self._last = {"version": None, "lights": {}, "player": {}}   # hold "connected" over a brief drop on a weak link
     def _try(self, target, connect=None):
-        try: self.ghost = (connect or self.connect)(target); print("Connected to the Ghost, version %s%s." % (self.ghost.info["version"], " over USB" if connect is self.sconnect else "")); return True
+        try: self.ghost = (connect or self.connect)(target); self._usb = connect is self.sconnect; print("Connected to the Ghost, version %s%s." % (self.ghost.info["version"], " over USB" if connect is self.sconnect else "")); return True
         except OSError: self.ghost = None; return False
     def _is_ghost(self, g):
         """True when the device we reached calls itself a Ghost, so a stray ESPHome device on the network is not adopted."""
@@ -74,8 +74,11 @@ class Ghostlight:
                 self.ghost = None
             time.sleep(3)
     def need(self):
-        g = self.ghost
+        g = self.ghost; end = time.monotonic() + 6
+        while (g is None or g.closed) and self._seen and end - 26 < self._seen and time.monotonic() < end:   # it was here a moment ago: give it time to come back
+            time.sleep(.2); g = self.ghost
         if g is None or g.closed: raise ConnectionError("The Ghost is not connected.")
+        self._seen = time.monotonic()
         return g
     def _my_ip(self):
         """This PC's address on the home network, so the Ghost knows where to fetch a sound. Works even
@@ -187,7 +190,7 @@ class Ghostlight:
         g = self.ghost; live = g is not None and not g.closed; f = self.desk.focus; c = self.companion
         if live:                                                    # remember the last good moment, so a lossy Wi-Fi link does not flicker "offline"
             self._seen = time.monotonic(); self._last = {"version": g.info.get("version"), "lights": g.lights, "player": g.player}
-        on = live or (self._seen and time.monotonic() - self._seen < 20)   # hold "connected" for 20 s after the last contact
+        on = bool(live or self._seen and time.monotonic() - self._seen < 20)   # hold "connected" for 20 s after the last contact
         last = self._last if on else {"version": None, "lights": {}, "player": {}}
         return {"connected": on, "version": (g.info.get("version") if live else last["version"]) if on else None,
                 "lights": (g.lights if live else last["lights"]) if on else {}, "player": (g.player if live else last["player"]) if on else {}, "said": self.said,
@@ -195,7 +198,7 @@ class Ghostlight:
                 **{k: self.c[k] for k in SWITCHES}, "set": [k for k in SETUP if self.c[k]], "bungie_name": self.c["bungie_name"], "twitch": self.c["twitch"], "twitch_joined": bool(self.twitch and self.twitch.joined),
                 "focus": f and {"left": max(0, int((f["end"] - self.now()).total_seconds())), "rest": f["rest"]}, "reminders": sorted(self.c["reminders"], key=lambda r: r["at"]), "raid_nights": self.c["raid_nights"],
                 "game": {"where": c.name, "kind": c.show, "problem": self.problem, "behind": c.lag, "signed_in": self.account.signed_in}, "sound_problem": self.sound.problem,
-                "usb": bool(self.c["serial"]) and on,
+                "usb": self._usb and on,
                 "on_pc": self.exe and {"autostart": __import__("onpc").autostart_on(self.exe), "ghost": self.c["ghost"], "serial": self.c["serial"], "light_sound": self.c["light_sound"], **({"link": self.phone_link()} if here else {})}}
     def do(self, what, a, here=True):
         if what == "say": self.say(str(a["text"]), bool(a.get("chime"))); return {"said": self.said}

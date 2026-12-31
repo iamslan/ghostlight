@@ -22,10 +22,9 @@
 
 #define MAX_APS 24
 static volatile bool wifi_up, scan_done, joined, wanted;
-static volatile bool stuck, setup_now;
+static volatile bool stuck, setup_now, offering;   /* offering: only GHOSTLIGHT-SETUP will do */
 static volatile unsigned away;           /* half seconds without a network */
 
-void wifi_enter_setup(void) { setup_now = true; }
 static wifi_scan_list_item_t aps[MAX_APS];
 extern struct netif sta_if;
 
@@ -59,26 +58,21 @@ static void radio_cycle(void)
     wifi_config_set_radio(0);
     vTaskDelay(200);
     if (wifi_config_set_radio(1) < 0) printf("The radio did not switch on.\n");
-    /* One small antenna, a weak uplink: ask for full transmit power every time the radio
-     * comes up (a restart resets it). 190 means +31.5 dBm; the chip clamps to its own
-     * calibrated, regulatory-safe maximum, so this never overshoots. */
-    wifi_config_set_tx_power(190);
 }
 
-/* Squeeze the rest out of the radio: report the transmit power the chip settled on, pin a
- * narrow 20 MHz channel (the best margin on a faint link), and the European 2.4 GHz channel
- * set. Full power itself is kept up in radio_cycle. These lines show on the serial log. */
+/* The transmit power stays as the factory set it. The SDK passes any value on without a check
+ * of its own, so this only lowers one above 20 dBm, the usual limit at 2.4 GHz: 0.14.0 asked
+ * for more, and the Wi-Fi core can remember that through a restart. */
+#define POWER_20_DBM (127 + 2 * 20)
 static void tune_radio(void)
 {
     uint8_t p = 0;
     if (wifi_config_get_tx_power(&p) >= 0) {
-        int h = (int)p - 127;                            /* dBm = (p - 127) / 2 */
-        printf("Transmit power is %d (%d.%d dBm), the chip's maximum.\n",
-               p, h / 2, (h < 0 ? -h : h) % 2 * 5);
+        printf("Transmit power setting: %d half-dBm%s\n", (int)p - 127, p > POWER_20_DBM ? ", lowered to 40" : "");
+        if (p > POWER_20_DBM) wifi_config_set_tx_power(POWER_20_DBM);
     }
-    if (wifi_config_set_bandwidth(WIFI_PORT_STA, WIFI_IOT_COMMAND_CONFIG_BANDWIDTH_20MHZ) < 0)
-        printf("Could not pin the channel to 20 MHz.\n");
-    wifi_config_set_country_region(WIFI_BAND_2_4_G, 1);  /* CH1-13; the home AP sits on CH1 */
+    /* Channels 1-11, and 12-13 only where a router is heard there: allowed everywhere. */
+    if (wifi_config_set_country_region(WIFI_BAND_2_4_G, 32) < 0) printf("The channel list was refused.\n");
 }
 
 static int32_t use_network(const char *ssid, const char *pass)
@@ -114,33 +108,41 @@ static void update_task(void *arg) { (void)arg; update_serve(GHOST_VERSION); }
 static void connected_task(void *arg)
 {
     unsigned silent = 0, hold = 0;
-    bool was_on = false, cried = false;
+    bool was_on = false, greet = true;                         /* tunes: once after a start or setup, never for a passing drop */
     (void)arg;
     for (unsigned t = 0;; t++) {
         bool on = online();
         show_t show = lights_show;
         bool mine = show != SHOW_SPEAKING && show != SHOW_UPDATING;  /* leave the player and updater alone */
         if (setup_now) {                                       /* the owner slid the switch: offer new Wi-Fi now */
-            setup_now = false; hold = 1200;                    /* ~10 minutes of looking for GHOSTLIGHT-SETUP */
+            setup_now = false; hold = 600;                     /* 5 minutes of looking for GHOSTLIGHT-SETUP */
+            offering = greet = true;
+            wanted = *settings.ssid != 0;                      /* so it goes home again afterwards */
             printf("Setup mode: looking for GHOSTLIGHT-SETUP.\n");
             if (mine) lights_show = SHOW_SETUP;
             player_chime(CHIME_SETUP);
             radio_cycle(); use_setup_network();
         } else if (on) {
             if (!was_on) {                                     /* just came online */
-                if (mine) lights_show = SHOW_READY;
-                player_chime(CHIME_READY); hold = 0; cried = false;
+                if (mine && show != SHOW_NOTHING) lights_show = SHOW_READY;
+                if (greet) player_chime(CHIME_READY);
+                offering = greet = false; hold = 0;
             }
-        } else if (mine && wanted && show != SHOW_SETUP) {
-            if (away > 90) { lights_show = SHOW_NOWIFI; if (!cried) { cried = true; player_chime(CHIME_LOST); } }
-            else if (show == SHOW_NOTHING || show == SHOW_BOOTING) lights_show = SHOW_CONNECTING;
+        } else if (mine && wanted && show != SHOW_SETUP) {     /* a drop of under 5 s shows nothing */
+            if (away > 90) { if (greet && show != SHOW_NOWIFI) player_chime(CHIME_LOST); greet = false; lights_show = SHOW_NOWIFI; }
+            else if (show == SHOW_BOOTING || (show == SHOW_NOTHING && away > 10)) lights_show = SHOW_CONNECTING;
         }
         was_on = on;
         away = on || !wanted ? 0 : away + 1;
         if (hold) {                                            /* switch-triggered setup: re-offer, then give up to home */
             hold--;
             if (!on && hold % 60 == 0) { radio_cycle(); use_setup_network(); }
-            if (!hold && !on) { radio_cycle(); use_network(settings.ssid, settings.pass); }
+            if (!hold && !on) {
+                offering = false; away = 0;
+                if (mine) lights_show = wanted ? SHOW_CONNECTING : SHOW_NOTHING;
+                radio_cycle();
+                if (wanted) use_network(settings.ssid, settings.pass);
+            }
         } else if (away && away % 90 == 0 && !stuck) {         /* every 45 s; three times home, once the setup network */
             bool setup = away % 360 == 270;
             printf(setup ? "Looking for GHOSTLIGHT-SETUP...\n" : "No Wi-Fi, joining again...\n");
@@ -231,6 +233,8 @@ void wifi_scan(void)
     printf("%d network(s), %u scan(s) completed\n", n, rounds);
 }
 
+void wifi_enter_setup(void) { wifi_start(); setup_now = true; }
+
 void wifi_join(const char *ssid, const char *pass)
 {
     int32_t r;
@@ -244,6 +248,7 @@ void wifi_join(const char *ssid, const char *pass)
     if (lights_show == SHOW_BOOTING || lights_show == SHOW_NOTHING || lights_show == SHOW_NOWIFI || lights_show == SHOW_SETUP)
         lights_show = SHOW_CONNECTING;
     away = 0;
+    offering = false;
     r = use_network(ssid, pass);
     if (r < 0) { printf("Wi-Fi refused the settings (%d).\n", (int)r); return; }
     wanted = true;
@@ -255,6 +260,7 @@ void wifi_join(const char *ssid, const char *pass)
             return;
         }
         /* When an attempt misses, the SDK waits 30 s before the next one. */
+        if (offering) return;                   /* the owner chose setup meanwhile */
         if (i % 70 == 69 && !joined) {
             printf("Trying again...\n");
             radio_cycle();

@@ -69,12 +69,17 @@ class Ghost:
             c = self._exact(1)[0]; v |= (c & 127) << s; s += 7
             if c < 128: return v
     def _loop(self):
+        quiet = 0
         try:
             while not self.closed:
                 try:
                     if not self.buf: self.buf = self.s.recv(4096);
                     if not self.buf: break
-                except socket.timeout: self._send(7); continue
+                except socket.timeout:
+                    quiet += 1
+                    if quiet > 1: break                           # it did not even answer our ping: the link is dead
+                    self._send(7); continue
+                quiet = 0
                 if self._exact(1) != b"\0": raise ValueError("not an ESPHome device")
                 n, t = self._varint(), self._varint(); self._on(t, parse(self._exact(n)))
         except Exception: pass                                   # any error ends the connection; catch all so the thread cannot die with closed still False
