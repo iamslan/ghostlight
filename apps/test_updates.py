@@ -17,6 +17,8 @@ t("newer is true when ahead", updates.newer("0.20.0", "0.19.1"))
 t("newer is false when equal", not updates.newer("0.19.1", "0.19.1"))
 t("newer is false when behind", not updates.newer("0.19.0", "0.19.1"))
 t("unknown is never newer", not updates.newer("", "0.19.1"))
+t("0.20 and 0.20.0 are the same", not updates.newer("0.20", "0.20.0") and not updates.newer("0.20.0", "0.20"))
+t("0.20.1 is newer than 0.20", updates.newer("0.20.1", "0.20"))
 
 # --- a fake release ---
 ZIP = b"PK\x03\x04 pretend this is the windows zip " * 50
@@ -53,6 +55,8 @@ s3 = updates.state("0.20.0", "0.19.1", info)
 t("state: app current, Ghost behind -> only the Ghost", not s3["app"]["have"] and s3["ghost"]["have"])
 s4 = updates.state("0.19.1", "0.19.1", None)
 t("state: not checked yet is quiet", not s4["checked"] and not s4["app"]["have"] and not s4["ghost"]["have"])
+s5 = updates.state("0.20.0", "0.19.1", None)
+t("state: offline offers no Ghost update it cannot install", not s5["ghost"]["have"])
 
 # --- download verifies the sha ---
 d = tempfile.mkdtemp()
@@ -87,12 +91,24 @@ t("stage writes the files", os.path.exists(paths["updater"]) and os.path.getsize
 
 # a zip that tries to escape its folder is refused, and nothing is written outside
 evil = make_zip(["Ghostlight.exe", "../escaped.exe"])
+EVIL_SHA = hashlib.sha256(evil).hexdigest()
 d3 = tempfile.mkdtemp()
 try:
-    updates.stage({"version": "0.20.0", "zip": {"name": "e.zip", "url": "https://x/e"}}, d3, get_bytes=lambda u, timeout=180: evil)
+    updates.stage({"version": "0.20.0", "zip": {"name": "e.zip", "url": "https://x/e"}, "sha": {"e.zip": EVIL_SHA}}, d3, get_bytes=lambda u, timeout=180: evil)
     t("a zip-slip is refused", False)
 except ValueError:
     t("a zip-slip is refused", True)
 t("nothing escaped the staging folder", not os.path.exists(os.path.join(os.path.dirname(d3), "escaped.exe")))
+
+# a release with no checksum for its zip is refused before anything is downloaded or run
+d4 = tempfile.mkdtemp()
+pulled = []
+def should_not_pull(u, timeout=180): pulled.append(u); return good
+try:
+    updates.stage({"version": "0.20.0", "zip": {"name": "rel.zip", "url": "https://x/rel"}}, d4, get_bytes=should_not_pull)
+    t("no checksum means no install", False)
+except ValueError:
+    t("no checksum means no install", True)
+t("a release with no checksum is never even downloaded", not pulled)
 
 print("\nALL %d UPDATE TESTS PASS" % ok)

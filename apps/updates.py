@@ -29,9 +29,11 @@ def parse(v):
     nums = "".join(c if c.isdigit() or c == "." else " " for c in (v or "")).split()
     return tuple(int(n) for n in (nums[0].split(".") if nums else []) if n != "")
 def newer(a, b):
-    """Is version a newer than version b? Unknown versions are never newer."""
+    """Is version a newer than version b? Unknown versions are never newer; 0.20 and 0.20.0 count as the same."""
     pa, pb = parse(a), parse(b)
-    return bool(pa) and pa > pb
+    if not pa: return False
+    n = max(len(pa), len(pb))                                   # pad to the same width so 0.20 is not read as older than 0.20.0
+    return pa + (0,) * (n - len(pa)) > pb + (0,) * (n - len(pb))
 
 def latest(get_json=_get_json, timeout=6):
     """The newest release as {version, notes, page, zip:{name,url,size}, sha} or None when there is none.
@@ -81,7 +83,9 @@ def stage(info, into, get_bytes=_get_bytes):
     work = os.path.join(into, "update")
     shutil.rmtree(work, ignore_errors=True); os.makedirs(work, exist_ok=True)
     zp = os.path.join(work, "release.zip")
-    download(z["url"], zp, (info.get("sha") or {}).get(z.get("name")), get_bytes)
+    sha = (info.get("sha") or {}).get(z.get("name"))
+    if not sha: raise ValueError("this release lists no checksum for its download, so nothing is installed")  # never run an unverified .exe
+    download(z["url"], zp, sha, get_bytes)
     root = os.path.realpath(work)
     with zipfile.ZipFile(zp) as arc:
         for m in arc.namelist():                                  # refuse any path that would escape the folder (zip slip)
@@ -95,7 +99,7 @@ def state(app_version, ghost_version, info):
     """What the PC program shows: is a newer app out, and can the Ghost move up? `info` is latest() or None."""
     app_have = bool(info) and newer(info["version"], app_version)
     target = info["version"] if info else app_version          # the installer carries firmware matching its own version
-    ghost_have = bool(ghost_version) and newer(target, ghost_version)
+    ghost_have = bool(info) and bool(ghost_version) and newer(target, ghost_version)  # offline, the download path can't flash, so offer nothing
     return {"checked": info is not None,
             "app": {"have": app_have, "version": info["version"] if app_have else None,
                     "notes": info["notes"] if app_have else "", "page": info["page"] if info else "",
