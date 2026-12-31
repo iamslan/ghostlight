@@ -83,11 +83,13 @@ The Ghost has a small Wi-Fi chip from before Wi-Fi 6.
 
 - **2.4 GHz only.** It does not see 5 or 6 GHz. A network that offers them too, under the same name, is fine.
 - **WPA2.** The mixed WPA2/WPA3 setting works. WPA3 alone does not.
-- **Some newer access points do not work**, however close they are. Every access point announces itself several times a
-  second. The Ghost's Wi-Fi chip seems to give up when that announcement is longer than about 500 bytes. Of the ones we
-  measured, it joined those with 296 and 396 bytes (UniFi AC Pro and U7 Pro XGS) and never those with 525 and 529 (two UniFi
-  U6 Enterprise). Those two list all their 5 and 6 GHz networks and their neighbours in it. The size is our best
-  explanation, not yet proven.
+- **Some newer access points do not work**, however close they are. Every access point announces each of its networks several
+  times a second. The Ghost's Wi-Fi chip never joins a network whose announcement is longer than about 510 bytes. On one
+  UniFi U6 Enterprise with software 8.8.16, it joined a network of 505 bytes and never one of 513, with the same settings.
+  That model adds a long list of neighbouring networks. UniFi AC Pro (296 bytes) and U7 Pro XGS (297 to 405) work.
+
+  What helps: a separate 2.4 GHz network with WPA2 only and a very short name, such as `iot`. Each letter less saves a byte.
+  That can be just enough, and may stop being enough when the list of neighbours grows.
 
 With several access points, the Ghost tries the strongest first and moves on when it gets no answer (firmware 0.16 or newer).
 So it may end up on one that is far away. If sound or updates break off, move it closer to an access point that accepts it. With a
