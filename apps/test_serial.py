@@ -82,6 +82,15 @@ import server as S
 tmp = os.path.join(tempfile.mkdtemp(), "c.json"); open(tmp, "w").write('{"serial": "COM7", "ghost": "192.0.2.1"}'); c = S.Config(tmp)
 ok("an old cable setting is dropped", "serial" not in c and c["ghost"] == "192.0.2.1" and "serialghost" not in vars(S))
 
+# --- helper programs never flash a window ---
+import subprocess
+flags, real = [], subprocess.run
+def spy(*a, **k): flags.append(k.get("creationflags")); return real(*a, **k)
+subprocess.run = spy
+try: voice.Voice("ghost", {}).say("A quiet check.")
+finally: subprocess.run = real
+ok("the voice's helper programs stay hidden", flags and all(x == getattr(subprocess, "CREATE_NO_WINDOW", 0) for x in flags))
+
 # --- the lighter-sound packaging: compresses when it can, always falls back to playable audio ---
 data, ext, ctype = voice.package(voice.wav(bytes(44100)))     # ~1 s of silence at 22050 mono
 ok("package returns playable audio", isinstance(data, (bytes, bytearray)) and len(data) > 0)

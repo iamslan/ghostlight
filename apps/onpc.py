@@ -37,7 +37,7 @@ def shortcut(exe, args="--open", name=NAME):
     ps = ("$w=New-Object -ComObject WScript.Shell;$s=$w.CreateShortcut($env:GL_LINK);$s.TargetPath=$env:GL_EXE;"
           "$s.Arguments=$env:GL_ARGS;$s.WorkingDirectory=Split-Path $env:GL_EXE;$s.IconLocation=$env:GL_EXE;$s.Save()")
     env = dict(os.environ, GL_LINK=link, GL_EXE=exe, GL_ARGS=args)
-    try: subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", ps], env=env, check=True, capture_output=True, timeout=30)
+    try: subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", ps], env=env, check=True, capture_output=True, timeout=30, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except Exception: pass
     return link
 

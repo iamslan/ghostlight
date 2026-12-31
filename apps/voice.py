@@ -6,6 +6,9 @@ metal body around it, a faint second voice underneath. It imitates no actor.
   python voice.py "Eyes up." hello.wav            (needs ffmpeg; Windows voices, or espeak-ng / piper elsewhere)
 """
 import array, hashlib, math, os, re, shutil, struct, subprocess, sys, tempfile, threading, wave
+def quiet_run(*a, **k):
+    """Runs a helper program without a window flashing up on Windows."""
+    return subprocess.run(*a, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), **k)
 RATE = 22050                                                    # what the Ghost asks for: exact light effects
 FRENCH = re.compile(r"[àâçéèêëîïôùûœ]|\b(le|la|les|des|est|une|vous|dans|pour|avec|sur|je|bonjour|heure)\b", re.I)
 
@@ -27,13 +30,13 @@ def _windows(text, lang, out, name):
               "$s.SetOutputToWaveFile($env:WL_OUT);$s.Speak([IO.File]::ReadAllText($env:WL_TEXT,[Text.Encoding]::UTF8));$s.Dispose()")
     env = dict(os.environ, WL_NAME=name or "", WL_LANG=lang, WL_OUT=out, WL_TEXT=out + ".txt")
     open(out + ".txt", "w", encoding="utf-8").write(text)
-    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script], env=env, check=True, capture_output=True, timeout=60)
+    quiet_run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script], env=env, check=True, capture_output=True, timeout=60)
 
 def _other(text, lang, out, name):
     if name and name.endswith(".onnx") and shutil.which("piper"): cmd = ["piper", "--model", name, "--output_file", out]
     elif shutil.which("espeak-ng"): cmd = ["espeak-ng", "-v", name or lang, "-w", out, "--stdin"]
     else: raise RuntimeError("no voice found: install espeak-ng, or piper with a voice file")
-    subprocess.run(cmd, input=text.encode(), check=True, capture_output=True, timeout=60)
+    quiet_run(cmd, input=text.encode(), check=True, capture_output=True, timeout=60)
 
 def speak(text, style="ghost", name=None, lang=None):
     """Returns a WAV file as bytes: 22 kHz, mono, 16 bit."""
@@ -46,7 +49,7 @@ def speak(text, style="ghost", name=None, lang=None):
         (_windows if os.name == "nt" else _other)(text, lang, raw, name)
         fx = EFFECT.format(**STYLES[style]) if STYLES[style] else "aresample=%d" % RATE
         # the short silence gives the sound chip time to open up, and the lights time to fall back
-        subprocess.run([os.environ.get("GHOST_FFMPEG", "ffmpeg"), "-v", "error", "-y", "-i", raw, "-filter_complex", fx + ",adelay=120:all=1,apad=pad_dur=0.25", "-ac", "1", "-ar", str(RATE),
+        quiet_run([os.environ.get("GHOST_FFMPEG", "ffmpeg"), "-v", "error", "-y", "-i", raw, "-filter_complex", fx + ",adelay=120:all=1,apad=pad_dur=0.25", "-ac", "1", "-ar", str(RATE),
                         "-c:a", "pcm_s16le", "-map_metadata", "-1", "-fflags", "+bitexact", out], check=True, capture_output=True, timeout=60)
         return open(out, "rb").read()
 
@@ -72,7 +75,7 @@ def package(wav_bytes):
 
     Returns (bytes, extension, content_type)."""
     try:
-        out = subprocess.run([os.environ.get("GHOST_FFMPEG", "ffmpeg"), "-v", "error", "-f", "wav", "-i", "pipe:0",
+        out = quiet_run([os.environ.get("GHOST_FFMPEG", "ffmpeg"), "-v", "error", "-f", "wav", "-i", "pipe:0",
                               "-ac", "1", "-ar", str(RATE), "-c:a", "libmp3lame", "-b:a", "96k", "-f", "mp3", "pipe:1"],
                              input=wav_bytes, capture_output=True, timeout=30)
         if out.returncode == 0 and (out.stdout[:3] == b"ID3" or out.stdout[:2] in (b"\xff\xfb", b"\xff\xf3", b"\xff\xfa")):
