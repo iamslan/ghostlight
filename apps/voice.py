@@ -21,9 +21,11 @@ EFFECT = ("aresample=44100,highpass=f=140,rubberband=pitch={pitch}:tempo={tempo}
           "alimiter=limit=0.89:level=0,aresample=" + str(RATE))
 STYLES = {"ghost": {"pitch": 1.12, "tempo": 1.06}, "deep": {"pitch": 0.9, "tempo": 1.0}, "plain": None}
 
-# A natural voice needs only a trace of the machine: a thin second layer, a hint of the shell around it, an even level.
-TRACE = ("aresample=44100,highpass=f=80,{pitch}asplit=2[a][b];[b]afreqshift=shift=-31,highpass=f=700,volume=0.13[c];[a][c]amix=inputs=2:normalize=0,aecho=1:0.8:9:0.13,equalizer=f=3000:t=q:w=1.2:g=2,"
-         "acompressor=threshold=0.06:ratio=3:attack=6:release=140:makeup=3,aecho=1:0.9:57:0.05,alimiter=limit=0.89:level=0,aresample=" + str(RATE))
+# A natural voice, given the Ghost: a detuned second layer, a short metal comb and a faint ring, so it reads as a small machine
+# that learned to talk — without losing the words. A touch of inharmonic shift and slow tremolo give the robotic edge.
+TRACE = ("aresample=44100,highpass=f=90,{pitch}asplit=2[a][b];[b]afreqshift=shift=-44,highpass=f=560,volume=0.19[c];[a][c]amix=inputs=2:normalize=0,"
+         "aecho=1:0.9:1.8:0.5,chorus=0.6:0.9:7:0.3:0.28:2,tremolo=f=82:d=0.16,equalizer=f=2700:t=q:w=1.1:g=4,equalizer=f=420:t=q:w=1:g=-2,"
+         "acompressor=threshold=0.08:ratio=4:attack=4:release=110:makeup=3,aecho=1:0.9:53:0.06,alimiter=limit=0.89:level=0,aresample=" + str(RATE))
 NATURAL = {"ghost": TRACE.format(pitch=""), "deep": TRACE.format(pitch="rubberband=pitch=0.88:formant=shifted,"), "plain": "highpass=f=70,acompressor=threshold=0.06:ratio=3:attack=6:release=140:makeup=3,alimiter=limit=0.89:level=0,aresample=" + str(RATE)}
 
 # Windows has too few voices to always find both. A woman's voice becomes a man's by lowering the pitch a lot and the
