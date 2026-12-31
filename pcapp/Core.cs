@@ -63,6 +63,11 @@ public class UpdateServer : IDisposable {
     public const string Host = "d10u8i6su6clvi.cloudfront.net"; readonly TcpListener l; readonly byte[] image; volatile bool stop;
     public readonly TaskCompletionSource<bool> Asked = new TaskCompletionSource<bool>(), Done = new TaskCompletionSource<bool>(); public volatile int Sent; public int Size { get { return image.Length; } } public int Port { get { return ((IPEndPoint)l.LocalEndpoint).Port; } }
     public UpdateServer(IPAddress a, int port, byte[] image) { this.image = image; l = new TcpListener(a, port); l.Start(); Task.Run((Action)Run); }
+    public static bool CanUse(IPAddress a) { var t = new TcpListener(a, 0); try { t.Start(); return true; } catch (SocketException) { return false; } finally { t.Stop(); } }
+    /// The hotspot's address can go away for some seconds: only then try again. A port that is really taken fails at once.
+    public static async Task<UpdateServer> Open(IPAddress a, int port, byte[] image, int seconds = 20) {
+        for (var end = DateTime.UtcNow.AddSeconds(seconds); ; await Task.Delay(250)) try { return new UpdateServer(a, port, image); } catch (SocketException e) { if (e.SocketErrorCode != SocketError.AddressNotAvailable || DateTime.UtcNow > end) throw; }
+    }
     void Run() { while (!stop) try { var c = l.AcceptTcpClient(); Task.Run(() => { try { using (c) Serve(c); } catch (IOException) { } catch (SocketException) { } catch (ObjectDisposedException) { } }); } catch (SocketException) { if (stop) return; } catch (ObjectDisposedException) { return; } catch (InvalidOperationException) { return; } }
     void Serve(TcpClient c) {
         var s = c.GetStream(); s.ReadTimeout = s.WriteTimeout = 60000; var b = new StringBuilder();

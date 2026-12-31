@@ -244,6 +244,10 @@ es En el navegador del teléfono, abre *192.168.0.1*
 fr Choisissez le réseau *{0}* et saisissez ce mot de passe :
 de Wähle das WLAN *{0}* und gib dieses Passwort ein:
 es Elige la red *{0}* y escribe esta contraseña:
+= Don't see *{0}* in the list? Type the name in by hand and choose WPA2.
+fr *{0}* n'apparaît pas dans la liste ? Saisissez le nom à la main et choisissez WPA2.
+de *{0}* nicht in der Liste? Gib den Namen von Hand ein und wähle WPA2.
+es ¿No ves *{0}* en la lista? Escribe el nombre a mano y elige WPA2.
 = Serial number empty? Type the 8 digits from the sticker on the back. *Sticker lost? Type 00000000.*
 fr Numéro de série vide ? Saisissez les 8 chiffres de l'étiquette au dos. *Étiquette perdue ? Saisissez 00000000.*
 de Seriennummer leer? Gib die 8 Ziffern vom Aufkleber auf der Rückseite ein. *Aufkleber weg? Gib 00000000 ein.*

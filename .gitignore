@@ -24,3 +24,7 @@ install/original-hotspot.xml
 install/redirect-is-on
 *.exe
 *.pdb
+
+# Third-party WinDivert binaries (LGPL) bundled into the installer at build time; flag for licensing before public release
+pcapp/windivert/*.dll
+pcapp/windivert/*.sys

@@ -1,7 +1,8 @@
 """Builds build/Ghostlight.exe: the Windows app that owners download. Needs the .NET SDK, its 4.7.2 reference assemblies and
 Microsoft Edge (for the pictures); the firmware must be built first. The app itself needs only Windows 10 or 11.
 
-The exe contains the compiled firmware, and with it parts of MediaTek's SDK in compiled form."""
+The exe contains the compiled firmware, and with it parts of MediaTek's SDK in compiled form. It also bundles
+WinDivert (LGPL, pcapp/windivert/), which the elevated helper uses to answer the Ghost's hardcoded resolver."""
 import glob, io, os, re, subprocess, sys, tempfile
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(H); sys.path[:0] = [os.path.join(R, "install"), os.path.join(R, "brand")]
 import package, make
@@ -28,7 +29,7 @@ def texts():
         for l in langs:
             v = t.get(l, ""); same = lambda s: sorted(re.findall(r"\{\d\}", s)) + [s.count("*"), s.count("\\n")]
             if not v or same(v) != same(k): bad.append("%s: %s" % (l, k))
-    code = "".join(open(os.path.join(H, f), encoding="utf-8").read() for f in ("App.cs", "Core.cs", "Pc.cs")); fine = ("not a", "the Ghost closed", "wrong key", "The Ghost stopped", "no answer", "Not Found", "Ghostlight (demo", "Ghostlight keys", "Ghostlight app", "delete rule", "add rule", "advfirewall", "\\\" dir=in", "Bahnschrift", "Segoe", "Cascadia", "<Style", " dir=in", "Upload done")
+    code = "".join(open(os.path.join(H, f), encoding="utf-8").read() for f in ("App.cs", "Core.cs", "Pc.cs")); fine = ("not a", "the Ghost closed", "wrong key", "The Ghost stopped", "no answer", "Not Found", "Ghostlight (demo", "Ghostlight keys", "Ghostlight app", "delete rule", "add rule", "advfirewall", "interface ipv4", "udp.DstPort", "\\\" dir=in", "Bahnschrift", "Segoe", "Cascadia", "<Style", " dir=in", "Upload done")
     for s in re.findall(r'"((?:[^"\\]|\\.)*)"', code):
         if re.search(r"[A-Za-z]{2,} [a-zA-Z]+", s) and not s.startswith(fine) and s.lstrip("-") not in T: bad.append("not in texts.txt: " + s)
     if bad: sys.exit("\n".join(bad))
@@ -45,7 +46,9 @@ def main():
     open(out("firmware.part"), "wb").write(package.pack(loader.ljust(package.APP - package.LOADER, b"\xff") + package.app_image(code))); open(out("ghost.bin"), "wb").write(code)
     v = re.search(rb"Ghost firmware (\d+\.\d+\.\d+)", code)[1].decode(); open(out("version.txt"), "w").write(v); pictures()
     open(out("Info.cs"), "w").write('using System.Reflection;[assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2")][assembly:AssemblyTitle("Ghostlight")][assembly:AssemblyProduct("Ghostlight")][assembly:AssemblyDescription("New firmware for the 2017 Destiny 2 Ghost speaker")][assembly:AssemblyCopyright("Copyright iamslan. PolyForm Noncommercial 1.0.0")][assembly:AssemblyVersion("%s.0")]' % v)
-    core = [os.path.join(H, "Lang.cs"), os.path.join(H, "Core.cs"), os.path.join(H, "Pc.cs")]; res = ["-res:%s,%s" % (out(n), n) for n in ("firmware.part", "ghost.bin", "version.txt", "ghost.png", "lamp0.png", "lamp1.png", "lamp2.png", "word.png", "icon.png")] + ["-res:%s,texts.txt" % os.path.join(R, "lang", "texts.txt")]
+    wd = os.path.join(H, "windivert"); miss = [n for n in ("WinDivert64.dll", "WinDivert64.sys") if not os.path.exists(os.path.join(wd, n))]
+    if miss: sys.exit("missing WinDivert binaries in pcapp/windivert/: " + ", ".join(miss))
+    core = [os.path.join(H, "Lang.cs"), os.path.join(H, "Core.cs"), os.path.join(H, "Pc.cs")]; res = ["-res:%s,%s" % (out(n), n) for n in ("firmware.part", "ghost.bin", "version.txt", "ghost.png", "lamp0.png", "lamp1.png", "lamp2.png", "word.png", "icon.png")] + ["-res:%s,texts.txt" % os.path.join(R, "lang", "texts.txt")] + ["-res:%s,%s" % (os.path.join(wd, n), n) for n in ("WinDivert64.dll", "WinDivert64.sys")]
     compile(out("Ghostlight.exe"), core + [os.path.join(H, "App.cs"), os.path.join(H, "Demo.cs"), out("Info.cs")], "winexe", res + ["-win32icon:" + out("icon.ico"), "-win32manifest:" + os.path.join(H, "app.manifest")])
     if os.path.exists(os.path.join(H, "test", "Test.cs")): compile(out("test.exe"), core + [os.path.join(H, "test", "Test.cs")], "exe")
     print("build/Ghostlight.exe, %d KB, firmware %s" % (os.path.getsize(out("Ghostlight.exe")) // 1024, v))
