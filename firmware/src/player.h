@@ -13,8 +13,9 @@ bool player_muted(void);
 player_state_t player_state(void);
 void player_beep(unsigned hz, unsigned ms);
 /* Little tunes the Ghost plays by itself, so you know what it is doing without looking:
- * BOOT rising (it started), READY brighter (it joined Wi-Fi), SETUP (open for new Wi-Fi),
- * LOST falling (it cannot reach the Wi-Fi). They play only when nothing else is sounding. */
+ * BOOT wakes up (it started), READY is bright (it joined Wi-Fi), SETUP asks (open for new Wi-Fi),
+ * LOST droops (it cannot reach the Wi-Fi). They play when nothing else is sounding, at full volume
+ * whatever the volume is set to, and not at all while muted. chirp.c makes them. */
 enum { CHIME_BOOT, CHIME_READY, CHIME_SETUP, CHIME_LOST };
 void player_chime(int which);
 void player_report(void);

@@ -8,6 +8,7 @@
 #include "task.h"
 #include "semphr.h"
 #include "hal.h"
+#include "chirp.h"
 #include "level.h"
 #include "settings.h"
 
@@ -134,16 +135,34 @@ void sound_finish(void)
     if (get(MODE) & 8) start();
 }
 
+static void wav_header(uint32_t rate, uint32_t samples)
+{
+    uint32_t v, bytes = samples * 2;
+    uint8_t h[44] = "RIFF\0\0\0\0WAVEfmt \20\0\0\0\1\0\1\0\0\0\0\0\0\0\0\0\2\0\20\0data";
+    v = bytes + 36; memcpy(h + 4, &v, 4); memcpy(h + 24, &rate, 4); v = rate * 2; memcpy(h + 28, &v, 4); memcpy(h + 40, &bytes, 4);
+    sound_begin();
+    sound_play(h, 44);
+}
+
+void sound_chirp(int which)
+{
+    int16_t s[16], *echo = pvPortMalloc(CHIRP_ECHO * sizeof *echo);     /* without memory it plays dry */
+    uint32_t n;
+    sound_volume(100);
+    wav_header(CHIRP_RATE, chirp_length(which));
+    chirp_begin(which, echo);
+    while ((n = chirp_fill(s, 16))) sound_play((uint8_t *)s, n * 2);
+    sound_finish();
+    vPortFree(echo);
+}
+
 void sound_beep(unsigned hz, unsigned ms)
 {
     /* One period of a sine, 0-90 degrees, 16 steps */
     static const int16_t q[17] = { 0, 804, 1598, 2378, 3135, 3862, 4551, 5196, 5792, 6333, 6811, 7225, 7568, 7839, 8035, 8153, 8192 };
-    uint32_t rate = 16000, n = rate * ms / 1000, bytes = n * 2, ph = 0, v;
-    uint8_t h[44] = "RIFF\0\0\0\0WAVEfmt \20\0\0\0\1\0\1\0\0\0\0\0\0\0\0\0\2\0\20\0data";
+    uint32_t rate = 16000, n = rate * ms / 1000, ph = 0;
     int16_t s[16];
-    v = bytes + 36; memcpy(h + 4, &v, 4); memcpy(h + 24, &rate, 4); v = rate * 2; memcpy(h + 28, &v, 4); memcpy(h + 40, &bytes, 4);
-    sound_begin();
-    sound_play(h, 44);
+    wav_header(rate, n);
     for (uint32_t i = 0; i < n; i++) {
         uint32_t a = ph >> 26, k = a & 15, x = a & 16 ? 16 - k : k, edge = i < n - i ? i : n - i;
         int32_t y = a & 32 ? -q[x] : q[x];

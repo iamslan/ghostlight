@@ -100,7 +100,7 @@ static void command(char *s)
                "  join                 connect to one, and remember it\n"
                "  key                  show the key needed for updates over Wi-Fi\n"
                "  play URL | say URL   music, or an announcement\n"
-               "  stop | pause | resume | volume 0-100 | beep [Hz] | sound\n"
+               "  stop | pause | resume | volume 0-100 | beep [Hz] | chirp 0-3 | sound\n"
                "  forget               erase the saved network\n"
                "  restart              restart the Ghost\n");
     else if (!strcmp(s, "info")) {
@@ -133,7 +133,8 @@ static void command(char *s)
     else if (!strncmp(s, "beep", 4) && (!s[4] || s[4] == ' ')) {
         unsigned hz = s[4] ? (unsigned)atoi(s + 5) : 660;
         if (hz < 50 || hz > 7000) printf("50 to 7000 Hz, please.\n"); else player_beep(hz, 400);
-    } else if (!strncmp(s, "volume ", 7)) {
+    } else if (!strncmp(s, "chirp ", 6)) player_chime(atoi(s + 6));
+    else if (!strncmp(s, "volume ", 7)) {
         unsigned v = (unsigned)atoi(s + 7);
         if (v > 100) printf("0 to 100, please.\n"); else player_volume(v);
     } else if (!strcmp(s, "forget")) {
