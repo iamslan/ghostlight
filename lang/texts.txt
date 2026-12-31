@@ -1061,10 +1061,6 @@ es Espectro
 fr Grave
 de Tief
 es Grave
-= Plain computer voice
-fr Voix d'ordinateur simple
-de Einfache Computerstimme
-es Voz de ordenador normal
 = Bungie name
 fr Nom Bungie
 de Bungie-Name
@@ -1765,3 +1761,55 @@ es Luces automáticas activadas
 fr Lumières automatiques désactivées
 de Automatische Lichter sind aus
 es Luces automáticas desactivadas
+= No effect
+fr Sans effet
+de Ohne Effekt
+es Sin efecto
+= Hear it
+fr Écouter
+de Anhören
+es Escuchar
+= Voice {0}
+fr Voix {0}
+de Stimme {0}
+es Voz {0}
+= Give it a natural voice
+fr Donnez-lui une voix naturelle
+de Gib ihm eine natürliche Stimme
+es Dale una voz natural
+= Ten voices, five men and five women, that sound like people. They run on this PC, and nothing you make it say goes to the internet.
+fr Dix voix, cinq d'homme et cinq de femme, qui sonnent comme de vraies personnes. Elles tournent sur ce PC : rien de ce que vous lui faites dire ne part sur internet.
+de Zehn Stimmen, fünf Männer und fünf Frauen, die wie Menschen klingen. Sie laufen auf diesem PC: Nichts, was du ihn sagen lässt, geht ins Internet.
+es Diez voces, cinco de hombre y cinco de mujer, que suenan como personas. Funcionan en este PC: nada de lo que le hagas decir sale a internet.
+= Download them ({0} MB)
+fr Les télécharger ({0} Mo)
+de Herunterladen ({0} MB)
+es Descargarlas ({0} MB)
+= Downloading: {0} %
+fr Téléchargement : {0} %
+de Wird geladen: {0} %
+es Descargando: {0} %
+= Free, from its makers' page: Supertonic 3 by Supertone.
+fr Gratuites, depuis la page de leurs auteurs : Supertonic 3 de Supertone.
+de Kostenlos, von der Seite der Hersteller: Supertonic 3 von Supertone.
+es Gratis, desde la página de sus autores: Supertonic 3 de Supertone.
+= Hello, Guardian. This is how I sound now.
+fr Bonjour, Gardien. Voici ma nouvelle voix.
+de Hallo, Hüter. So klinge ich jetzt.
+es Hola, Guardián. Así sueno ahora.
+= There is not enough free space on this PC.
+fr Il n'y a pas assez de place libre sur ce PC.
+de Auf diesem PC ist nicht genug Platz frei.
+es No hay suficiente espacio libre en este PC.
+= The voices did not arrive in one piece. Try again.
+fr Les voix ne sont pas arrivées entières. Réessayez.
+de Die Stimmen kamen nicht vollständig an. Versuche es erneut.
+es Las voces no llegaron completas. Inténtalo de nuevo.
+= The voices could not be fetched. Check the internet connection and try again.
+fr Impossible de récupérer les voix. Vérifiez la connexion internet et réessayez.
+de Die Stimmen konnten nicht geladen werden. Prüfe die Internetverbindung und versuche es erneut.
+es No se pudieron obtener las voces. Comprueba la conexión a internet e inténtalo de nuevo.
+= The voices can only be added on the PC that runs Ghostlight.
+fr Les voix s'ajoutent uniquement sur le PC qui fait tourner Ghostlight.
+de Stimmen lassen sich nur auf dem PC hinzufügen, auf dem Ghostlight läuft.
+es Las voces solo se pueden añadir en el PC que ejecuta Ghostlight.

@@ -1,0 +1,67 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ghostlight, the film</title><style>
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1080px;overflow:hidden;position:relative;font:26px/1.4 "Segoe UI",sans-serif;color:#26282C;--head:Bahnschrift,"DIN Alternate",sans-serif;--mono:"Cascadia Mono",Consolas,monospace}
+#bg,#bg2{position:absolute;inset:0}#bg{background:radial-gradient(1200px 800px at 50% 44%,#23262D,#0D0E11)}#bg2{background:radial-gradient(1300px 900px at 50% 40%,#FFFFFF,#CBD2DC)}
+.at{position:absolute;left:0;top:0;transform-origin:0 0}#g{width:900px;height:796px;margin:-398px 0 0 -450px}#g svg{width:900px;height:796px;overflow:visible}
+.lit{fill:#EAF0FF;opacity:var(--v)}.halo{fill:var(--c);opacity:var(--v)}.lamp{filter:drop-shadow(0 0 calc(var(--v)*22px) var(--c))}.lamp[data-n="Red light"] .lit{fill:#F0332F}#ghost{--k:0}.m-up{transform:translate(calc(var(--k)*-3px),calc(var(--k)*-15px))}.m-down{transform:translate(calc(var(--k)*-3px),calc(var(--k)*15px))}.m-rear{transform:translate(calc(var(--k)*13px),0)}.m-left{transform:translate(calc(var(--k)*-13px),0)}
+#cap{position:absolute;left:160px;right:160px;bottom:84px;height:150px;display:grid;place-content:center;text-align:center;font:600 62px/1.16 var(--head);letter-spacing:-.01em;text-wrap:balance}
+#pc .face,#ph{outline:2px solid #ffffff2e}
+.name{position:absolute;font:600 28px var(--head);letter-spacing:.02em;text-align:center;width:300px;margin-left:-150px}
+#pc{position:relative;width:820px;height:560px;margin:-280px 0 0 -410px;transform-origin:410px 280px}#pc .face{position:absolute;inset:0 0 60px;border:14px solid #15171A;border-radius:18px;background:#FBFCFD;overflow:hidden;box-shadow:0 30px 70px #0006}#pc::after{content:"";position:absolute;left:270px;right:270px;bottom:0;height:60px;background:linear-gradient(90deg,#15171A,#3A3D44,#15171A);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+#ph{position:relative;width:310px;height:620px;margin:-310px 0 0 -155px;border:12px solid #15171A;border-radius:44px;background:#FBFCFD;overflow:hidden;box-shadow:0 30px 70px #0006;padding:44px 22px;font-size:20px;transform-origin:155px 310px}
+.in{position:absolute;inset:0;padding:46px;font-size:34px}.in h4,#ph h4{font:600 46px/1.15 var(--head);margin-bottom:18px}#ph h4{font-size:26px}
+.row{padding:13px 14px;border-radius:6px;margin-bottom:8px;background:#EEF1F5;white-space:nowrap}.row.on{background:#4A67F0;color:#fff}.lab{font-size:16px;color:#5C636E;margin:12px 0 4px}.btn{background:#4A67F0;color:#fff;text-align:center;font-weight:600;border-radius:4px;padding:12px;margin-top:20px}
+.bar{height:24px;border-radius:12px;background:#DDE2EA;overflow:hidden;margin:26px 0 12px}.bar i{display:block;height:100%;background:#4A67F0;transform-origin:0 0}
+#term{background:#16181C;color:#DDE2EC;font:28px/1.7 var(--mono)}#term b{color:#8FA2FF;font-weight:400}#term .ok{color:#7FD6A2}#term .q{border:2px solid #F0332F;border-radius:6px;padding:12px 18px;margin-top:14px}#term .allow{display:inline-block;background:#4A67F0;color:#fff;border-radius:4px;padding:2px 20px;margin-left:16px}
+#ask{width:900px;color:#E8EBF2;font:34px/1.7 var(--mono)}#ask i{font-style:normal;color:#8FA2FF}#ask strong{font:600 76px/1.15 var(--head);display:block;margin-top:26px}
+#list{width:800px;font:600 64px/1.28 var(--head)}#list small{display:block;font:26px/1.5 "Segoe UI";color:#5C636E;margin-top:14px}
+#sw{width:190px;height:74px;margin:-37px 0 0 -95px;border-radius:12px;background:#08090A;border:3px solid #5A5E68;padding:7px}#sw i{display:block;width:76px;height:54px;border-radius:7px;background:repeating-linear-gradient(90deg,#C9CED6 0 7px,#8D939E 7px 11px)}#cnt{font:600 60px var(--head);color:#fff;width:200px;text-align:center;margin-left:-100px}
+svg#air{position:absolute;inset:0;width:1920px;height:1080px}#end{position:absolute;left:0;right:0;top:640px;text-align:center}#end svg{height:74px}#end p{font:600 58px/1.2 var(--head);margin-top:34px}#end small{display:block;font:28px "Segoe UI";color:#4A67F0;margin-top:22px}#end em{display:block;font:normal 19px "Segoe UI";color:#5C636E;margin-top:44px}
+</style></head><body><div id="bg"></div><div id="bg2"></div><svg id="air"></svg>
+<div class="at" id="pcp"><div id="pc"><div class="face"><div class="in" id="inst"></div><div class="in" id="term"></div></div></div></div><div class="at" id="php"><div id="ph"></div></div>
+<div class="at" id="gp"><div id="g"><svg viewBox="205 35 590 522" id="ghost"><!--GHOSTPARTS--></svg></div></div>
+<div class="at" id="askp"><div id="ask"></div></div><div class="at" id="listp"><div id="list"></div></div><div class="at" id="swp"><div id="sw"><i></i></div></div><div class="at" id="cntp"><div id="cnt"></div></div>
+<div id="n1" class="name">Ghost</div><div id="n2" class="name"></div><div id="n3" class="name">PC</div><div id="cap"></div><div id="end"><!--WORD--><p></p><small>github.com/iamslan/ghostlight</small><em></em></div>
+<script>const D=/*DATA*/null;
+const $=i=>document.getElementById(i),c1=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=c1(x);return x*x*x*(x*(6*x-15)+10)},E=(t,a,d=.7)=>ease((t-a)/d),IN=(t,a,b,d=.5)=>E(t,a,d)*(1-E(t,b,d)),swell=(t,s)=>{const x=1-Math.abs(((t/s)%1+1)%1*2-1);return x*x*(3-2*x)};
+const key=(t,l,d=1.3)=>{let v=l[0][1];for(let i=1;i<l.length;i++)v+=(l[i][1]-l[i-1][1])*E(t,l[i][0],d);return v},M=D.m,X=D.x,LAMPS=[...document.querySelectorAll(".lamp")];
+const put=(e,x,y,s=1,o=1,r=0)=>{e=$(e);e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;e.style.opacity=o;e.style.visibility=o<.004?"hidden":"visible"},set=(e,h)=>{e=typeof e=="string"?$(e):e;if(e.innerHTML!==h)e.innerHTML=h},typed=(s,t,a,cps=24)=>s.slice(0,Math.max(0,Math.floor((t-a)*cps)));
+// loudness of the voice at a moment, and a slower follower, like in the Ghost
+const loud=t=>{for(const v of D.v)if(t>=v.at&&t<v.at+v.levels.length/25)return(v.levels[Math.floor((t-v.at)*25)]||0)/99;return 0},body=t=>{let s=0,w=0;for(let i=0;i<14;i++){const k=Math.exp(-i/5);s+=loud(t-i*.04)*k;w+=k}return s/w},talking=t=>D.v.find(v=>t>=v.at&&t<v.at+v.levels.length/25);
+function lights(t){const m=M;let l=[0,0,0],k=.05+.14*swell(t,6),blink=(t*.37+Math.sin(t*.21))%2.3<.05;const idle=[.07+.1*swell(t,6),blink?0:.35+.27*swell(t,6),0];
+ if(t<m.dies){l=idle;l[1]=Math.max(l[1],.6)}else if(t<m.dies+1.4){const q=1-(t-m.dies)/1.4;l=[0,q*(Math.sin(t*61)*Math.sin(t*37)>-.2?.9:.1),0];k=.3*q}else if(t<m.boot)k=0;
+ else if(t<m.ready-1.4){const w=swell(t-m.boot,1.15);l=[w,w,w];k=.7*w}else if(t<m.ready){l=[0,swell(t,1.4),0];k=.1}else if(t<m.ready+1.6){const q=t-m.ready;l=[q<.8?q/.8:(1.6-q)/.8,.5,0];k=l[0]}
+ else l=idle;
+ if(t>m.work&&t<m.wait)l=[.1+.9*swell(t,2.6),.42,0];if(t>m.wait&&t<m.allow){l=[.05,.35,(t*1.6)%1<.5?1:0];k=.12}if(t>m.allow&&t<m.done)l=[.1+.9*swell(t,2.6),.42,0];if(t>m.done&&t<m.also-.6){l=[1,1,.0];k=.7}
+ if(talking(t)){const h=loud(t),b=body(t);l=[.06+.78*b,.1+.9*h,Math.max(0,h-.35)/.65];k=.2+.8*b}return{l,k}}
+function frame(t){const m=M,day=E(t,m.boot-.2,1.6);$("bg2").style.opacity=day;const L=lights(t);LAMPS.forEach((g,i)=>g.style.setProperty("--v",c1(L.l[i]).toFixed(3)));
+ let k=0;for(let i=0;i<5;i++)k+=lights(t-i*.035).k/5;k+=3.1*IN(t,m.open+.2,m.three-.6,1.6);$("ghost").style.setProperty("--k",k.toFixed(3));
+ const alive=t<m.dies?1:day,gx=key(t,[[0,960],[m.open,530],[m.three,350],[m.boot,960],[m.claude,500],[m.destiny,600],[m.story,960]]),gy=key(t,[[0,470],[m.open,440],[m.three,420],[m.boot,430],[m.claude,430],[m.end,330]])+Math.sin(t*.9)*7*alive,gs=key(t,[[0,1],[m.open,.92],[m.three,.52],[m.boot,.93],[m.claude,.84],[m.story,.93],[m.end,.66]]);
+ put("gp",gx,gy,gs,E(t,0,1.2),Math.sin(t*.55)*1.3*alive);const look=t>m.ready?Math.sin(t*.7)*Math.max(0,Math.sin(t*1.9)-.6)*14:0;LAMPS[1].style.transform=`translate(${look.toFixed(1)}px,0)`;
+ // what it asked the web
+ put("askp",1130,250,1,IN(t,m.open+2.6,m.three-.4));set("ask",`<i>GET</i> ${typed("/latest/version.txt",t,m.open+2.9,26)}<br>${t>m.open+3.9?`<i>GET</i> ${typed("/latest/image.bin",t,m.open+3.9,26)}`:""}${t>m.open+5?`<strong>${X.who}</strong>`:""}`);
+ // three devices
+ const three=IN(t,m.three+.3,m.boot-.7,.9),pcx=key(t,[[m.three,1480],[m.claude-1,1370]],.01),work=IN(t,m.claude+.4,m.also-.3,.9);
+ put("pcp",pcx+(1-Math.max(three,work))*160,t<m.boot?410:430,t<m.boot?.86:1,Math.max(three,work));const quiz=IN(t,m.destiny+.3,m.story-.1,.8);
+ put("php",t<m.boot?880:1330,(t<m.boot?410:440)+(1-Math.max(three,quiz))*120,t<m.boot?.92:1.12,Math.max(three,quiz));
+ for(const[n,x]of[["n1",350],["n2",880],["n3",1480]]){$(n).style.cssText=`left:${x}px;top:742px;color:#fff;opacity:${three}`}$("n2").textContent=X.phone;$("n1").textContent=X.ghost;
+ // the switch
+ const flips=[0,1,2].filter(i=>t>m.s1+1+i*.55).length,off=[0,1,2].some(i=>t>m.s1+.78+i*.55&&t<m.s1+1+i*.55);put("swp",350,640,1,IN(t,m.s1+.2,m.s2-.2,.4));$("sw").firstChild.style.transform=`translateX(${off?2:88}px)`;put("cntp",535,598,1,flips?IN(t,m.s1+1,m.s2-.2,.2):0);set("cnt",flips?flips+"×":"");
+ // the phone
+ const row=(s,on)=>`<div class="row${on?" on":""}">${s}</div>`;
+ if(t<m.s2)set("ph",`<h4>${X.wifi}</h4>${row(X.home)}${row("Café_5G")}${t>m.s1+2.7?row("GHOST_COMPANION",true):""}`);
+ else if(t<m.boot)set("ph",`<h4>192.168.0.1</h4><div class="lab">${X.net}</div>${row(typed("GHOSTLIGHT-INSTALL",t,m.s2+.5,20)||"&nbsp;",t>m.s2+1.5)}<div class="lab">${X.pass}</div>${row("•".repeat(Math.max(0,Math.min(8,Math.floor((t-m.s2-1.6)*12))))||"&nbsp;")}<div class="btn" style="transform:scale(${t>m.s2+2.7&&t<m.s2+2.9?.94:1})">${t>m.s2+2.9?"✓":X.connect}</div>`);
+ else{const a=D.v[3];set("ph",`<h4>${X.askit}</h4>${row(typed(X.xurq,t,m.destiny+1,18)||"&nbsp;")}<div class="btn" style="transform:scale(${t>m.v4-1&&t<m.v4-.8?.94:1})">${X.ask}</div><p style="margin-top:26px;font-size:24px;line-height:1.35">${t>a.at?a.text:""}</p>`)}
+ // the PC
+ const p=c1((t-m.s3-.9)/(m.boot-m.s3-2.2));$("inst").style.display=t<m.boot?"":"none";$("term").style.display=t<m.boot?"none":"";
+ set("inst",t<m.s3+.4?`<h4>Ghostlight</h4><p>${t>m.s2+3.2?X.found:X.waiting}</p>`:`<h4>${p<1?X.installing:X.back}</h4><div class="bar"><i style="transform:scaleX(${p.toFixed(3)})"></i></div><p>${Math.floor(p*100)} %</p>`);
+ const w=m.work,ln=(at,s,cl="")=>t>at?`<div class="${cl}">${s}</div>`:"";set("term",`<div><b>&gt;</b> ${typed(X.task,t,m.claude+1.2,26)}</div>`+ln(w+.2,"● "+X.st1)+ln(w+1.6,"● "+X.st2)+(t>m.wait-.2?t<m.allow?`<div class="q">${X.may} <span class="allow" style="opacity:${t>m.allow-.3?.6:1}">${X.allow}</span></div>`:"":"")+ln(m.allow,"● "+X.st3)+ln(m.done-.1,"✓ "+X.st4,"ok"));
+ // in the air: rings from the Ghost, packets from the PC
+ let air="";const ring=(x,y,a,b,c)=>{if(t>a&&t<b)for(let i=0;i<3;i++){const q=((t-a)/1.8+i/3)%1;air+=`<circle cx="${x}" cy="${y}" r="${80+q*330}" fill="none" stroke="${c}" stroke-width="4" opacity="${(1-q)*.6*IN(t,a,b-.5,.5)}"/>`}};ring(350,420,m.s1+2.4,m.s2+.6,"#5B78FF");
+ if(t>m.s3+.7&&p<1){const at=q=>[1300+(430-1300)*q,(300-q*(1-q)*2*530)];air+=`<path d="M1300 300Q865 -230 430 300" fill="none" stroke="#5B78FF" stroke-width="3" opacity=".35"/>`;for(let i=0;i<9;i++){const q=((t*.55)+i/9)%1,[x,y]=at(q);air+=`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="4" fill="#8FA2FF" opacity="${Math.min(1,q*6,(1-q)*6)}"/>`}}set("air",air);
+ // the others
+ put("listp",1010,185,1,IN(t,m.also+.1,m.destiny-.3,.6));set("list",["Claude","Codex","Cursor","Copilot","Antigravity"].map((n,i)=>`<div style="opacity:${E(t,m.also+.2+i*.28,.3)};color:${i?"#26282C":"#4A67F0"}">${n}</div>`).join("")+`<small style="opacity:${E(t,m.also+1.9,.5)}">${X.more}</small>`);
+ // words
+ const v=talking(t)||D.v.find(v=>t>=v.at&&t<v.at+v.levels.length/25+.35),c=D.c.find(c=>t>=c[0]&&t<c[1]),e=$("cap");
+ if(v){e.className="said";set(e,X.q[0]+v.text+X.q[1]);e.style.color="#3A55D8";e.style.opacity=IN(t,v.at,v.at+v.levels.length/25+.1,.25);e.style.transform=""}else if(c){e.className="";set(e,c[2]);e.style.color=t<m.boot+.6?"#F1F3F6":"#26282C";e.style.opacity=IN(t,c[0],c[1]-.35,.35);e.style.transform=`translateY(${(1-E(t,c[0],.5))*14}px)`}else e.style.opacity=0;
+ const f=E(t,m.end+.8,.9);$("end").style.opacity=f;$("end").style.transform=`translateY(${(1-f)*20}px)`;set($("end").querySelector("p"),X.tag);set($("end").querySelector("em"),X.fan)}
+</script></body></html>

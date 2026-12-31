@@ -6,7 +6,7 @@ metal body around it, a faint second voice underneath. It imitates no actor.
   python voice.py "Eyes up." hello.wav            (needs ffmpeg; Windows voices, or espeak-ng / piper elsewhere)
 """
 import array, hashlib, math, os, re, shutil, struct, subprocess, sys, tempfile, threading, time, wave
-import tongue
+import natural, tongue
 from tongue import language
 def quiet_run(*a, **k):
     """Runs a helper program without a window flashing up on Windows."""
@@ -20,6 +20,11 @@ EFFECT = ("aresample=44100,highpass=f=140,rubberband=pitch={pitch}:tempo={tempo}
           "acompressor=threshold=0.09:ratio=4:attack=4:release=90:makeup=2.6,aecho=1:0.9:46|71:0.09|0.05,"
           "alimiter=limit=0.89:level=0,aresample=" + str(RATE))
 STYLES = {"ghost": {"pitch": 1.12, "tempo": 1.06}, "deep": {"pitch": 0.9, "tempo": 1.0}, "plain": None}
+
+# A natural voice needs only a trace of the machine: a thin second layer, a hint of the shell around it, an even level.
+TRACE = ("aresample=44100,highpass=f=80,{pitch}asplit=2[a][b];[b]afreqshift=shift=-31,highpass=f=700,volume=0.13[c];[a][c]amix=inputs=2:normalize=0,aecho=1:0.8:9:0.13,equalizer=f=3000:t=q:w=1.2:g=2,"
+         "acompressor=threshold=0.06:ratio=3:attack=6:release=140:makeup=3,aecho=1:0.9:57:0.05,alimiter=limit=0.89:level=0,aresample=" + str(RATE))
+NATURAL = {"ghost": TRACE.format(pitch=""), "deep": TRACE.format(pitch="rubberband=pitch=0.88:formant=shifted,"), "plain": "highpass=f=70,acompressor=threshold=0.06:ratio=3:attack=6:release=140:makeup=3,alimiter=limit=0.89:level=0,aresample=" + str(RATE)}
 
 # Windows has too few voices to always find both. A woman's voice becomes a man's by lowering the pitch a lot and the
 # throat (the formants) a little, and the other way round. It keeps its pace.
@@ -61,7 +66,7 @@ def _other(text, lang, out, name, gender):
     else: raise RuntimeError("no voice found: install espeak-ng, or piper with a voice file")
     quiet_run(cmd, input=text.encode(), check=True, capture_output=True, timeout=60); return gender
 
-def speak(text, style="ghost", name=None, lang=None, gender="male"):
+def speak(text, style="ghost", name=None, lang=None, gender="male", person=None):
     """Returns a WAV file as bytes: 22 kHz, mono, 16 bit."""
     text = re.sub(r"[\x00-\x1f\x7f]+", " ", text).strip()[:1200]
     if not text: raise ValueError("nothing to say")
@@ -69,8 +74,14 @@ def speak(text, style="ghost", name=None, lang=None, gender="male"):
     lang = lang or language(text)
     with tempfile.TemporaryDirectory() as t:
         raw, out = os.path.join(t, "raw.wav"), os.path.join(t, "out.wav")
-        got = (_windows if os.name == "nt" else _other)(text, lang, raw, name, gender)
-        fx = (TURN[gender] if got != gender and not name else "") + (EFFECT.format(**STYLES[style]) if STYLES[style] else "aresample=%d" % RATE)
+        fx = None
+        if person:
+            try:
+                rate, pcm = natural.speak(text, lang, person); fx = NATURAL[style]
+                with wave.open(raw, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(pcm)
+            except Exception as e: print("The natural voice did not work, so an ordinary one speaks:", repr(e)[:200])
+        if not fx: got = (_windows if os.name == "nt" else _other)(text, lang, raw, name, gender)
+        fx = fx or (TURN[gender] if got != gender and not name else "") + (EFFECT.format(**STYLES[style]) if STYLES[style] else "aresample=%d" % RATE)
         # the short silence gives the sound chip time to open up, and the lights time to fall back
         quiet_run([os.environ.get("GHOST_FFMPEG", "ffmpeg"), "-v", "error", "-y", "-i", raw, "-filter_complex", fx + ",adelay=120:all=1,apad=pad_dur=0.25", "-ac", "1", "-ar", str(RATE),
                         "-c:a", "pcm_s16le", "-map_metadata", "-1", "-fflags", "+bitexact", out], check=True, capture_output=True, timeout=60)
@@ -114,17 +125,21 @@ def levels(w, rate=25):
     return [v * 99 // top for v in r]
 class Voice:
     """Speaks, and remembers the last sentences so that repeating one is instant."""
-    def __init__(self, style="ghost", names=None, gender="male"): self.style, self.names, self.gender, self.kept, self.lock, self.have, self.asked = style, names or {}, gender, {}, threading.Lock(), None, -1e9
+    def __init__(self, style="ghost", names=None, gender="male", people=None): self.people = {"male": "M1", "female": "F4", **(people or {})}; self.style, self.names, self.gender, self.kept, self.lock, self.have, self.asked = style, names or {}, gender, {}, threading.Lock(), None, -1e9
+    def person(self):
+        """The natural voice in use, or None while this PC has none."""
+        return self.people[self.gender] if natural.can() and natural.have() else None
     def speaks(self):
         """Languages this PC has a voice for, looked up in the background and again now and then: somebody may be adding one."""
+        if self.person(): return list(tongue.LANGS)
         if time.monotonic() - self.asked > 20 and (self.have is None or tongue.now_in() not in self.have):
             self.asked = time.monotonic(); threading.Thread(target=lambda: setattr(self, "have", installed()), daemon=True).start()
         return self.have
     def say(self, text, with_chime=False, lang=None):
-        lang = lang or language(text); k = hashlib.sha256(repr((text, self.style, self.names, with_chime, lang, self.gender)).encode()).hexdigest()
+        lang = lang or language(text); k = hashlib.sha256(repr((text, self.style, self.names, with_chime, lang, self.gender, self.person())).encode()).hexdigest()
         with self.lock:
             if k not in self.kept:
-                w = speak(text, self.style, self.names.get(lang), lang, self.gender)
+                w = speak(text, self.style, self.names.get(lang), lang, self.gender, self.person())
                 self.kept[k] = wav(chime() + w[44:]) if with_chime else w
                 while len(self.kept) > 40: self.kept.pop(next(iter(self.kept)))
             return self.kept[k]

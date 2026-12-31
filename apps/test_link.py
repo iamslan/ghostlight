@@ -8,7 +8,7 @@ def ok(what, x):
 class G:
     closed = False; info = {"version": "9"}; lights = {}; player = {}
 class V:
-    style = "ghost"; gender = "male"
+    style = "ghost"; gender = "male"; people = {"male": "M1", "female": "F4"}
     def speaks(self): return ["en"]
 c = S.Config(os.path.join(tempfile.mkdtemp(), "c.json"))
 app = S.Ghostlight(c, connect=lambda t: G(), voice=V())

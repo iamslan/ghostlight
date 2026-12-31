@@ -59,8 +59,19 @@ next start. A broken transfer changes nothing. `tools/ghost-key.json` lets its h
 Only your key can change your Ghost's firmware over Wi-Fi, and it lives on the PC that set the Ghost up. In the app, open
 **My key** to save a copy to a file, or to restore one on another PC — open that file and this PC can change your Ghost
 again. The file (`ghostlight-key.txt`, or the tooling's `ghost-key.json`) is the key itself: keep it private, because
-whoever holds it can replace your Ghost's firmware. If you ever lose every copy, you can still re-pair over serial with
-`ghostota.py pair`, which reads the key the Ghost already holds.
+whoever holds it can replace your Ghost's firmware.
+
+### Lost every copy?
+
+Your Ghost can make a new key, for whoever holds it in their hands. In the app, choose *I lost my key* and follow it, or:
+
+```
+python tools/ghostota.py newkey
+```
+
+Then slide the Ghost's small switch off and on **six times**, leaving it on for about two seconds each time. The red light and the outer
+lights take turns: for 15 minutes it hands out a new key, and the old one stops working. Nothing else is erased. This needs firmware 0.19
+or newer. With a serial cable, `ghostota.py pair` reads the key that the Ghost already holds.
 
 ## Without opening it, from the command line
 
@@ -119,7 +130,13 @@ If the Ghost is still connected and you only want to move it: `python tools/ghos
 | the outer lights sweep once | connected |
 | the eye breathes, the red light blinks | it cannot reach your Wi-Fi, and keeps trying |
 | the eye and the outer lights take turns | waiting for GHOSTLIGHT-SETUP |
+| the red and the outer lights take turns | it offers a new key |
 | the lights run in a circle | receiving an update: do not unplug it |
+| the eye breathes slowly and blinks | all is well (*Automatic lights*) |
+| all three follow the sound, red on the loud parts | it speaks or plays |
+| the outer lights breathe | your AI assistant works |
+| the red light blinks | your AI assistant needs you |
+| a faint red glow | it is muted |
 
 It also chirps: once when it wakes up, brightly when it joins your Wi-Fi, like a question when it waits for GHOSTLIGHT-SETUP, and
 drooping when it cannot reach your Wi-Fi. These chirps always play at half volume. Mute the Ghost to silence them.

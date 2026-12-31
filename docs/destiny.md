@@ -6,11 +6,11 @@ shortcut to your Start menu. No Python, no ffmpeg — they travel inside it. It 
 
 ### The window and the small panel
 
-<img src="pictures/panel.png" alt="The small panel: volume with a mute button, three light switches, a box for a sentence, and the button that opens Ghostlight" width="354">
+<img src="pictures/panel.png" alt="The small panel: volume with a mute button, a box for a sentence, and the button that opens Ghostlight" width="354">
 
-The icon next to the clock is always there. It is pale while the Ghost is away and has a red dot when Claude waits for you.
+The icon next to the clock is always there. It is pale while the Ghost is away and has a red dot when an AI assistant waits for you.
 
-- **One click:** the small panel with volume, mute, the three lights and a sentence to say. A ✓ means that the Ghost confirmed it.
+- **One click:** the small panel with volume, mute and a sentence to say. A ✓ means that the Ghost confirmed it.
 - **Two clicks:** the full window. Closing it leaves the icon in place.
 - **Right click:** stop the sound, start with Windows, or quit.
 
@@ -33,10 +33,11 @@ It prints a link for this PC and one for your phone.
 | When is the weekly reset? The daily one? Is Xûr here? | nothing |
 | What is Xûr selling? What's this week's Nightfall? | a Bungie API key |
 | What's my power? How many hours have I played? | a Bungie API key and your Bungie name |
-
 | Who is online? Put on my raid loadout. | also signing in with Bungie |
 | Focus for 25 minutes. Remind me in ten minutes to check the oven. | nothing |
 | Anything else | an [AI in Home Assistant](home-assistant.md#talk-with-an-ai-in-character) |
+
+Ask in English, French, German or Spanish, whichever language Ghostlight is set to.
 
 A key is free. The page explains it step by step: *Destiny 2*, *Connect your Destiny 2 account*.
 
@@ -94,5 +95,6 @@ add the header `X-Ghostlight-Code`. `tools/ghostclient.py` talks to the Ghost di
 
 ## The voice
 
-`apps/voice.py` turns text into speech and adds the character: a little higher and quicker, a small metal body, a faint
-second voice. It is an original effect. Please do not add clones of the game's actors: those voices belong to real people.
+`apps/natural.py` reads aloud with [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), on your PC and without a graphics card. The
+model is Supertone's, under the OpenRAIL-M license; it is not in this repository, the app fetches it when you ask. Without it, the voices of
+Windows are used. `apps/voice.py` then adds the character: a small metal body and a faint second voice. It is an original effect. Please do not add clones of the game's actors: those voices belong to real people.

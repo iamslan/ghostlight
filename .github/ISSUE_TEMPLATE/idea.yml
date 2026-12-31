@@ -1,0 +1,6 @@
+name: An idea
+description: Something your Ghost should do
+body:
+  - type: textarea
+    attributes: { label: "What should it do, and when would you use it?" }
+    validations: { required: true }

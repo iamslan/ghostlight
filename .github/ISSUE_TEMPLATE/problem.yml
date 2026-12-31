@@ -1,0 +1,14 @@
+name: Something does not work
+description: Tell us what happened, and add the report file
+body:
+  - type: textarea
+    attributes: { label: "What did you do, and what happened?" }
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: The report file
+      description: "In Ghostlight: Settings, Something does not work?, Create a report file. Drop the file here. Passwords, codes, names and addresses are taken out first; read it before you post it."
+  - type: input
+    attributes: { label: "What do the lights do?", placeholder: "for example: the eye breathes, the red light blinks" }
+  - type: input
+    attributes: { label: "Which access point or router? (only for Wi-Fi problems)", placeholder: maker and model }

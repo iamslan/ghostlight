@@ -23,7 +23,8 @@ def main():
     work = os.path.join(O, "_pyi"); sep = ";"
     cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed", "--name", "GhostlightCompanion",
            "--distpath", O, "--workpath", work, "--specpath", work,
-           "--paths", APPS, "--paths", TOOLS,
+           "--paths", APPS, "--paths", TOOLS, "--hidden-import", "onnxruntime", "--hidden-import", "numpy",      # for the natural voices
+           *[x for m in ("matplotlib", "scipy", "pandas", "PIL", "tkinter", "sympy", "onnx", "torch", "IPython", "pytest") for x in ("--exclude-module", m)],
            "--add-data", os.path.join(APPS, "page.html") + sep + ".",
            "--add-data", os.path.join(BRAND, "icon.svg") + sep + ".",
            "--add-binary", ff + sep + "."]

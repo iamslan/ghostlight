@@ -1,40 +1,43 @@
-<img src="brand/banner.svg" alt="Ghostlight, and the Ghost speaker: outer lights on both sides, the eye, and a small red light above it" width="100%">
+<img src="docs/pictures/ghost.gif" alt="The Ghost speaker breathes, blinks red and speaks: Guardian, Claude needs your permission to go on" width="100%">
 
-**The 2017 Destiny 2 Ghost speaker lost its service. Ghostlight brings it back.**
+# A 2017 toy that tells you when your AI is done
 
-It is new software that you install over Wi-Fi, without opening the speaker. Your Ghost plays sound, moves its three
-lights to it, joins Home Assistant and answers questions about Destiny 2. And you can put your own programs on it.
+The Destiny 2 Ghost speaker lost its service and became a paperweight. Ghostlight puts new software on it, over Wi-Fi, without a
+screwdriver. Now it watches **Claude Code** for you, speaks up when a task is done or needs you, and shows it in light from across the room.
 
-[Install it](#install-it) · [What it does](#what-it-does) · [Write your own firmware](#write-your-own-firmware) · [Guides](#guides) · [FAQ](docs/faq.md)
+[**Watch the film**](docs/film/ghostlight.mp4) (99 seconds, with its real chirps and voice) · [Install it](#install-it) · [How we got in](docs/how-we-got-in.md) · [FAQ](docs/faq.md)
 
-## What it does
+## Start a task. Walk away.
+
+| | Your Ghost says | Its lights |
+|---|---|---|
+| **Your AI works** | with Claude, the step it is on | outer lights breathe |
+| **It needs you** | "Guardian, Claude needs your permission to go on." | the red light blinks |
+| **It is done** | "Guardian, Claude is done. All tests pass." | everything lights up |
+
+One click connects **Claude Code**. **Codex, Cursor, GitHub Copilot CLI and Google Antigravity** work too. What they do stays on your
+PC: no account, no cloud, nothing to pay. [How it works](docs/assistants.md)
+
+<img src="docs/pictures/claude.jpg" alt="The AI assistants page: Claude is working on step 3 of 5, with Codex, Cursor, Copilot and Antigravity below" width="100%">
+
+## And it is still a Ghost
 
 | | |
 |---|---|
-| **Speaker** | Plays music and announcements from any `http://` address: MP3, AAC, Ogg Vorbis, WAV. An announcement pauses the music. |
-| **Three lights** | The outer lights, the eye and the red light, each dimmable, with effects. While the Ghost speaks, the eye follows each syllable and the outer lights swell with the sentence. |
-| **Home Assistant** | Appears as an ESPHome device: one media player and three lights. Nothing to add. |
-| **A voice** | An original, slightly metallic Ghost-like voice for any text, made on your PC. |
-| **Destiny 2** | Ask about resets, Xûr, the Nightfall or your Guardian from your PC or phone. The Ghost answers aloud. |
-| **Claude** | Start a task in Claude Code and walk away. The Ghost calls you when it is done or needs you, and its lights show it from across the room. |
-| **Start sounds** | Original robotic chirps tell you that it wakes up, joined your Wi-Fi, or cannot reach it. |
-| **Updates over Wi-Fi** | Signed with a key that only you have. If a firmware breaks, a recovery program inside takes a new one. |
+| **It has a voice** | Ten natural voices, made on your PC, in English, French, German and Spanish. Nothing you make it say goes to the internet. |
+| **It feels alive** | Its eye breathes, blinks and follows each syllable. Now and then it tells you about its life. You can turn that off. |
+| **It knows Destiny 2** | Resets, Xûr, the Nightfall, your power, your friends. It names the raid you enter, tells you how it went, warns about a full postmaster and puts on a loadout when asked. |
+| **It lives at your desk** | Focus timer in light, reminders, raid nights, cheers for your Twitch channel, lights that follow explosions and music. |
+| **It joins your home** | Home Assistant finds it as an ESPHome device: one media player, three lights. Doorbell, laundry, or an AI that answers in character. |
+| **It is yours** | Updates are signed with a key that only you have. Nothing depends on a company's server any more. |
 
-The Ghost cannot hear you: like the original, which left listening to an Alexa device. You ask from a phone, a PC or Home Assistant.
+It cannot hear you: like the original, it has no working microphone. You ask from your PC, your phone or Home Assistant.
 
-**With the program on your PC**
+<img src="docs/pictures/page.jpg" alt="The Ghostlight window: on the left the Ghost, moving like the real one; on the right what Claude is doing, questions, speech and volume" width="100%">
 
-- **In your game:** it names the raid you enter, tells you how it went, warns about a full postmaster and puts on a loadout when asked.
-- **With Claude:** it calls you when Claude Code is done or needs you, so you can walk away. [How](docs/claude.md)
-- **With your sound:** explosions and music move its lights.
-- **At your desk:** a focus timer in light, reminders, raid nights, and cheers for your Twitch channel.
-- **At home:** doorbell, laundry, the garage left open, and an AI that answers in character, through Home Assistant.
+The app runs quietly next to the clock. One click there gives you the volume and a quick message.
 
-Open the app and choose **Open Ghostlight on this PC**: it runs quietly in the background, starts with Windows, and opens in its own window. Its icon next to the clock gives you volume, lights and a quick sentence in one click. No Python to install.
-
-<img src="docs/pictures/panel.png" alt="The small panel next to the clock: volume, three lights, a sentence to say" width="354">
-
-<img src="docs/pictures/page.jpg" alt="The Ghostlight window: the Ghost with its lights on the left, questions, speech, volume and focus timer on the right" width="100%">
+<img src="docs/pictures/panel.png" alt="The small panel next to the clock: volume, a sentence to say, and the button that opens Ghostlight" width="354">
 
 ## Install it
 
@@ -96,13 +99,16 @@ void app_main(void)                                 // red light on while someth
 | | |
 |---|---|
 | [**Questions and answers**](docs/faq.md) | start here when something is unclear or does not work |
-| [Installing](docs/install.md) | the app, the command line, the serial pins, and what to do when something is wrong |
+| [**AI assistants**](docs/assistants.md) | Claude Code, Codex, Cursor, Copilot, Antigravity |
+| [Destiny 2 and your PC](docs/destiny.md) | your game, sound lights, focus, Twitch |
 | [Home Assistant](docs/home-assistant.md) | speech, lights, ready-made automations, and an AI in character |
-| [Destiny 2](docs/destiny.md) | the PC program: your game, sound lights, focus, Twitch |
-| [Claude](docs/claude.md) | your Ghost calls you when Claude is done or needs you |
-| [Writing apps](docs/apps.md) and [building](docs/building.md) | for your own firmware |
+| [Installing](docs/install.md) | the app, the command line, the serial pins, and what to do when something is wrong |
 | [How we got in](docs/how-we-got-in.md) | opening the Ghost, the unsigned update, how we replaced its firmware, and the Wi-Fi it refused to join |
 | [Hardware](docs/hardware.md) | the pins, the memory and the chips, as we found them |
+| [Writing apps](docs/apps.md) and [building](docs/building.md) | for your own firmware |
+
+**Something does not work?** In Ghostlight, open *Settings*, *Something does not work?*, *Create a report file*, and
+[open an issue](../../issues/new/choose) with it. Passwords, codes, names and addresses are taken out first.
 
 ## License
 
@@ -110,6 +116,7 @@ void app_main(void)                                 // red light on while someth
 noncommercial purpose, if you pass on the license and the line that starts with `Required Notice:`. Selling it, or
 devices that contain it, needs my permission. Because of that limit it is "source available", not open source.
 
-Ghostlight is a fan project. It is not made, approved or supported by Bungie, MediaTek, Amazon or the maker of the
-speaker. This repository contains none of their code or voices. The drawing of the speaker is our own, but the design it
+Ghostlight is a fan project. It is not made, approved or supported by Bungie, Anthropic, MediaTek, Amazon or the maker of
+the speaker. This repository contains none of their code or voices. The
+natural voices are [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) by Supertone: the app fetches them from there when you ask it to. The drawing of the speaker is our own, but the design it
 shows, Destiny and its Ghost belong to Bungie. You change your own device at your own risk.

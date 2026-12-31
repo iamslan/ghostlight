@@ -131,7 +131,7 @@ ok("a strange answer does not crash", Assistant({"ha_url": "h", "ha_token": "t",
 fake = FakeGhost(6055); cfg = S.Config(os.path.join(tempfile.mkdtemp(), "c.json")); cfg.update(ghost="127.0.0.1", port=8753, style="plain", game_lights=True)
 class Quick:
     style = "plain"
-    gender = "male"
+    gender = "male"; people = {"male": "M1", "female": "F4"}
     def speaks(self): return ["en"]
     def say(self, t, chime=False, lang=None): spoken.append(t); return b"RIFF" + bytes(3000)
 spoken = []; app = S.Ghostlight(cfg, lambda h: Ghost(h, 6055), Quick()); srv = S.Server(("127.0.0.1", 8753), S.handler(app)); threading.Thread(target=srv.serve_forever, daemon=True).start()

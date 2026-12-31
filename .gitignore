@@ -29,3 +29,4 @@ install/redirect-is-on
 pcapp/windivert/*.dll
 pcapp/windivert/*.sys
 firmware/test/t_flash.bin*
+models/
