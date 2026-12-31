@@ -62,6 +62,24 @@ def chime():
 
 def wav(pcm): return struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 36 + len(pcm), b"WAVE", b"fmt ", 16, 1, 1, RATE, RATE * 2, 2, 16, b"data", len(pcm)) + pcm
 
+def package(wav_bytes):
+    """Prepare a spoken clip for sending to the Ghost, smaller over Wi-Fi.
+
+    The Ghost's firmware decodes MP3, so we hand it MP3 instead of raw WAV: a quarter of the bytes, which
+    is gentler on a weak signal. The sample rate and single channel are kept exactly (RATE, mono), so the
+    sound-to-light envelope the firmware draws during speech is unchanged. On any trouble (no ffmpeg, no
+    MP3 encoder) it returns the original WAV, so an announcement is never lost.
+
+    Returns (bytes, extension, content_type)."""
+    try:
+        out = subprocess.run([os.environ.get("GHOST_FFMPEG", "ffmpeg"), "-v", "error", "-f", "wav", "-i", "pipe:0",
+                              "-ac", "1", "-ar", str(RATE), "-c:a", "libmp3lame", "-b:a", "96k", "-f", "mp3", "pipe:1"],
+                             input=wav_bytes, capture_output=True, timeout=30)
+        if out.returncode == 0 and (out.stdout[:3] == b"ID3" or out.stdout[:2] in (b"\xff\xfb", b"\xff\xf3", b"\xff\xfa")):
+            return out.stdout, "mp3", "audio/mpeg"
+    except Exception: pass
+    return wav_bytes, "wav", "audio/wav"
+
 class Voice:
     """Speaks, and remembers the last sentences so that repeating one is instant."""
     def __init__(self, style="ghost", names=None): self.style, self.names, self.kept, self.lock = style, names or {}, {}, threading.Lock()
