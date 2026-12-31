@@ -35,6 +35,7 @@ def main():
     if r.returncode: sys.exit("PyInstaller refused")
     app = os.path.join(O, "GhostlightCompanion")
     size = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(app) for f in fs)
+    import window_build; window_build.main()
     print("build/GhostlightCompanion/, %d MB" % (size // 1048576))
 
 if __name__ == "__main__": main()

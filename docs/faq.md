@@ -42,8 +42,13 @@ No, unless you opened the Ghost and copied its memory first. The original servic
 Only for what the PC does: speaking your texts, Destiny 2, Claude, focus timer, reminders. Home Assistant talks to the Ghost
 directly, without your PC.
 
+### Where is the program? I closed its window.
+It keeps running next to the clock. If you do not see its icon, click the small arrow there. One click opens the
+[small panel](destiny.md#the-window-and-the-small-panel) for volume, lights and a quick sentence. Two clicks open the window. To stop it,
+right-click the icon and choose *Quit Ghostlight*.
+
 ### Can it hear me?
-No. You ask from the page, your phone or [Home Assistant](home-assistant.md#talk-with-an-ai-in-character), and the Ghost answers aloud.
+No. You ask from the PC, your phone or [Home Assistant](home-assistant.md#talk-with-an-ai-in-character), and the Ghost answers aloud.
 
 ### Is it a Bluetooth speaker?
 No. It plays what it is given over Wi-Fi: announcements, and music from an `http://` address or Home Assistant. It does not
@@ -53,22 +58,22 @@ replace your PC's speakers.
 No. It needs its micro USB cable.
 
 ### Which languages does it speak?
-The app and the page come in English, French, German and Spanish. The Ghost reads English and French with a matching voice, if Windows has one.
+The programs come in English, French, German and Spanish. The Ghost reads English and French with a matching voice, if Windows has one.
 Questions about Destiny 2 are in English. With an AI in Home Assistant you can ask in any language.
 
 ### Is that the voice from the game?
 No. The voice, the chirps and the drawings are our own. Nothing is taken from the game.
 
 ### How do I use it on my phone?
-On the page, open *Settings* and point the phone's camera at the picture. The phone must be on your home Wi-Fi. The picture
+In Ghostlight on your PC, open *Settings* and point the phone's camera at the picture. The phone must be on your home Wi-Fi. The picture
 contains a private code, so do not post it.
 
 ### How do I update it?
 Open the app, choose *Update my Ghost*, then *Update now*. You see how far it is, and the app checks that the Ghost came back with the new
 version.
 
-### The start sound is too loud.
-It always plays at full volume, so you hear it across the room. Mute the Ghost, for example in Home Assistant, and it stays silent.
+### Can I silence the start sound?
+It always plays at half volume, whatever the volume is set to. Mute the Ghost, with the speaker button in the small panel next to the clock or in Home Assistant, and it stays silent.
 
 ### Does it send anything to the internet?
 The Ghost does not call any company's server. The program on your PC asks Bungie for Destiny 2, and Twitch if you enter a channel. With
@@ -79,11 +84,15 @@ Yes. One click connects it. [Your Ghost and Claude](claude.md)
 
 ## Trouble
 
+### Ghostlight opens in my browser instead of its own window.
+Windows is missing its web component, *Microsoft Edge WebView2 Runtime*. Windows 11 has it; on an older Windows 10 you get it free
+from Microsoft. Until then everything works in the browser.
+
 ### The app does not find my Ghost.
 1. Is it plugged in? Its eye should be lit.
 2. Give it a minute after you plug it in.
 3. The PC must be on the same network. Guest networks usually keep devices apart.
-4. Still nothing: type its address on the page, under *Settings*, *Something does not work?* Your router shows it.
+4. Still nothing: type its address in Ghostlight, under *Settings*, *Something does not work?* Your router shows it.
 
 What the lights mean: [the table](install.md#what-the-lights-say).
 

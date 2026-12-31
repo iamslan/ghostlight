@@ -199,7 +199,7 @@ class Ghostlight:
                 "focus": f and {"left": max(0, int((f["end"] - self.now()).total_seconds())), "rest": f["rest"]}, "reminders": sorted(self.c["reminders"], key=lambda r: r["at"]), "raid_nights": self.c["raid_nights"],
                 "game": {"where": c.name, "kind": c.show, "problem": self.problem, "behind": c.lag, "signed_in": self.account.signed_in}, "sound_problem": self.sound.problem,
                 "claude": {**claudelink.status(), "show": self.claude.show(), "plan": self.claude.progress()},
-                "on_pc": self.exe and {"autostart": __import__("onpc").autostart_on(self.exe), "ghost": self.c["ghost"], "light_sound": self.c["light_sound"], **({"link": self.phone_link()} if here else {})}}
+                "on_pc": self.exe and {"autostart": __import__("onpc").autostart_on(self.exe), "ghost": self.c["ghost"], "light_sound": self.c["light_sound"], **({"link": self.phone_link(), "pid": os.getpid()} if here else {})}}
     def do(self, what, a, here=True):
         if what == "say": self.say(str(a["text"]), bool(a.get("chime"))); return {"said": self.said}
         if what == "ask":
@@ -214,6 +214,7 @@ class Ghostlight:
             g.light(a["name"], bool(a.get("on", True)), None if b is None else min(1.0, max(0.0, float(b))), a.get("effect")); return {}
         if what == "volume": self.need().volume(min(1.0, max(0.0, float(a["level"])))); return {}
         if what == "stop": self.need().command("stop"); return {}
+        if what == "mute": self.need().command("mute" if a["on"] else "unmute"); return {}
         if what == "settings":
             for k in SWITCHES:
                 if k in a: self.c[k] = bool(a[k])

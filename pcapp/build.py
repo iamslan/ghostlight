@@ -29,7 +29,7 @@ def texts():
         for l in langs:
             v = t.get(l, ""); same = lambda s: sorted(re.findall(r"\{\d\}", s)) + [s.count("*"), s.count("\\n")]
             if not v or same(v) != same(k): bad.append("%s: %s" % (l, k))
-    code = "".join(open(os.path.join(H, f), encoding="utf-8").read() for f in ("App.cs", "Core.cs", "Pc.cs")); fine = ("not a", "the Ghost closed", "wrong key", "The Ghost stopped", "no answer", "Not Found", "Ghostlight (demo", "Ghostlight keys", "Ghostlight app", "delete rule", "add rule", "advfirewall", "interface ipv4", "udp.DstPort", "\\\" dir=in", "Bahnschrift", "Segoe", "Cascadia", "<Style", " dir=in", "Upload done")
+    code = "".join(open(os.path.join(H, f), encoding="utf-8").read() for f in ("App.cs", "Core.cs", "Pc.cs", "Window.cs")); fine = ("not a", "the Ghost closed", "wrong key", "The Ghost stopped", "no answer", "Not Found", "Ghostlight (demo", "Ghostlight keys", "Ghostlight app", "delete rule", "add rule", "advfirewall", "interface ipv4", "udp.DstPort", "\\\" dir=in", "Bahnschrift", "Segoe", "Cascadia", "<Style", " dir=in", "Upload done")
     for s in re.findall(r'"((?:[^"\\]|\\.)*)"', code):
         if re.search(r"[A-Za-z]{2,} [a-zA-Z]+", s) and not s.startswith(fine) and s.lstrip("-") not in T: bad.append("not in texts.txt: " + s)
     if bad: sys.exit("\n".join(bad))

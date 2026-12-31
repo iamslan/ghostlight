@@ -31,6 +31,8 @@ It runs two builds and packs the result into `build/Ghostlight-<version>-windows
 
 - `pcapp/build.py` makes `Ghostlight.exe`, the installer that puts Ghostlight on a Ghost over Wi-Fi.
 - `pcapp/companion_build.py` makes `GhostlightCompanion\`, the program that runs the Ghost from the PC.
+- `pcapp/window_build.py`, which it calls, makes its window, tray icon and small panel. It needs Microsoft's `Microsoft.Web.WebView2` package
+  in your NuGet folder. Keep the build in a short folder: past 260 characters Windows cannot load the window, and the browser opens instead.
 
 Run the two builds yourself (leave off `--build`) when you only want to repack after a change. The zip also carries a plain-English readme and a `Third-party notices.txt`.
 

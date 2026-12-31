@@ -6,7 +6,7 @@ from ghostclient import field, parse, varint, u32, f32, text
 LIGHTS = {1: "Inner light", 2: "Outer lights", 3: "Red light"}; EFFECTS = ["Pulse", "Blink", "Flicker", "Sound"]
 class FakeGhost:
     def __init__(self, port=6053):
-        self.light = {k: [k == 1, 1.0, "None"] for k in LIGHTS}; self.volume, self.state, self.heard, self.clients = 0.5, 1, [], []
+        self.light = {k: [k == 1, 1.0, "None"] for k in LIGHTS}; self.volume, self.muted, self.state, self.heard, self.clients = 0.5, False, 1, [], []
         self.s = socket.create_server(("127.0.0.1", port)); threading.Thread(target=self.run, daemon=True).start()
     def run(self):
         while True:
@@ -20,7 +20,7 @@ class FakeGhost:
     def tell(self, c=None):
         for x in [c] if c else self.clients:
             for k, (on, b, e) in self.light.items(): self.send(x, 24, self.k(k) + field(2, on) + field(3, b) + field(9, e))
-            self.send(x, 64, self.k(9) + field(2, self.state) + field(3, self.volume))
+            self.send(x, 64, self.k(9) + field(2, self.state) + field(3, self.volume) + field(4, self.muted))
     def play(self, url):
         self.state = 4; self.tell()
         try: d = urllib.request.urlopen(url, timeout=5).read()
@@ -51,6 +51,7 @@ class FakeGhost:
                     self.tell()
                 elif t == 65:
                     if 4 in m: self.volume = f32(m, 5); self.tell()
+                    if 2 in m and m.get(3, [0])[0] in (3, 4): self.muted = m[3][0] == 3; self.tell()
                     if 6 in m: threading.Thread(target=self.play, args=(text(m, 7),), daemon=True).start()
         except (OSError, IndexError, ValueError): pass
         if c in self.clients: self.clients.remove(c)

@@ -22,7 +22,7 @@ Two programs are in this folder.
 
 2. GhostlightCompanion\\GhostlightCompanion.exe
    Runs the Ghost from this PC: ask it questions, make it talk, follow a game, sync the lights.
-   Ghostlight.exe sets this up for you ("Run Ghostlight on this PC"), so you rarely start it by hand.
+   Ghostlight.exe sets this up for you ("Open Ghostlight on this PC"), so you rarely start it by hand.
 
 Windows has not seen these programs before, so at the first start it shows a blue box.
 Click "More info", then "Run anyway". They are not harmful; they are simply new.
@@ -36,6 +36,9 @@ NOTICES = """Third-party notices
 GhostlightCompanion carries a copy of ffmpeg (https://ffmpeg.org) to make the Ghost's voice.
 ffmpeg is not part of Ghostlight and keeps its own licence. Before sharing this zip in public,
 include ffmpeg's licence and, where its licence requires it, a link to its source.
+
+The window of GhostlightCompanion uses Microsoft WebView2 (https://aka.ms/webview2).
+Its licence is in GhostlightCompanion\\window\\WebView2 licence.txt.
 
 Everything else in this zip is Ghostlight's own code, under the licence in LICENSE.
 """

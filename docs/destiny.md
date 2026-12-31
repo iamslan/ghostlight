@@ -1,10 +1,20 @@
 # Destiny 2 and the PC program
 
 The simple way, with nothing to install: open **Ghostlight.exe** and choose **Open Ghostlight on this PC**. It puts a small
-background program in place, starts it every time you sign in to Windows, opens the control page, and adds a *Ghostlight*
+background program in place, starts it every time you sign in to Windows, opens its window, and adds a *Ghostlight*
 shortcut to your Start menu. No Python, no ffmpeg — they travel inside it. It finds the Ghost on your network by itself.
 
-On the page, under *Settings*, you can turn *Start with Windows* off, or quit the program (*Something does not work?*). To use it
+### The window and the small panel
+
+<img src="pictures/panel.png" alt="The small panel: volume with a mute button, three light switches, a box for a sentence, and the button that opens Ghostlight" width="354">
+
+The icon next to the clock is always there. It is pale while the Ghost is away and has a red dot when Claude waits for you.
+
+- **One click:** the small panel with volume, mute, the three lights and a sentence to say. A ✓ means that the Ghost confirmed it.
+- **Two clicks:** the full window. Closing it leaves the icon in place.
+- **Right click:** stop the sound, start with Windows, or quit.
+
+In the window, under *Settings*, you can turn *Start with Windows* off, or quit the program (*Something does not work?*). To use it
 on your phone, point the phone's camera at the picture there. The picture carries a code: do not post it. Windows may ask whether other devices may reach the program; the Ghost must, to fetch what it says.
 
 ### From the source (for development)
@@ -45,8 +55,9 @@ Bungie does not share health, ammunition or kills while you play, so the Ghost d
 
 1. At bungie.net/en/Application choose OAuth client type *Confidential*, redirect URL `https://localhost/`, and tick the scopes to
    read your Destiny vault and inventory, to move or equip items, and to read your user data (for friends).
-2. Copy the key, client_id and client_secret to the page (*Destiny 2*, *Connect your Destiny 2 account*), on the PC that runs Ghostlight. Choose *Save*, then *Sign in with Bungie*.
-3. Bungie then sends you to a page that does not open. That is expected: copy its whole address into the box and choose *Finish*.
+2. Copy the key, client_id and client_secret into Ghostlight (*Destiny 2*, *Connect your Destiny 2 account*), on the PC that runs Ghostlight. Choose *Save*, then *Sign in with Bungie*.
+3. A window with Bungie's own page opens. Sign in and allow it; the window then closes by itself.
+   In a browser, Bungie instead ends on a page that does not open. That is expected: copy its whole address into the box and choose *Finish*.
 
 Never give anybody `apps/config.json` or that address. *Sign out* makes Ghostlight forget the pass.
 

@@ -15,7 +15,7 @@ lights to it, joins Home Assistant and answers questions about Destiny 2. And yo
 | **Three lights** | The outer lights, the eye and the red light, each dimmable, with effects. While the Ghost speaks, the eye follows each syllable and the outer lights swell with the sentence. |
 | **Home Assistant** | Appears as an ESPHome device: one media player and three lights. Nothing to add. |
 | **A voice** | An original, slightly metallic Ghost-like voice for any text, made on your PC. |
-| **Destiny 2** | Ask about resets, Xûr, the Nightfall or your Guardian from a web page. The Ghost answers aloud. |
+| **Destiny 2** | Ask about resets, Xûr, the Nightfall or your Guardian from your PC or phone. The Ghost answers aloud. |
 | **Claude** | Start a task in Claude Code and walk away. The Ghost calls you when it is done or needs you, and its lights show it from across the room. |
 | **Start sounds** | Original robotic chirps tell you that it wakes up, joined your Wi-Fi, or cannot reach it. |
 | **Updates over Wi-Fi** | Signed with a key that only you have. If a firmware breaks, a recovery program inside takes a new one. |
@@ -30,9 +30,11 @@ The Ghost cannot hear you: like the original, which left listening to an Alexa d
 - **At your desk:** a focus timer in light, reminders, raid nights, and cheers for your Twitch channel.
 - **At home:** doorbell, laundry, the garage left open, and an AI that answers in character, through Home Assistant.
 
-Open the app and choose **Open Ghostlight on this PC**: it runs quietly in the background, starts with Windows, and opens its control page. No Python to install.
+Open the app and choose **Open Ghostlight on this PC**: it runs quietly in the background, starts with Windows, and opens in its own window. Its icon next to the clock gives you volume, lights and a quick sentence in one click. No Python to install.
 
-<img src="docs/pictures/page.jpg" alt="The control page: the Ghost with its lights on the left, questions, speech, volume and focus timer on the right" width="100%">
+<img src="docs/pictures/panel.png" alt="The small panel next to the clock: volume, three lights, a sentence to say" width="354">
+
+<img src="docs/pictures/page.jpg" alt="The Ghostlight window: the Ghost with its lights on the left, questions, speech, volume and focus timer on the right" width="100%">
 
 ## Install it
 

@@ -569,10 +569,10 @@ es Mi clave
 fr Ghostlight tourne sur ce PC
 de Ghostlight läuft auf diesem PC
 es Ghostlight funciona en este PC
-= It now starts with Windows and runs in the background. Its page has opened in your browser, and a *Ghostlight* shortcut is in your Start menu.
-fr Il démarre maintenant avec Windows et tourne en arrière-plan. Sa page s'est ouverte dans votre navigateur, et un raccourci *Ghostlight* se trouve dans le menu Démarrer.
-de Es startet jetzt mit Windows und läuft im Hintergrund. Seine Seite hat sich im Browser geöffnet, und im Startmenü liegt eine *Ghostlight*-Verknüpfung.
-es Ahora se inicia con Windows y funciona en segundo plano. Su página se ha abierto en el navegador, y hay un acceso directo *Ghostlight* en el menú Inicio.
+= It now starts with Windows. Its window has opened, and its icon is next to the clock: click it for volume and lights. If you do not see the icon, click the small arrow there.
+fr Il démarre maintenant avec Windows. Sa fenêtre s'est ouverte et son icône se trouve à côté de l'horloge : cliquez dessus pour le volume et les lumières. Si vous ne la voyez pas, cliquez sur la petite flèche.
+de Es startet jetzt mit Windows. Sein Fenster hat sich geöffnet, und sein Symbol ist neben der Uhr: Klick darauf für Lautstärke und Lichter. Siehst du es nicht, klick dort auf den kleinen Pfeil.
+es Ahora se inicia con Windows. Su ventana se ha abierto y su icono está junto al reloj: haz clic en él para el volumen y las luces. Si no lo ves, haz clic en la flechita.
 = The PC program, GhostlightCompanion.exe, is not next to this app. Download Ghostlight again to get it.
 fr Le programme pour PC, GhostlightCompanion.exe, n'est pas à côté de cette application. Téléchargez à nouveau Ghostlight pour l'obtenir.
 de Das PC-Programm GhostlightCompanion.exe liegt nicht neben dieser App. Laden Sie Ghostlight erneut herunter, um es zu erhalten.
@@ -717,6 +717,30 @@ es Tu Espectro está actualizado
 fr Il est revenu et confirme qu'il utilise *{0}*.
 de Er ist zurück und bestätigt, dass *{0}* läuft.
 es Ha vuelto y confirma que usa *{0}*.
+= Open Ghostlight
+fr Ouvrir Ghostlight
+de Ghostlight öffnen
+es Abrir Ghostlight
+= Mute
+fr Rendre muet
+de Stumm schalten
+es Silenciar
+= Unmute
+fr Rétablir le son
+de Ton einschalten
+es Activar el sonido
+= Muted
+fr Son coupé
+de Stumm geschaltet
+es Silenciado
+= Sound is back on
+fr Le son est rétabli
+de Der Ton ist wieder an
+es El sonido vuelve a estar activo
+= Ghostlight keeps running here, next to the clock. Click the icon for volume and lights.
+fr Ghostlight reste ouvert ici, à côté de l'horloge. Cliquez sur l'icône pour le volume et les lumières.
+de Ghostlight läuft hier neben der Uhr weiter. Klick auf das Symbol für Lautstärke und Lichter.
+es Ghostlight sigue activo aquí, junto al reloj. Haz clic en el icono para el volumen y las luces.
 # --- the web page
 = Lights
 fr Lumières
@@ -1510,3 +1534,7 @@ es Claude solo se puede conectar en el PC donde funciona Ghostlight.
 fr Un problème est survenu sur votre PC. Réessayez.
 de Auf deinem PC ist etwas schiefgegangen. Versuch es noch einmal.
 es Algo falló en tu PC. Inténtalo de nuevo.
+= Sign in in the window that opened. The rest happens by itself.
+fr Connectez-vous dans la fenêtre qui s'est ouverte. Le reste se fait tout seul.
+de Melde dich im neuen Fenster an. Der Rest geschieht von selbst.
+es Inicia sesión en la ventana que se abrió. El resto ocurre solo.

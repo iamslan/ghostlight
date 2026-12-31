@@ -148,7 +148,7 @@ void sound_chirp(int which)
 {
     int16_t s[16], *echo = pvPortMalloc(CHIRP_ECHO * sizeof *echo);     /* without memory it plays dry */
     uint32_t n;
-    sound_volume(100);
+    sound_volume(50);                                   /* 100 startled people */
     wav_header(CHIRP_RATE, chirp_length(which));
     chirp_begin(which, echo);
     while ((n = chirp_fill(s, 16))) sound_play((uint8_t *)s, n * 2);

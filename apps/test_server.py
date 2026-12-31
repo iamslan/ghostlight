@@ -25,6 +25,7 @@ threading.Thread(target=app.keep_connected, daemon=True).start(); ok("finds the 
 ok("light", ask("POST", "/api/light", {"name": "Red light", "on": True, "brightness": 0.4, "effect": "Sound"})[0] == 200 and until(lambda: fake.light[3][0] and abs(fake.light[3][1] - .4) < .01 and fake.light[3][2] == "Sound"))
 ok("wrong light, effect and number", [ask("POST", "/api/light", x)[0] for x in ({"name": "x"}, {"name": "Red light", "effect": "x"}, {"name": "Red light", "brightness": "x"}, {})] == [400] * 4)
 ok("volume", ask("POST", "/api/volume", {"level": 7})[0] == 200 and until(lambda: fake.volume == 1.0))
+ok("mute and back", ask("POST", "/api/mute", {"on": True})[0] == 200 and until(lambda: app.state()["player"]["muted"]) and ask("POST", "/api/mute", {"on": False})[0] == 200 and until(lambda: not app.state()["player"]["muted"]))
 r = ask("POST", "/api/ask", {"text": "when is the weekly reset?"}); ok("answer", r[1]["spoken"] and "weekly reset is in" in r[1]["answer"])
 ok("the Ghost got the voice", until(lambda: fake.heard) and fake.heard[-1][:4] == b"RIFF" and len(fake.heard[-1]) > 60000 and fake.heard[-1][22:28] == b"\x01\x00\x22\x56\x00\x00")
 ok("nothing to say", ask("POST", "/api/say", {"text": "  "})[0] == 400 and ask("POST", "/api/say", {})[0] == 400)

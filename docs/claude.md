@@ -17,7 +17,7 @@ Tasks under 20 seconds stay silent, because you are still sitting there. From 22
 1. Open Ghostlight on the PC where you use Claude Code.
 2. Choose **Claude**, then **Connect Claude**.
 
-That is all. *Disconnect* on the same page undoes it. The section only appears when Claude Code is on the PC.
+That is all. *Disconnect* in the same place undoes it. The section only appears when Claude Code is on the PC.
 
 ## Good to know
 

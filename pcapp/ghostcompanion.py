@@ -1,14 +1,14 @@
 """GhostlightCompanion.exe: the Ghostlight PC program as a quiet background app, with no Python to install.
 
-It is apps/server.py frozen together with Python and ffmpeg. It runs with no window; the control page in the browser
-is its whole face. What it does:
+It is apps/server.py frozen together with Python and ffmpeg. It runs with no window of its own.
+window/GhostlightWindow.exe is its face: the icon next to the clock and the app window. Without it, the page opens in the browser. What it does:
 
   GhostlightCompanion.exe              start the program (this is what runs when Windows starts)
   GhostlightCompanion.exe --install    copy into the user's folder, start with Windows, add a Start-menu shortcut
   GhostlightCompanion.exe --open       open the page (starting the program first if it is not already running)
   GhostlightCompanion.exe --uninstall  stop starting with Windows and remove the shortcut
 """
-import os, sys, webbrowser
+import json, os, subprocess, sys, urllib.request, webbrowser
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 for p in ("apps", "tools"):                                   # so it also runs straight from source, not only frozen
@@ -30,6 +30,19 @@ if FROZEN and (sys.stdout is None or sys.stderr is None):     # a windowless app
 
 def page_url(c): return "http://localhost:%d/" % c["port"]   # the same PC is always trusted, so it needs no code
 
+def owner(c):
+    """The process that is already running the Ghost, or 0 if it does not say."""
+    try: return int(json.load(urllib.request.urlopen("http://127.0.0.1:%d/api/state" % c["port"], timeout=2))["on_pc"]["pid"])
+    except (OSError, ValueError, KeyError, TypeError): return 0
+
+def face(c, show, pid):
+    """Starts the icon next to the clock, and its window if asked. A second start only brings the window forward."""
+    win = os.path.join(os.path.dirname(sys.executable), "window", "GhostlightWindow.exe") if FROZEN else ""
+    if os.path.exists(win):
+        try: subprocess.Popen([win, "--port", str(c["port"])] + (["--parent", str(pid)] if pid else []) + ([] if show else ["--hidden"]), cwd=onpc.data_dir(), close_fds=True); return
+        except OSError: pass
+    if show: webbrowser.open(page_url(c))
+
 def running(c):
     """True if a Ghostlight is already answering on this PC's port."""
     import socket
@@ -41,14 +54,14 @@ def running(c):
 def run(open_page):
     c = server.Config(os.path.join(onpc.data_dir(), "config.json"))
     if running(c):                                            # one is enough; just show the page
-        if open_page: webbrowser.open(page_url(c))
+        if open_page: face(c, True, owner(c))
         return
     exe = sys.executable if FROZEN else None
     try: s, app = server.serve(c, exe=exe)
     except OSError:                                            # lost the race, or the port is busy: another instance owns it
-        if open_page: webbrowser.open(page_url(c))
+        if open_page: face(c, True, owner(c))
         return
-    if open_page: webbrowser.open(page_url(c))
+    face(c, open_page, os.getpid())
     try: s.serve_forever()
     except KeyboardInterrupt: pass
 
@@ -56,7 +69,7 @@ def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "--install":
         exe = onpc.install(sys.executable)
-        import subprocess; subprocess.Popen([exe, "--open"], close_fds=True)
+        subprocess.Popen([exe, "--open"], close_fds=True)
         return
     if arg == "--uninstall": onpc.uninstall(sys.executable); return
     run(open_page=arg == "--open")

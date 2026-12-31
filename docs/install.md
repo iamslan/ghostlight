@@ -122,7 +122,7 @@ If the Ghost is still connected and you only want to move it: `python tools/ghos
 | the lights run in a circle | receiving an update: do not unplug it |
 
 It also chirps: once when it wakes up, brightly when it joins your Wi-Fi, like a question when it waits for GHOSTLIGHT-SETUP, and
-drooping when it cannot reach your Wi-Fi. These chirps play at full volume. Mute the Ghost to silence them.
+drooping when it cannot reach your Wi-Fi. These chirps always play at half volume. Mute the Ghost to silence them.
 
 ## When something is wrong
 

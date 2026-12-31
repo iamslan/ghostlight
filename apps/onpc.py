@@ -56,7 +56,7 @@ def _stop_running():
     while time.time() < end:                                          # wait for the old one to let go of the port
         s = socket.socket(); s.settimeout(0.3)
         try: s.connect(("127.0.0.1", port)); s.close(); time.sleep(0.3)
-        except OSError: s.close(); return
+        except OSError: s.close(); time.sleep(1.5); return            # its window closes with it
 
 def install(src_exe):
     """Copy the companion into the user's own folder and make it start with Windows. Returns the installed exe."""

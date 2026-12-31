@@ -112,6 +112,8 @@ select{background:var(--card);border:1px solid var(--line);border-radius:3px;pad
 <script>/*I18N*/</script>
 <script>
 const $=i=>document.getElementById(i),L=[["Outer lights","#5B78FF"],["Inner light","#5B78FF"],["Red light","#D9282C"]];let S={},pick="Inner light",hold=0,timer;
+// inside the Windows app, the page tells its window about the language, the theme and the Bungie sign-in
+const APP=window.chrome?.webview;
 let LANG=localStorage.ghostlang||(navigator.language||"en").slice(0,2);if(!LANGS.some(l=>l[0]==LANG))LANG="en";
 function T(s){if(LANG=="en"||!s)return s;const t=I18N[s];return t&&t[LANG]||s}
 function F(s,...a){return T(s).replace(/\{(\d)\}/g,(_,i)=>a[i])}
@@ -121,11 +123,11 @@ function applyLang(){document.documentElement.lang=LANG;
  for(const e of document.querySelectorAll("[data-ta]"))e.setAttribute("aria-label",T(e.dataset.ta));
  $("lang").value=LANG;applyTheme();if(S.connected!=null)draw()}
 for(const[c,n]of LANGS)$("lang").add(new Option(n,c));
-$("lang").onchange=e=>{LANG=e.target.value;localStorage.ghostlang=LANG;applyLang()};
+$("lang").onchange=e=>{LANG=e.target.value;localStorage.ghostlang=LANG;applyLang();applyTheme()};
 // theme: auto follows the system, or the person's own choice, kept on this device
 let theme=localStorage.ghosttheme||"auto";
 function isDark(){return theme=="dark"||(theme!="light"&&matchMedia("(prefers-color-scheme:dark)").matches)}
-function applyTheme(){document.documentElement.dataset.theme=theme=="auto"?"":theme;const d=isDark();$("theme").textContent=d?"☀":"☾";$("theme").setAttribute("aria-label",T(d?"Light theme":"Dark theme"))}
+function applyTheme(){document.documentElement.dataset.theme=theme=="auto"?"":theme;const d=isDark();$("theme").textContent=d?"☀":"☾";$("theme").setAttribute("aria-label",T(d?"Light theme":"Dark theme"));APP?.postMessage({lang:LANG,dark:d})}
 $("theme").onclick=()=>{theme=isDark()?"light":"dark";localStorage.ghosttheme=theme;applyTheme()};
 try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{if(theme=="auto")applyTheme()})}catch(e){}
 // a generous place to click around every light
@@ -167,7 +169,7 @@ function more(){for(const x of document.querySelectorAll("[data-s]"))x.checked=!
  const pc=S.on_pc;$("onpc").hidden=!pc;if(pc){if(document.activeElement!=$("autostart"))$("autostart").checked=pc.autostart;const L=pc.link;$("phone").hidden=!L;if(L&&$("qr").dataset.l!=L){$("qr").dataset.l=L;$("qr").innerHTML=qr(L)}}$("fix").hidden=!pc;$("ghostat").textContent=pc?.ghost?F("Your Ghost is at {0}.",pc.ghost):T("Searching for your Ghost on the network…");claude();
  for(const i of document.querySelectorAll("[data-f] input"))if(document.activeElement!=i&&!i.value){if(["bungie_name","twitch"].includes(i.name)&&!i.dataset.d&&S[i.name]){i.value=S[i.name];i.dataset.d=1}else if(has(i.name)&&!S[i.name])i.placeholder=T("Saved. Type to replace it.")}}
 for(const f of document.querySelectorAll("[data-f]"))f.onsubmit=e=>{e.preventDefault();const a={};for(const i of f.querySelectorAll("input"))if(i.value||i.dataset.d)a[i.name]=i.value;if(!Object.keys(a).length)return oops("Nothing to save yet. Fill in a field first.");send(f,async()=>{if(await tell("setup",a,T("Saved.")))for(const i of f.querySelectorAll("input"))if(!i.dataset.d)i.value=""})};
-$("signin").onclick=async()=>{if(S.game?.signed_in)return confirm(T("Sign out of Bungie?"))&&tell("signout",{},T("Signed out."));const w=window.open("","_blank"),j=await act("signin",{});if(!j)return w?.close();$("back").hidden=false;if(w){w.opener=null;w.location=j.open}else oops("Your browser blocked the Bungie window. Allow it and try again.")};
+$("signin").onclick=async()=>{if(S.game?.signed_in)return confirm(T("Sign out of Bungie?"))&&tell("signout",{},T("Signed out."));if(APP){const j=await act("signin",{});if(j){APP.postMessage({signin:j.open});note(T("Sign in in the window that opened. The rest happens by itself."),"",12000)}return}const w=window.open("","_blank"),j=await act("signin",{});if(!j)return w?.close();$("back").hidden=false;if(w){w.opener=null;w.location=j.open}else oops("Your browser blocked the Bungie window. Allow it and try again.")};
 $("back").onsubmit=e=>{e.preventDefault();send(e.target,async()=>{if(await tell("signin",{address:$("addr").value},T("Signed in."))){$("back").hidden=true;$("addr").value=""}})};
 async function look(){if(Date.now()>hold)try{const r=await fetch("/api/state");if(r.ok){const n=await r.json();if(Date.now()>hold){S=n;draw()}}}catch{$("link").textContent=T("Ghostlight on your PC does not answer. Is it still running?")}setTimeout(look,document.hidden?5000:1000)}
 $("bright").onchange=e=>{const n=pick,l=S.lights[n],v=e.target.value/100;l.brightness=v;l.on=true;tell("light",{name:n,brightness:v},T(n)+": "+e.target.value+"%",s=>Math.abs((s.lights?.[n]?.brightness??9)-v)<.02);draw()};
@@ -198,6 +200,7 @@ function qr(text){const N=33,b=[...new TextEncoder().encode(text)];if(b.length>7
  const F=0b111011111000100,at=i=>(F>>i&1)==1;for(let i=0;i<=5;i++)set(8,i,at(i));set(8,7,at(6));set(8,8,at(7));set(7,8,at(8));for(let i=9;i<15;i++)set(14-i,8,at(i));for(let i=0;i<8;i++)set(N-1-i,8,at(i));for(let i=8;i<15;i++)set(8,N-15+i,at(i));set(8,N-8,true);
  const all=[...d,...e];let i=0;for(let r=N-1;r>=1;r-=2){if(r==6)r=5;for(let v=0;v<N;v++)for(let j=0;j<2;j++){const x=r-j,y=(r+1&2)==0?N-1-v:v;if(m[y][x]===null){m[y][x]=((i<800?all[i>>3]>>7-(i&7)&1:0)^(x+y)%2==0)==1;i++}}}
  return`<svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges"><path fill="#000" d="${m.map((l,y)=>l.map((v,x)=>v?`M${x} ${y}h1v1h-1z`:"").join("")).join("")}"/></svg>`}
+APP?.addEventListener("message",e=>{const m=String(e.data);m=="signed-in"?done(T("Signed in.")):m[0]=="!"&&oops(m.slice(1))});
 // the main column is split into named views; one shows at a time, and the choice is kept on this device
 const VIEWS=[["v-ghost","Ghost"],["v-destiny","Destiny 2"],["v-claude","Claude"],["v-set","Settings"]];let view=localStorage.ghostview;if(!VIEWS.some(v=>v[0]==view))view="v-ghost";
 function showView(id){view=id;localStorage.ghostview=id;for(const[v]of VIEWS)$(v).hidden=v!=id;for(const b of $("views").children)b.setAttribute("aria-selected",b.dataset.v==id)}

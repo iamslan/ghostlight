@@ -141,7 +141,7 @@ static void player_task(void *arg)
         if (chime >= 0 && k < 0) {
             int c = chime;
             chime = -1;
-            if (!muted) { sound_chirp(c); sound_volume(muted ? 0 : settings.volume); }   /* loud, then back to the owner's volume */
+            if (!muted) { sound_chirp(c); sound_volume(muted ? 0 : settings.volume); }   /* half volume, then back to the owner's volume */
         }
         if (k < 0 || (k == MUSIC && paused)) { vTaskDelay(20); continue; }
         if (feeding >= 0 && feeding != k) sound_finish();

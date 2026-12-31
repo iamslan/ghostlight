@@ -160,7 +160,7 @@ public class App : Window {
             try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "--install") { UseShellExecute = true }); }
             catch (Exception e) { Lights(0, 1, 1); await Show(null, "Open Ghostlight on this PC", new Page[] { P(Lang.F("Windows says: {0}", e.Message)) }, new[] { "Back" }); return; }
         }
-        Lights(1, 1, 0); await Show(null, "Ghostlight runs on this PC", new Page[] { P("It now starts with Windows and runs in the background. Its page has opened in your browser, and a *Ghostlight* shortcut is in your Start menu.") }, new[] { "Finish" });
+        Lights(1, 1, 0); await Show(null, "Ghostlight runs on this PC", new Page[] { P("It now starts with Windows. Its window has opened, and its icon is next to the clock: click it for volume and lights. If you do not see the icon, click the small arrow there.") }, new[] { "Finish" });
     }
     async Task MyKey() {
         while (true) {
