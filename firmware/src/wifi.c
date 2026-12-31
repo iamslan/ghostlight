@@ -14,14 +14,17 @@
 #include "esphome.h"
 #include "ghost.h"
 #include "lights.h"
+#include "player.h"
 #include "settings.h"
 #include "sha256.h"
 #include "update.h"
 
 #define MAX_APS 24
 static volatile bool wifi_up, scan_done, joined, wanted;
-static volatile bool stuck;
+static volatile bool stuck, setup_now;
 static volatile unsigned away;           /* half seconds without a network */
+
+void wifi_enter_setup(void) { setup_now = true; }
 static wifi_scan_list_item_t aps[MAX_APS];
 extern struct netif sta_if;
 
@@ -89,13 +92,35 @@ static void use_setup_network(void)
 static void update_task(void *arg) { (void)arg; update_serve(GHOST_VERSION); }
 static void connected_task(void *arg)
 {
-    unsigned silent = 0;
+    unsigned silent = 0, hold = 0;
+    bool was_on = false, cried = false;
     (void)arg;
     for (unsigned t = 0;; t++) {
         bool on = online();
-        if (on && lights_show == SHOW_CONNECTING) lights_show = SHOW_NOTHING;
+        show_t show = lights_show;
+        bool mine = show != SHOW_SPEAKING && show != SHOW_UPDATING;  /* leave the player and updater alone */
+        if (setup_now) {                                       /* the owner slid the switch: offer new Wi-Fi now */
+            setup_now = false; hold = 1200;                    /* ~10 minutes of looking for GHOSTLIGHT-SETUP */
+            printf("Setup mode: looking for GHOSTLIGHT-SETUP.\n");
+            if (mine) lights_show = SHOW_SETUP;
+            player_chime(CHIME_SETUP);
+            radio_cycle(); use_setup_network();
+        } else if (on) {
+            if (!was_on) {                                     /* just came online */
+                if (mine) lights_show = SHOW_READY;
+                player_chime(CHIME_READY); hold = 0; cried = false;
+            }
+        } else if (mine && wanted && show != SHOW_SETUP) {
+            if (away > 90) { lights_show = SHOW_NOWIFI; if (!cried) { cried = true; player_chime(CHIME_LOST); } }
+            else if (show == SHOW_NOTHING || show == SHOW_BOOTING) lights_show = SHOW_CONNECTING;
+        }
+        was_on = on;
         away = on || !wanted ? 0 : away + 1;
-        if (away && away % 90 == 0 && !stuck) {                /* every 45 s; three times home, once the setup network */
+        if (hold) {                                            /* switch-triggered setup: re-offer, then give up to home */
+            hold--;
+            if (!on && hold % 60 == 0) { radio_cycle(); use_setup_network(); }
+            if (!hold && !on) { radio_cycle(); use_network(settings.ssid, settings.pass); }
+        } else if (away && away % 90 == 0 && !stuck) {         /* every 45 s; three times home, once the setup network */
             bool setup = away % 360 == 270;
             printf(setup ? "Looking for GHOSTLIGHT-SETUP...\n" : "No Wi-Fi, joining again...\n");
             radio_cycle();
@@ -194,6 +219,8 @@ void wifi_join(const char *ssid, const char *pass)
         printf(settings_save() ? "Saved: the Ghost will join by itself from now on.\n" : "Could not save it.\n");
     }
     wifi_start();
+    if (lights_show == SHOW_BOOTING || lights_show == SHOW_NOTHING || lights_show == SHOW_NOWIFI || lights_show == SHOW_SETUP)
+        lights_show = SHOW_CONNECTING;
     away = 0;
     r = use_network(ssid, pass);
     if (r < 0) { printf("Wi-Fi refused the settings (%d).\n", (int)r); return; }

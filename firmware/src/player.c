@@ -20,6 +20,15 @@ static char url[2][URL_MAX];
 static volatile bool wanted[2], cancel[2], paused, muted;       /* set by anyone, acted on by the player task */
 static volatile player_state_t state = PLAYER_IDLE;
 static volatile struct { unsigned hz, ms; } tone;
+/* Short status tunes, each a run of (Hz, ms) notes. See player.h for what they mean. */
+static const uint16_t chime_boot[]  = { 523,110, 659,110, 784,170 };
+static const uint16_t chime_ready[] = { 659,100, 880,100, 1047,180 };
+static const uint16_t chime_setup[] = { 784,120, 988,120, 784,170 };
+static const uint16_t chime_lost[]  = { 440,170, 349,260 };
+static const struct { const uint16_t *note; uint8_t notes; } chime_kind[] = {
+    { chime_boot, 3 }, { chime_ready, 3 }, { chime_setup, 3 }, { chime_lost, 2 } };
+static volatile const uint16_t *chime;
+static volatile uint8_t chime_left;
 static volatile TickType_t volume_changed;
 static char problem[80] = "none";
 
@@ -137,6 +146,7 @@ static void player_task(void *arg)
         if (lights_show == SHOW_NOTHING && k == VOICE) lights_show = SHOW_SPEAKING;
         if (volume_changed && xTaskGetTickCount() - volume_changed > 10000 && k < 0) { volume_changed = 0; settings_save(); }
         if (tone.hz && k < 0) { sound_beep(tone.hz, tone.ms); tone.hz = 0; }
+        if (chime && k < 0) { const uint16_t *c = (const uint16_t *)chime; sound_beep(c[0], c[1]); chime = --chime_left ? c + 2 : NULL; }
         if (k < 0 || (k == MUSIC && paused)) { vTaskDelay(20); continue; }
         if (feeding >= 0 && feeding != k) sound_finish();
         if (feeding != k) { sound_begin(); feeding = k; }
@@ -151,6 +161,7 @@ void player_start(void)
     st[MUSIC].fd = st[VOICE].fd = -1;
     if (!sound_init()) { printf("The audio chip does not answer.\n"); return; }
     xTaskCreate(player_task, "player", 3072 / sizeof(StackType_t), NULL, 5, NULL);
+    player_chime(CHIME_BOOT);                           /* a little rising tune: the Ghost is awake */
 }
 
 bool player_play(const char *u, bool announcement)
@@ -176,6 +187,12 @@ void player_mute(bool m) { muted = m; if (sound_init()) sound_volume(m ? 0 : set
 bool player_muted(void) { return muted; }
 player_state_t player_state(void) { return state; }
 void player_beep(unsigned hz, unsigned ms) { tone.ms = ms; tone.hz = hz; }
+void player_chime(int which)
+{
+    if (which < 0 || which >= (int)(sizeof chime_kind / sizeof *chime_kind)) return;
+    chime_left = chime_kind[which].notes;
+    chime = chime_kind[which].note;
+}
 void player_report(void)
 {
     static const char *const n[] = { "?", "idle", "playing", "paused", "announcing" };

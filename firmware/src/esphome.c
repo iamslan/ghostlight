@@ -189,10 +189,13 @@ static bool handle(client_t *c, unsigned type, const uint8_t *p, unsigned n)
         str(9, version); str(12, "Ghostlight"); str(13, "Ghost");
         return reply(c, 10);
     case 11: return describe(c);
-    case 20:
+    case 20: {
+        static bool greeted;                            /* once per start: the first app or HA to connect gets a brief hello */
         c->subscribed = true;
+        if (!greeted) { greeted = true; lights_linked(); }
         for (unsigned i = 0; i < LIGHTS; i++) if (!send_light(c, i)) return false;
         return send_player(c);
+    }
     case 32: light_command(r); return true;
     case 65: player_command(r); return true;
     case 62:

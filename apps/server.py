@@ -37,6 +37,7 @@ class Ghostlight:
         self.account = Account(config, config.save); self.destiny.api.token = self.account.token; self.companion = Companion(self.destiny.api, self.account); self.desk = Desk(config, config.save); self.assistant = Assistant(config)
         self.sound = SoundLights(lambda: self.ghost, lambda: self.wish is None and self.painted is None); self.wish = self.painted = self.base = None; self.twitch = None; self.problem = ""; self.queue, self.more = [], threading.Condition(); self.speaker = None
         self.now = lambda: datetime.now().astimezone(); self._gen = 0        # bumps whenever the address is set by hand
+        self._seen = 0.0; self._last = {"version": None, "lights": {}, "player": {}}   # hold "connected" over a brief drop on a weak link
     def _try(self, target, connect=None):
         try: self.ghost = (connect or self.connect)(target); print("Connected to the Ghost, version %s%s." % (self.ghost.info["version"], " over USB" if connect is self.sconnect else "")); return True
         except OSError: self.ghost = None; return False
@@ -183,8 +184,13 @@ class Ghostlight:
         finally: s.close()
         return "http://%s:%d/?code=%s" % (ip, self.c["port"], self.c["code"])
     def state(self, here=False):
-        g = self.ghost; on = g is not None and not g.closed; f = self.desk.focus; c = self.companion
-        return {"connected": on, "version": g.info.get("version") if on else None, "lights": g.lights if on else {}, "player": g.player if on else {}, "said": self.said,
+        g = self.ghost; live = g is not None and not g.closed; f = self.desk.focus; c = self.companion
+        if live:                                                    # remember the last good moment, so a lossy Wi-Fi link does not flicker "offline"
+            self._seen = time.monotonic(); self._last = {"version": g.info.get("version"), "lights": g.lights, "player": g.player}
+        on = live or (self._seen and time.monotonic() - self._seen < 20)   # hold "connected" for 20 s after the last contact
+        last = self._last if on else {"version": None, "lights": {}, "player": {}}
+        return {"connected": on, "version": (g.info.get("version") if live else last["version"]) if on else None,
+                "lights": (g.lights if live else last["lights"]) if on else {}, "player": (g.player if live else last["player"]) if on else {}, "said": self.said,
                 "speak_up": self.c["speak_up"], "bungie": bool(self.c["bungie_key"]), "style": self.voice.style, "styles": list(STYLES),
                 **{k: self.c[k] for k in SWITCHES}, "set": [k for k in SETUP if self.c[k]], "bungie_name": self.c["bungie_name"], "twitch": self.c["twitch"], "twitch_joined": bool(self.twitch and self.twitch.joined),
                 "focus": f and {"left": max(0, int((f["end"] - self.now()).total_seconds())), "rest": f["rest"]}, "reminders": sorted(self.c["reminders"], key=lambda r: r["at"]), "raid_nights": self.c["raid_nights"],

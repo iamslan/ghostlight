@@ -61,7 +61,7 @@ def main():
     ld, n = re.subn(r"ORIGIN\s*=\s*0x10079000,\s*LENGTH\s*=\s*0x001ED000", "ORIGIN = 0x%08X, LENGTH = 0x%X" % (CODE, END - CODE), ld)
     if n != 1: sys.exit("unexpected linker script")
     open(out + "/ghost.ld", "w").write(ld)
-    link = machine + ["--specs=nano.specs", "-nostartfiles"] + ["-Wl,-wrap=" + w for w in WRAP] + \
+    link = machine + ["--specs=nano.specs", "-nostartfiles", "-fno-use-linker-plugin"] + ["-Wl,-wrap=" + w for w in WRAP] + \
         ["-Wl,-T," + out + "/ghost.ld", "-Wl,--gc-sections", "-Wl,-Map=" + out + "/ghost.map", "-Wl,--start-group"] + \
         [r[0] for r in res] + m.words("LIBS") + ["-lnosys", "-Wl,--end-group", "-lm", "-o", out + "/ghost.elf"]
     open(out + "/link.txt", "w").write("\n".join('"%s"' % x for x in link))

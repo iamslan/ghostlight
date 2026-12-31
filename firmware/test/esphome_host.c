@@ -9,6 +9,8 @@
 const char *const light_name[LIGHTS] = { "Outer lights", "Inner light", "Red light" };
 const char *const fx_name[FX_COUNT] = { "None", "Pulse", "Blink", "Flicker", "Sound" };
 light_t lights[LIGHTS] = { { 0, 255, 0 }, { 1, 120, 0 }, { 0, 255, 0 } };
+void lights_linked(void) { }
+void player_chime(int which) { (void)which; }
 settings_t settings; static player_state_t st = PLAYER_IDLE; static bool mu;
 uint32_t now_ms(void) { return GetTickCount(); }
 bool random_word(uint32_t *r) { *r = 0; return true; }

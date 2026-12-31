@@ -10,3 +10,4 @@ bool wifi_is_stuck(void);                                /* the Wi-Fi chip hangs
 uint32_t wifi_address(void);
 int wifi_signal(void);              /* dBm, 0 = not connected */                             /* 0 = not connected; bytes in network order */
 void wifi_restart(void);                                 /* leaves the network properly, then restarts */
+void wifi_enter_setup(void);        /* look for GHOSTLIGHT-SETUP now, so the owner's PC can hand it new Wi-Fi */

@@ -12,4 +12,9 @@ void player_mute(bool mute);
 bool player_muted(void);
 player_state_t player_state(void);
 void player_beep(unsigned hz, unsigned ms);
+/* Little tunes the Ghost plays by itself, so you know what it is doing without looking:
+ * BOOT rising (it started), READY brighter (it joined Wi-Fi), SETUP (open for new Wi-Fi),
+ * LOST falling (it cannot reach the Wi-Fi). They play only when nothing else is sounding. */
+enum { CHIME_BOOT, CHIME_READY, CHIME_SETUP, CHIME_LOST };
+void player_chime(int which);
 void player_report(void);
