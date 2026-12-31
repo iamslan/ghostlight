@@ -5,7 +5,7 @@
 The Destiny 2 Ghost speaker lost its service and became a paperweight. Ghostlight puts new software on it, over Wi-Fi, without a
 screwdriver. Now it watches **Claude Code** for you, speaks up when a task is done or needs you, and shows it in light from across the room.
 
-[**Watch the film**](docs/film/ghostlight.mp4) (99 seconds, with its real chirps and voice) · [Install it](#install-it) · [How we got in](docs/how-we-got-in.md) · [FAQ](docs/faq.md)
+[**Watch the film**](docs/film/ghostlight.mp4) (66 seconds, with its real chirps and voice) · [Install it](#install-it) · [How we got in](docs/how-we-got-in.md) · [FAQ](docs/faq.md)
 
 ## Start a task. Walk away.
 
