@@ -23,6 +23,7 @@
 #define MAX_APS 24
 static volatile bool wifi_up, scan_done, joined, wanted;
 static volatile bool stuck, setup_now, offering;   /* offering: only GHOSTLIGHT-SETUP will do */
+static volatile bool scanning, joining;  /* one scan at a time; wifi_join is still trying */
 static volatile unsigned away;           /* half seconds without a network */
 
 static wifi_scan_list_item_t aps[MAX_APS];
@@ -45,6 +46,13 @@ bool wifi_is_up(void) { return wifi_up; }
 int wifi_signal(void) { int32_t r = 0; return online() && wifi_connection_get_rssi((void *)&r) >= 0 ? (int8_t)r : 0; }
 
 static int32_t on_joined(wifi_event_t e, uint8_t *p, uint32_t n) { (void)e; (void)p; (void)n; joined = true; return 1; }
+/* Payload: port, reason (2 bytes); the reasons are wifi_reason_code_t in wifi_api.h. */
+static int32_t on_failed(wifi_event_t e, uint8_t *p, uint32_t n)
+{
+    (void)e;
+    if (p && n >= 3) printf("Joining failed, reason %u\n", p[1] | p[2] << 8);
+    return 1;
+}
 static int32_t on_scan(wifi_event_t e, uint8_t *p, uint32_t n) { (void)e; (void)p; (void)n; scan_done = true; return 1; }
 
 /* The Wi-Fi core keeps running through a restart, so packets can arrive before the
@@ -52,32 +60,29 @@ static int32_t on_scan(wifi_event_t e, uint8_t *p, uint32_t n) { (void)e; (void)
 static err_t throw_away(struct pbuf *p, struct netif *n) { (void)n; pbuf_free(p); return ERR_OK; }
 
 /* The Wi-Fi core remembers its state through a restart and our side does not.
- * Off, then on, puts both in the same known state. */
+ * Off, then on, puts both in the same known state. Only at the start: done in the middle of a
+ * scan, the SDK waits 30 s for that scan's end before it does anything else. */
 static void radio_cycle(void)
 {
     wifi_config_set_radio(0);
     vTaskDelay(200);
     if (wifi_config_set_radio(1) < 0) printf("The radio did not switch on.\n");
+    /* The owner's choice: the highest value the SDK takes, asked for each time the radio comes up.
+     * 190 means 31.5 dBm. The SDK does not clamp it, and what the radio really sends was never
+     * measured. The usual limit at 2.4 GHz in Europe is 20 dBm: 167 here. */
+    wifi_config_set_tx_power(190);
 }
 
-/* The transmit power stays as the factory set it. The SDK passes any value on without a check
- * of its own, so this only lowers one above 20 dBm, the usual limit at 2.4 GHz: 0.14.0 asked
- * for more, and the Wi-Fi core can remember that through a restart. */
-#define POWER_20_DBM (127 + 2 * 20)
 static void tune_radio(void)
 {
     uint8_t p = 0;
-    if (wifi_config_get_tx_power(&p) >= 0) {
-        printf("Transmit power setting: %d half-dBm%s\n", (int)p - 127, p > POWER_20_DBM ? ", lowered to 40" : "");
-        if (p > POWER_20_DBM) wifi_config_set_tx_power(POWER_20_DBM);
-    }
+    if (wifi_config_get_tx_power(&p) >= 0) printf("Transmit power setting: %d half-dBm\n", (int)p - 127);
     /* A narrow channel holds up better on a weak link. */
     if (wifi_config_set_bandwidth(WIFI_PORT_STA, WIFI_IOT_COMMAND_CONFIG_BANDWIDTH_20MHZ) < 0) printf("The channel width was refused.\n");
-    /* Channels 1-11, and 12-13 only where a router is heard there: allowed everywhere. */
-    if (wifi_config_set_country_region(WIFI_BAND_2_4_G, 32) < 0) printf("The channel list was refused.\n");
+    if (wifi_config_set_country_region(WIFI_BAND_2_4_G, 1) < 0) printf("The channel list was refused.\n");   /* channels 1-13 */
 }
 
-static int32_t use_network(const char *ssid, const char *pass)
+static int32_t use_network(const char *ssid, const char *pass, uint8_t *bssid)     /* bssid: this access point only; NULL: any */
 {
     size_t n = strlen(pass);
     int32_t r = wifi_config_set_ssid(WIFI_PORT_STA, (uint8_t *)ssid, strlen(ssid));
@@ -87,8 +92,77 @@ static int32_t use_network(const char *ssid, const char *pass)
     } else if (r >= 0) {
         r = wifi_config_set_security_mode(WIFI_PORT_STA, WIFI_AUTH_MODE_OPEN, WIFI_ENCRYPT_TYPE_WEP_DISABLED);
     }
+    if (r >= 0 && bssid) r = wifi_config_set_bssid(bssid);     /* counts for this one reload */
     joined = false;
     return r >= 0 ? wifi_config_reload_setting() : r;
+}
+
+/* Several access points may carry the same name. The SDK does not take the strongest, and with
+ * some this old chip never even asks to join, whatever their signal (the ones seen send beacons
+ * of more than 512 bytes, see docs/install.md). So: the strongest one first, and
+ * whoever did not let the Ghost in is skipped until everyone had a turn. */
+static uint8_t chosen[6], refused[8][6];
+static unsigned refusals;
+static bool picked;                                            /* `chosen` is being tried */
+
+static struct { uint8_t bssid[6]; int8_t rssi; uint8_t channel; } known[8];   /* one short scan easily misses some */
+static unsigned knowns;
+
+static void look_around(const char *ssid)
+{
+    size_t n = strlen(ssid);
+    if (scanning) return;
+    scanning = true;
+    wifi_connection_disconnect_ap();                           /* or the SDK's own joining gets in the way of the scan */
+    memset(aps, 0, sizeof aps);
+    scan_done = false;
+    if (wifi_connection_scan_init(aps, MAX_APS) >= 0 && wifi_connection_start_scan((uint8_t *)ssid, (uint8_t)n, NULL, 0, 0) >= 0)
+        for (int i = 0; i < 50; i++) {
+            vTaskDelay(100);
+            if (scan_done && i < 35) { scan_done = false; wifi_connection_start_scan((uint8_t *)ssid, (uint8_t)n, NULL, 0, 0); }
+        }
+    wifi_connection_stop_scan();
+    wifi_connection_scan_deinit();
+    for (int i = 0; i < MAX_APS; i++) {
+        unsigned k = 0;
+        if (!aps[i].is_valid || aps[i].ssid_length != n || memcmp(aps[i].ssid, ssid, n)) continue;
+        while (k < knowns && memcmp(known[k].bssid, aps[i].bssid, 6)) k++;
+        if (k == sizeof known / sizeof *known) continue;
+        if (k == knowns) knowns++;
+        memcpy(known[k].bssid, aps[i].bssid, 6);
+        known[k].rssi = aps[i].rssi;
+        known[k].channel = aps[i].channel;
+    }
+    scanning = false;
+}
+
+static bool strongest(uint8_t *bssid)
+{
+    int best = -1;
+    for (unsigned k = 0; k < knowns; k++) {
+        bool skip = best >= 0 && known[k].rssi <= known[best].rssi;
+        for (unsigned i = 0; i < refusals; i++) if (!memcmp(refused[i], known[k].bssid, 6)) skip = true;
+        if (!skip) best = (int)k;
+    }
+    if (best < 0) return false;
+    memcpy(bssid, known[best].bssid, 6);
+    printf("Trying the access point %02x:%02x on channel %u, %d dBm (%u found)\n", bssid[4], bssid[5], known[best].channel, known[best].rssi, knowns);
+    return true;
+}
+
+/* Joins the owner's network. Call it again when that did not work: it moves on to the next access point. */
+static int32_t go_home(const char *ssid, const char *pass)
+{
+    if (picked && !joined) {
+        printf("No luck with the access point %02x:%02x\n", chosen[4], chosen[5]);
+        if (refusals < 8) memcpy(refused[refusals++], chosen, 6);
+    }
+    if (joined) knowns = 0;                                    /* it was in and lost it: start with a fresh look */
+    look_around(ssid);
+    picked = strongest(chosen);
+    if (!picked) refusals = knowns = 0;                       /* nobody left: any of them, then all over again */
+    if (offering) return 0;                                    /* setup was asked for during the scan */
+    return use_network(ssid, pass, picked ? chosen : NULL);
 }
 
 /* A mistyped password must not lock anybody out of a closed Ghost. So when its own network
@@ -103,7 +177,7 @@ static void use_setup_network(void)
     hmac_add(&m, "ghost-setup-net", 15);
     hmac_end(&m, mac);
     for (int i = 0; i < 8; i++) snprintf(pass + 2 * i, 3, "%02x", mac[i]);
-    use_network("GHOSTLIGHT-SETUP", pass);
+    use_network("GHOSTLIGHT-SETUP", pass, NULL);
 }
 
 static void update_task(void *arg) { (void)arg; update_serve(GHOST_VERSION); }
@@ -123,7 +197,7 @@ static void connected_task(void *arg)
             printf("Setup mode: looking for GHOSTLIGHT-SETUP.\n");
             if (mine) lights_show = SHOW_SETUP;
             player_chime(CHIME_SETUP);
-            radio_cycle(); use_setup_network();
+            picked = false; use_setup_network();
         } else if (on) {
             if (!was_on) {                                     /* just came online */
                 if (mine && show != SHOW_NOTHING) lights_show = SHOW_READY;
@@ -138,18 +212,17 @@ static void connected_task(void *arg)
         away = on || !wanted ? 0 : away + 1;
         if (hold) {                                            /* switch-triggered setup: re-offer, then give up to home */
             hold--;
-            if (!on && hold % 60 == 0) { radio_cycle(); use_setup_network(); }
+            if (!on && hold % 60 == 0) use_setup_network();
             if (!hold && !on) {
                 offering = false; away = 0;
                 if (mine) lights_show = wanted ? SHOW_CONNECTING : SHOW_NOTHING;
-                radio_cycle();
-                if (wanted) use_network(settings.ssid, settings.pass);
+                picked = false;
+                if (wanted) go_home(settings.ssid, settings.pass);
             }
-        } else if (away && away % 90 == 0 && !stuck) {         /* every 45 s; three times home, once the setup network */
+        } else if (away && away % 90 == 0 && !stuck && !joining) {   /* every 45 s; three times home, once the setup network */
             bool setup = away % 360 == 270;
             printf(setup ? "Looking for GHOSTLIGHT-SETUP...\n" : "No Wi-Fi, joining again...\n");
-            radio_cycle();
-            if (setup) use_setup_network(); else use_network(settings.ssid, settings.pass);
+            if (setup) { picked = false; use_setup_network(); } else go_home(settings.ssid, settings.pass);
         }
         if (away && t % 20 == 0) {                              /* does the Wi-Fi core still answer at all? */
             uint8_t radio;
@@ -182,12 +255,13 @@ void wifi_start(void)
     lwip_net_start(c.opmode);
     wifi_connection_register_event_handler(WIFI_EVENT_IOT_SCAN_COMPLETE, on_scan);
     wifi_connection_register_event_handler(WIFI_EVENT_IOT_PORT_SECURE, on_joined);
+    wifi_connection_register_event_handler(WIFI_EVENT_IOT_CONNECTION_FAILED, on_failed);
     vTaskDelay(2000);                       /* let the supplicant task get ready */
     radio_cycle();
     tune_radio();
     wifi_up = true;
     xTaskCreate(update_task, "update", 4096 / sizeof(StackType_t), NULL, 4, NULL);
-    xTaskCreate(connected_task, "net", 2048 / sizeof(StackType_t), NULL, 4, NULL);
+    xTaskCreate(connected_task, "net", 3072 / sizeof(StackType_t), NULL, 4, NULL);
     uint8_t m[6] = { 0 };
     if (wifi_config_get_mac_address(WIFI_PORT_STA, m) >= 0)
         printf("Wi-Fi is up, address %02x:%02x:%02x:%02x:%02x:%02x\n", m[0], m[1], m[2], m[3], m[4], m[5]);
@@ -204,10 +278,13 @@ void wifi_scan(void)
 {
     unsigned rounds = 0;
     wifi_start();
+    if (scanning) { printf("The Ghost is looking for its own network. Try again in a moment.\n"); return; }
+    scanning = true;
     memset(aps, 0, sizeof aps);
     scan_done = false;
     if (wifi_connection_scan_init(aps, MAX_APS) < 0 || wifi_connection_start_scan(NULL, 0, NULL, 0, 0) < 0) {
         wifi_connection_scan_deinit();
+        scanning = false;
         printf("The scan did not start.\n");
         return;
     }
@@ -232,6 +309,7 @@ void wifi_scan(void)
                len ? (const char *)aps[i].ssid : "(hidden)");
         n++;
     }
+    scanning = false;
     printf("%d network(s), %u scan(s) completed\n", n, rounds);
 }
 
@@ -251,24 +329,24 @@ void wifi_join(const char *ssid, const char *pass)
         lights_show = SHOW_CONNECTING;
     away = 0;
     offering = false;
-    r = use_network(ssid, pass);
-    if (r < 0) { printf("Wi-Fi refused the settings (%d).\n", (int)r); return; }
-    wanted = true;
+    picked = false;
+    refusals = knowns = 0;
+    joining = true;
     printf("Joining %s...\n", ssid);
+    r = go_home(ssid, pass);
+    if (r < 0) { joining = false; printf("Wi-Fi refused the settings (%d).\n", (int)r); return; }
+    wanted = true;
     for (int i = 0; i < 900; i++) {
         vTaskDelay(100);
         if (joined && online()) {
             printf("Connected in %d s. The Ghost is at %s\n", (i + 5) / 10, inet_ntoa(sta()->ip_addr));
+            joining = false;
             return;
         }
-        /* When an attempt misses, the SDK waits 30 s before the next one. */
-        if (offering) return;                   /* the owner chose setup meanwhile */
-        if (i % 70 == 69 && !joined) {
-            printf("Trying again...\n");
-            radio_cycle();
-            wifi_config_reload_setting();
-        }
+        if (offering) { joining = false; return; }     /* the owner chose setup meanwhile */
+        if (i % 150 == 149 && !joined) go_home(ssid, pass);
     }
+    joining = false;
     printf(joined ? "Joined, but the router gave no address. Still trying.\n" : "Not joined yet. Check the name and password. Still trying.\n");
 }
 

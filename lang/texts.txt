@@ -344,10 +344,10 @@ es Contraseña
 fr Afficher le mot de passe
 de Passwort anzeigen
 es Mostrar la contraseña
-= Usually your home Wi-Fi. The Ghost needs a 2.4 GHz network. Most routers have one under the same name.
-fr En général, le Wi-Fi de votre maison. Le Spectre a besoin d'un réseau 2,4 GHz. La plupart des box en ont un sous le même nom.
-de Meist dein WLAN zu Hause. Der Geist braucht ein 2,4-GHz-Netz. Die meisten Router haben eines unter demselben Namen.
-es Normalmente, el wifi de tu casa. El Espectro necesita una red de 2,4 GHz. La mayoría de los rúters tienen una con el mismo nombre.
+= Usually your home Wi-Fi. The Ghost needs a 2.4 GHz network with WPA2. Most routers have one under the same name. WPA3 alone does not work.
+fr En général, le Wi-Fi de votre maison. Le Spectre a besoin d'un réseau 2,4 GHz en WPA2. La plupart des box en ont un sous le même nom. Le WPA3 seul ne fonctionne pas.
+de Meist dein WLAN zu Hause. Der Geist braucht ein 2,4-GHz-Netz mit WPA2. Die meisten Router haben eines unter demselben Namen. Nur WPA3 funktioniert nicht.
+es Normalmente, el wifi de tu casa. El Espectro necesita una red de 2,4 GHz con WPA2. La mayoría de los rúters tienen una con el mismo nombre. Solo con WPA3 no funciona.
 = Wi-Fi name
 fr Nom du Wi-Fi
 de WLAN-Name

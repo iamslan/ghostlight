@@ -77,6 +77,22 @@ answers in place of that address, and offers our package. The Ghost's own update
   damaged packages are refused, and a power cut at any of 72 moments tested left a Ghost that works.
 - **There is no way back without a dump**, and a closed Ghost cannot give you one.
 
+## Which Wi-Fi works
+
+The Ghost has a small Wi-Fi chip from before Wi-Fi 6.
+
+- **2.4 GHz only.** It does not see 5 or 6 GHz. A network that offers them too, under the same name, is fine.
+- **WPA2.** The mixed WPA2/WPA3 setting works. WPA3 alone does not.
+- **Some newer access points do not work**, however close they are. Every access point announces itself several times a
+  second. The Ghost's Wi-Fi chip seems to give up when that announcement is longer than about 500 bytes. Of the ones we
+  measured, it joined those with 296 and 396 bytes (UniFi AC Pro and U7 Pro XGS) and never those with 525 and 529 (two UniFi
+  U6 Enterprise). Those two list all their 5 and 6 GHz networks and their neighbours in it. The size is our best
+  explanation, not yet proven.
+
+With several access points, the Ghost tries the strongest first and moves on when it gets no answer (firmware 0.16 or newer).
+So it may end up on one that is far away. If sound or updates break off, move it closer to an access point that accepts it. With a
+serial cable, it names each one it tries.
+
 ## The Ghost cannot reach its Wi-Fi
 
 A mistyped password or a new router does not mean opening the Ghost. When its network stays away, it also looks for a
