@@ -16,7 +16,7 @@ from ghostclient import Ghost
 from serialghost import SerialGhost
 from twitch import Twitch
 from voice import STYLES, Voice, package
-SWITCHES = ("speak_up", "follow_game", "game_lights", "pc_sound", "twitch_chat")
+SWITCHES = ("speak_up", "follow_game", "game_lights", "pc_sound", "twitch_chat", "light_sound")
 SETUP = ("bungie_key", "bungie_name", "bungie_client", "bungie_secret", "ha_url", "ha_token", "ha_agent", "twitch")
 
 class Config(dict):
