@@ -13,7 +13,6 @@ from desk import Desk
 from destiny import UNKNOWN, Destiny, NoKey, spoken_list
 from gamesound import SoundLights
 from ghostclient import Ghost
-from serialghost import SerialGhost
 from twitch import Twitch
 from voice import STYLES, Voice, package
 SWITCHES = ("speak_up", "follow_game", "game_lights", "pc_sound", "twitch_chat", "light_sound")
@@ -21,9 +20,9 @@ SETUP = ("bungie_key", "bungie_name", "bungie_client", "bungie_secret", "ha_url"
 
 class Config(dict):
     def __init__(self, path):
-        self.path = path; super().__init__(ghost="", serial="", light_sound=False, port=8750, code="", bungie_key="", bungie_name="", style="ghost", voices={}, speak_up=False, quiet=[22, 8],
+        self.path = path; super().__init__(ghost="", light_sound=False, port=8750, code="", bungie_key="", bungie_name="", style="ghost", voices={}, speak_up=False, quiet=[22, 8],
                          follow_game=False, game_lights=True, pc_sound=False, twitch="", twitch_chat=True, bungie_client="", bungie_secret="", bungie_pass={}, ha_url="", ha_token="", ha_agent="", reminders=[], raid_nights=[]); self.lock = threading.RLock()
-        if os.path.exists(path): self.update(json.load(open(path, encoding="utf-8")))
+        if os.path.exists(path): self.update(json.load(open(path, encoding="utf-8"))); self.pop("serial", None)      # older versions could also use a cable
         if not self["code"]: self["code"] = secrets.token_urlsafe(9)
     def save(self):
         with self.lock:
@@ -31,15 +30,15 @@ class Config(dict):
             os.replace(self.path + ".new", self.path)
 
 class Ghostlight:
-    def __init__(self, config, connect=Ghost, voice=None, exe=None, sconnect=SerialGhost):
-        self.c, self.connect, self.sconnect, self.ghost, self.sounds, self.lock, self.stop, self.exe = config, connect, sconnect, None, {}, threading.Lock(), False, exe
+    def __init__(self, config, connect=Ghost, voice=None, exe=None):
+        self.c, self.connect, self.ghost, self.sounds, self.lock, self.stop, self.exe = config, connect, None, {}, threading.Lock(), False, exe
         self.voice, self.said = voice or Voice(config["style"], config["voices"]), ""; self.destiny = Destiny(config["bungie_key"], config["bungie_name"])
         self.account = Account(config, config.save); self.destiny.api.token = self.account.token; self.companion = Companion(self.destiny.api, self.account); self.desk = Desk(config, config.save); self.claude = claudelink.ClaudeLink(); self.assistant = Assistant(config)
         self.sound = SoundLights(lambda: self.ghost, lambda: self.wish is None and self.painted is None); self.wish = self.painted = self.base = None; self.twitch = None; self.problem = ""; self.queue, self.more = [], threading.Condition(); self.speaker = None
         self.now = lambda: datetime.now().astimezone(); self._gen = 0        # bumps whenever the address is set by hand
-        self._seen = 0.0; self._usb = False; self._last = {"version": None, "lights": {}, "player": {}}   # hold "connected" over a brief drop on a weak link
-    def _try(self, target, connect=None):
-        try: self.ghost = (connect or self.connect)(target); self._usb = connect is self.sconnect; print("Connected to the Ghost, version %s%s." % (self.ghost.info["version"], " over USB" if connect is self.sconnect else "")); return True
+        self._seen = 0.0; self._last = {"version": None, "lights": {}, "player": {}}   # hold "connected" over a brief drop on a weak link
+    def _try(self, target):
+        try: self.ghost = self.connect(target); print("Connected to the Ghost, version %s." % self.ghost.info["version"]); return True
         except OSError: self.ghost = None; return False
     def _is_ghost(self, g):
         """True when the device we reached calls itself a Ghost, so a stray ESPHome device on the network is not adopted."""
@@ -53,23 +52,20 @@ class Ghostlight:
                 g = self.ghost
                 if g is None or g.closed:
                     self.ghost = None
-                    if self.c["serial"] and self._try(self.c["serial"], self.sconnect):
-                        pass                                       # a USB cable is preferred when it is there; otherwise fall through to the network
+                    want, gen = self.c["ghost"], self._gen      # the saved address is usually right; try it first
+                    if want and self._try(want):
+                        if self.c["ghost"] != want and self.ghost:  # it was changed by hand while we were connecting
+                            self.ghost.close(); self.ghost = None
                     else:
-                        want, gen = self.c["ghost"], self._gen      # the saved address is usually right; try it first
-                        if want and self._try(want):
-                            if self.c["ghost"] != want and self.ghost:  # it was changed by hand while we were connecting
-                                self.ghost.close(); self.ghost = None
-                        else:
-                            if scan is None: scan = discover.Scanner()  # otherwise listen for the Ghost's announcements
-                            for ip in scan.poll():                      # try every address heard, since another device may answer too
-                                if ip == want or not self._try(ip): continue
-                                if not self._is_ghost(self.ghost): self.ghost.close(); self.ghost = None; continue   # some other ESPHome device: do not adopt or save it
-                                if self._gen == gen:
-                                    if ip != self.c["ghost"]: self.c["ghost"] = ip; self.c.save()   # remember it (also follows a move)
-                                elif self.ghost:
-                                    self.ghost.close(); self.ghost = None                            # a hand-set address wins
-                                break
+                        if scan is None: scan = discover.Scanner()  # otherwise listen for the Ghost's announcements
+                        for ip in scan.poll():                      # try every address heard, since another device may answer too
+                            if ip == want or not self._try(ip): continue
+                            if not self._is_ghost(self.ghost): self.ghost.close(); self.ghost = None; continue   # some other ESPHome device: do not adopt or save it
+                            if self._gen == gen:
+                                if ip != self.c["ghost"]: self.c["ghost"] = ip; self.c.save()   # remember it (also follows a move)
+                            elif self.ghost:
+                                self.ghost.close(); self.ghost = None                            # a hand-set address wins
+                            break
             except Exception:                                       # a background program must never let this thread die
                 self.ghost = None
             time.sleep(3)
@@ -202,8 +198,8 @@ class Ghostlight:
                 **{k: self.c[k] for k in SWITCHES}, "set": [k for k in SETUP if self.c[k]], "bungie_name": self.c["bungie_name"], "twitch": self.c["twitch"], "twitch_joined": bool(self.twitch and self.twitch.joined),
                 "focus": f and {"left": max(0, int((f["end"] - self.now()).total_seconds())), "rest": f["rest"]}, "reminders": sorted(self.c["reminders"], key=lambda r: r["at"]), "raid_nights": self.c["raid_nights"],
                 "game": {"where": c.name, "kind": c.show, "problem": self.problem, "behind": c.lag, "signed_in": self.account.signed_in}, "sound_problem": self.sound.problem,
-                "usb": self._usb and on, "claude": {**claudelink.status(), "show": self.claude.show(), "plan": self.claude.progress()},
-                "on_pc": self.exe and {"autostart": __import__("onpc").autostart_on(self.exe), "ghost": self.c["ghost"], "serial": self.c["serial"], "light_sound": self.c["light_sound"], **({"link": self.phone_link()} if here else {})}}
+                "claude": {**claudelink.status(), "show": self.claude.show(), "plan": self.claude.progress()},
+                "on_pc": self.exe and {"autostart": __import__("onpc").autostart_on(self.exe), "ghost": self.c["ghost"], "light_sound": self.c["light_sound"], **({"link": self.phone_link()} if here else {})}}
     def do(self, what, a, here=True):
         if what == "say": self.say(str(a["text"]), bool(a.get("chime"))); return {"said": self.said}
         if what == "ask":
@@ -245,13 +241,6 @@ class Ghostlight:
             self._gen += 1                                                                    # tell keep_connected the address just changed
             g = self.ghost; self.ghost = None
             if g: g.close()                                                                   # reconnect to the new address at once
-            return {}
-        if what == "serial":
-            if not here: raise ValueError("The USB connection can only be set on the PC that runs Ghostlight.")
-            self.c["serial"] = str(a.get("port", "")).strip()[:40]; self.c.save()             # a COM port (Windows) or /dev path; empty goes back to Wi-Fi
-            self._gen += 1
-            g = self.ghost; self.ghost = None
-            if g: g.close()                                                                   # reconnect over the new path at once
             return {}
         if what in ("autostart", "quit"):
             if not here or not self.exe: raise ValueError("That can only be done on the PC that runs Ghostlight.")

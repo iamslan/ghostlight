@@ -1,7 +1,7 @@
 """python test_serial.py   (no hardware: a fake serial port stands in for the Ghost's console)
 
 Checks the serial control path emits exactly the firmware's console commands, never an unsafe one, and
-that the companion drives a Ghost over serial just as it does over Wi-Fi."""
+that the app itself does not use it: the cable is for developers."""
 import os, sys, tempfile, threading, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
@@ -18,7 +18,7 @@ def until(f, t=5):
     while time.monotonic() < end and not f(): time.sleep(0.02)
     return bool(f())
 
-SAFE = {"info", "light", "volume", "play", "say", "stop", "pause", "resume", "sound"}
+SAFE = {"info", "light", "volume", "play", "say", "stop", "pause", "resume", "sound", "state"}
 class FakeSerial:
     """Stands in for the Ghost's console: records what is written, answers 'info' and 'sound'."""
     def __init__(self, port="COM?"): self.port = port; self.written = []; self.closed = False; self._last = b""
@@ -62,38 +62,25 @@ ok("plain ASCII only, never a zero byte", all(b"\x00" not in w for w in fs.writt
 g.player["state"] = 4; ok("wait sees the announcement finish", g.wait(lambda: g.player["state"] == 1, 2))
 g.close(); ok("close closes the port", fs.closed and g.closed)
 
-# --- the companion drives a Ghost over serial exactly as over Wi-Fi ---
-import server as S
-class V:
-    style = "plain"
-    def say(self, text, chime=False): return b"RIFF" + bytes(200)
-ports = []
-def opener(port): f = FakeSerial(port); ports.append(f); return f
-tmp = tempfile.mkdtemp(); c = S.Config(os.path.join(tmp, "c.json")); c.update(serial="COM_TEST", ghost="", port=8753); c.save()
-app = S.Ghostlight(c, voice=V(), sconnect=lambda port: SerialGhost(port, open=opener))
-threading.Thread(target=app.keep_connected, daemon=True).start()
-ok("companion connects over serial", until(lambda: app.ghost and not app.ghost.closed))
-ok("and reads the firmware version", app.ghost.info["version"] == "0.12.0")
-app.do("light", {"name": "Red light", "on": True, "brightness": 0.4, "effect": "Sound"})
-ok("a light request goes out over serial", any("light red 102 4" == l for l in ports[0].lines()))
-app.do("volume", {"level": 0.3}); ok("volume over serial", any("volume 30" == l for l in ports[0].lines()))
-app.do("say", {"text": "Eyes up, Guardian."})
-said = [l for l in ports[0].lines() if l.startswith("say http://")]
-ok("an announcement still works (URL over serial, sound over Wi-Fi)", said and said[-1].endswith(".wav"))
-app.do("stop", {}); ok("stop over serial", "stop" in ports[0].lines())
-app.stop = True
+# --- a newer Ghost says how it is: believed, instead of our own hopes ---
+class Telling(FakeSerial):
+    player, vol, deaf, l = 1, 50, False, {"outer": "0/255/0", "inner": "1/120/0", "red": "0/255/0"}
+    def write(self, data):
+        super().write(data); w = data.strip().decode().split(" ")
+        if w[0] == "light" and not self.deaf: self.l = {**self.l, w[1]: "%d/%s/%s" % (w[2] != "0", w[2], w[3])}
+        if w[0] == "volume" and not self.deaf: self.vol = int(w[1])
+    def readfor(self, s):
+        if self._last.strip() == b"state": return ("State %d %d 0 %s end\n" % (self.player, self.vol, " ".join(self.l[k] for k in ("outer", "inner", "red")))).encode()
+        return super().readfor(s)
+ft = Telling(); g = SerialGhost("COM?", open=lambda p: ft); ok("reads the lights at once", g.reports and g.lights["Inner light"]["on"] and round(g.lights["Inner light"]["brightness"] * 255) == 120)
+g.light("Red light", True, 1.0, "Blink"); ok("a light that changed", g.lights["Red light"] == {**g.lights["Red light"], "on": True, "effect": "Blink"})
+ft.deaf = True; time.sleep(.5); g.light("Red light", False); g.volume(.9); ok("a light and volume that did not change are not believed", g.lights["Red light"]["on"] and g.player["volume"] == .5)
+g.say("http://pc/x.mp3"); ft.player = 4; g.refresh(); a = g.player["state"]; ft.player = 1; g.refresh(); ok("sees speech begin and end", (a, g.player["state"]) == (4, 1)); g.close()
 
-# --- serial is only a preference: when the cable is gone, the companion falls back to Wi-Fi ---
-class WifiLink:
-    def __init__(self): self.closed = False; self.info = {"version": "wifi", "model": "Ghost", "project": "ghostlight"}; self.lights = {}; self.player = {}
-    def close(self): self.closed = True
-    def wait(self, *a, **k): return True
-def no_cable(port): raise OSError("no cable")
-tmp2 = tempfile.mkdtemp(); c2 = S.Config(os.path.join(tmp2, "c.json")); c2.update(serial="COM_GONE", ghost="192.168.5.5", port=8754); c2.save()
-app2 = S.Ghostlight(c2, connect=lambda ip: WifiLink(), sconnect=no_cable)
-threading.Thread(target=app2.keep_connected, daemon=True).start()
-ok("falls back to Wi-Fi when the USB cable is absent", until(lambda: app2.ghost and not app2.ghost.closed and app2.ghost.info["version"] == "wifi"))
-app2.stop = True
+# --- the app itself uses Wi-Fi only; the cable is a tool for developers ---
+import server as S
+tmp = os.path.join(tempfile.mkdtemp(), "c.json"); open(tmp, "w").write('{"serial": "COM7", "ghost": "192.0.2.1"}'); c = S.Config(tmp)
+ok("an old cable setting is dropped", "serial" not in c and c["ghost"] == "192.0.2.1" and "serialghost" not in vars(S))
 
 # --- the lighter-sound packaging: compresses when it can, always falls back to playable audio ---
 data, ext, ctype = voice.package(voice.wav(bytes(44100)))     # ~1 s of silence at 22050 mono

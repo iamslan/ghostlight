@@ -5,7 +5,7 @@ one on the desk answers over the cable with no Wi-Fi discovery and no network ro
 over Wi-Fi: 'say URL' only tells the Ghost to fetch the sound itself, so the Ghost must still be on the
 network for anything to be heard. Lights, volume and stop are fully local.
 
-Only the safe control commands are ever written: light, volume, play, say, stop, info, sound. Never
+Only the safe control commands are ever written: light, volume, play, say, stop, info, sound, state. Never
 forget, join, restart, key, or anything that writes settings; the console text is plain ASCII, which can
 never match the firmware's flash trigger (that needs zero bytes).
 
@@ -28,13 +28,14 @@ class SerialGhost:
         self.port = open(port); self.lock = threading.Lock(); self.closed = False
         self.player = {"state": 1, "volume": 0.5, "muted": False}
         self.lights = {n: {"on": o, "brightness": b, "effect": e, "effects": list(EFFECTS), "modes": None} for n, (o, b, e) in DEFAULTS.items()}
-        self.keys = {}
+        self.keys = {}; self.reports = False; self.sent = 0; self._lit = 0.0       # reports: this Ghost can say how it is (0.17.1 or newer)
         reply = self._ask("info", timeout)
         m = re.search(r"Ghost firmware (\S+)", reply)
         if not m: self.close(); raise OSError("no Ghost answered on " + str(port))
         self.info = {"version": m.group(1), "name": "ghost", "mac": "", "model": "Ghost", "project": "ghostlight", "raw": {}}
         a = re.search(r"address (\d+\.\d+\.\d+\.\d+)", reply)
         if a: self.info["address"] = a.group(1)
+        self.refresh()
 
     def __enter__(self): return self
     def __exit__(self, *a): self.close()
@@ -44,6 +45,7 @@ class SerialGhost:
         line = line.encode("ascii", "ignore")                   # ASCII only: never a zero byte, never the flash trigger
         with self.lock:
             if self.closed: raise OSError("closed")
+            self.sent += 1
             try: self.port.write(line + b"\r\n")
             except OSError: self._gone(); raise
 
@@ -72,11 +74,15 @@ class SerialGhost:
         if e not in EFFECT: raise ValueError("no such effect: %r" % e)
         v = 0 if not on else max(1, min(255, round(b * 255)))
         self._send("light %s %d %d" % (LIGHT[name], v, EFFECT[e]))
-        cur.update(on=bool(on) and v > 0, brightness=b, effect=e)
+        quick, self._lit = time.monotonic() - self._lit < 0.4, time.monotonic()
+        if self.reports and not quick: self.refresh()           # what the Ghost really did, not what we hoped
+        else: cur.update(on=bool(on) and v > 0, brightness=b, effect=e)
 
     def volume(self, v):
         v = min(1.0, max(0.0, float(v)))
-        self._send("volume %d" % round(v * 100)); self.player["volume"] = v
+        self._send("volume %d" % round(v * 100))
+        if self.reports: self.refresh()
+        else: self.player["volume"] = v
 
     def play(self, url, announcement=False):
         url = str(url)
@@ -95,7 +101,20 @@ class SerialGhost:
 
     # ---- state, polled from the console ----
     def refresh(self):
-        try: text = self._ask("sound", 1.5)
+        """Asks the Ghost how it is. An answer that a newer command has overtaken is thrown away."""
+        before = self.sent
+        try:
+            m = re.search(r"State (\d) (\d+) (\d)((?: \d/\d+/\d+){3}) end", self._ask("state", 0.8))
+            if m:
+                self.reports = True
+                if self.sent != before: return
+                self.player.update(state=int(m.group(1)), volume=int(m.group(2)) / 100, muted=m.group(3) == "1")
+                for n, x in zip(LIGHT, m.group(4).split()):
+                    on, b, e = map(int, x.split("/")); self.lights[n].update(on=on == 1, effect=(["None"] + EFFECTS)[e] if e <= len(EFFECTS) else "None")
+                    if on: self.lights[n]["brightness"] = b / 255
+                return
+            if self.reports: return
+            text = self._ask("sound", 1.5)
         except OSError: return
         m = re.search(r"Player (\w+), volume (\d+)%", text)
         if m:

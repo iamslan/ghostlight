@@ -126,6 +126,10 @@ static void command(char *s)
         printf("Update key: ");
         for (int i = 0; i < 16; i++) printf("%02x", settings.update_key[i]);
         printf("\n");
+    } else if (!strcmp(s, "state")) {           /* one line for programs: sound state, volume, muted, then on/brightness/effect of each light */
+        printf("State %d %u %d", (int)player_state(), settings.volume, player_muted());
+        for (int i = 0; i < LIGHTS; i++) printf(" %d/%u/%u", lights[i].on, lights[i].bright, lights[i].fx);
+        printf(" end\n");
     } else if (!strcmp(s, "sound")) player_report();
     else if (!strncmp(s, "play ", 5) || !strncmp(s, "say ", 4)) { if (!player_play(strchr(s, ' ') + 1, *s == 's')) printf("Cannot play that.\n"); }
     else if (!strcmp(s, "stop")) player_stop();
