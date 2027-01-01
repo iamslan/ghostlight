@@ -1,5 +1,9 @@
 **Your Ghost talks about your game, and less about itself.** The Ghost's own firmware is unchanged (still 0.19.1), so your Ghost is not re-flashed: only the Windows app updates.
 
+### New in 0.22.1
+- **Stuck on step 4 of the installation?** After a while the installer now tells you to unplug the Ghost for ten seconds and plug it in again. A second owner waited ten minutes there, and that got it going. Thank you for telling us!
+- The [questions and answers](https://github.com/iamslan/ghostlight/blob/main/docs/faq.md#the-installer-stays-on-step-4) say what else to try.
+
 ### New in 0.22.0
 - **News from your game** in quiet moments: your last Crucible match, a postmaster that is almost full, weekly rewards you have not collected, a Guardian you have not played for a month, Xûr's last day, the coming reset. The postmaster and the rewards need you to sign in with Bungie.
 - **A break** is suggested after three hours of play.
@@ -36,7 +40,7 @@
 - The page no longer runs off the side of a phone's screen.
 
 ### Install
-New here? Download **`Ghostlight-0.22.0-windows.zip`**, unzip it, and open **`Ghostlight.exe`**: it walks you through putting Ghostlight on your Ghost over Wi-Fi.
+New here? Download **`Ghostlight-0.22.1-windows.zip`**, unzip it, and open **`Ghostlight.exe`**: it walks you through putting Ghostlight on your Ghost over Wi-Fi.
 
 Already running Ghostlight? The app offers this update itself (**Check for updates** in the tray), and applies it without touching your Ghost.
 
