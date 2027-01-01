@@ -1,8 +1,9 @@
 # Questions and answers
 
+**Destiny and questions:** [What can I ask?](destiny.md#what-you-can-ask) · [Can it hear me?](#can-it-hear-me) · [Is it an AI?](#is-it-an-ai)
 **Your AI:** [Which assistants?](#which-ai-assistants-work-with-it) · [What leaves my PC?](#does-it-send-anything-to-the-internet)
 **Setting it up:** [Which Ghost?](#which-ghost-does-this-work-with) · [Open it?](#do-i-have-to-open-it) · [Mac?](#can-i-use-a-mac-or-linux) · [Break it?](#can-i-break-it) · [Go back?](#can-i-go-back-to-the-original-software)
-**Every day:** [PC always on?](#does-my-pc-have-to-stay-on) · [Can it hear me?](#can-it-hear-me) · [Bluetooth?](#is-it-a-bluetooth-speaker) · [Battery?](#does-it-run-on-a-battery) · [Too loud?](#can-i-silence-the-start-sound)
+**Every day:** [PC always on?](#does-my-pc-have-to-stay-on) · [Bluetooth?](#is-it-a-bluetooth-speaker) · [Battery?](#does-it-run-on-a-battery) · [Too loud?](#can-i-silence-the-start-sound)
 **Trouble:** [Not found](#the-app-does-not-find-my-ghost) · [Wi-Fi](#it-does-not-join-my-wi-fi) · [Sound breaks off](#the-sound-breaks-off) · [Lost key](#i-lost-my-key) · [Report a problem](#something-else-does-not-work)
 
 ## Setting it up
@@ -45,11 +46,17 @@ directly, without your PC.
 
 ### Where is the program? I closed its window.
 It keeps running next to the clock. If you do not see its icon, click the small arrow there. One click opens the
-[small panel](destiny.md#the-window-and-the-small-panel) for volume and a quick sentence. Two clicks open the window. To stop it,
+[small panel](destiny.md#the-window-and-the-small-panel) for volume and a quick question. Two clicks open the window. To stop it,
 right-click the icon and choose *Quit Ghostlight*.
 
 ### Can it hear me?
-No. You ask from the PC, your phone or [Home Assistant](home-assistant.md#talk-with-an-ai-in-character), and the Ghost answers aloud.
+The speaker cannot: like the original, it has no working microphone. Your PC can. Press the microphone in the app, speak, and the Ghost answers aloud.
+Your PC understands you by itself, and no sound leaves it. [How that works](destiny.md#ask-with-your-voice). You can also type, or use your phone or
+[Home Assistant](home-assistant.md#talk-with-an-ai-in-character).
+
+### Is it an AI?
+Not by itself: it knows Destiny 2, the time and a few jobs, and answers those at once and for free. Give it a key from Anthropic and Claude
+answers everything else, in its voice. It is off until you do. [What is sent and what it costs](destiny.md#answers-from-an-ai)
 
 ### Is it a Bluetooth speaker?
 No. It plays what it is given over Wi-Fi: announcements, and music from an `http://` address or Home Assistant. It does not
@@ -88,7 +95,8 @@ It always plays at half volume, whatever the volume is set to. Mute the Ghost, w
 
 ### Does it send anything to the internet?
 The Ghost does not call any company's server. The program on your PC asks Bungie for Destiny 2, and Twitch if you enter a channel. If you
-choose the natural voices, they are downloaded once from Hugging Face. What your [AI assistant](assistants.md) sends stays on your PC.
+choose the natural voices or the microphone, what they need is downloaded once from Hugging Face. If you enter a key for [an AI](destiny.md#answers-from-an-ai),
+questions the Ghost cannot answer itself go to Anthropic. Your voice never does. What your [AI assistant](assistants.md) sends stays on your PC.
 
 ### Which AI assistants work with it?
 Claude Code, Codex, Cursor, GitHub Copilot CLI and Google Antigravity, on the same PC as Ghostlight. One click connects each. [What each one can tell](assistants.md#connect-them)

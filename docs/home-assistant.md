@@ -58,7 +58,7 @@ The first three also work without a PC: turn *Use the Ghost-like voice* off and 
 
 ## Talk with an AI, in character
 
-The Ghost has no microphone of its own. You speak to a Home Assistant voice device or phone, and the Ghost answers.
+The Ghost has no microphone of its own. You speak to a Home Assistant voice device or phone, or to [your PC](destiny.md#ask-with-your-voice), and the Ghost answers.
 
 1. In Home Assistant, set up a conversation agent you like (Anthropic, OpenAI, Google, Ollama...). Give it these instructions:
    > You are a small, loyal machine companion floating beside a Guardian. Dry humour, warm heart. Answer in one to three short

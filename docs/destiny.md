@@ -6,11 +6,11 @@ shortcut to your Start menu. No Python, no ffmpeg — they travel inside it. It 
 
 ### The window and the small panel
 
-<img src="pictures/panel.png" alt="The small panel: volume with a mute button, a box for a sentence, and the button that opens Ghostlight" width="354">
+<img src="pictures/panel.png" alt="The small panel: volume with a mute button, a box for a question, and the button that opens Ghostlight" width="354">
 
 The icon next to the clock is always there. It is pale while the Ghost is away and has a red dot when an AI assistant waits for you.
 
-- **One click:** the small panel with volume, mute and a sentence to say. A ✓ means that the Ghost confirmed it.
+- **One click:** the small panel with volume, mute and a question to ask. The Ghost answers aloud.
 - **Two clicks:** the full window. Closing it leaves the icon in place.
 - **Right click:** stop the sound, start with Windows, or quit.
 
@@ -31,15 +31,46 @@ It prints a link for this PC and one for your phone.
 | Question | Needs |
 |---|---|
 | When is the weekly reset? The daily one? Is Xûr here? | nothing |
-| What is Xûr selling? What's this week's Nightfall? | a Bungie API key |
-| What's my power? How many hours have I played? | a Bungie API key and your Bungie name |
-| Who is online? Put on my raid loadout. | also signing in with Bungie |
+| What is Xûr selling? What's this week's Nightfall? Which raids have a challenge? Are Trials or the Iron Banner on? What season is it? | a Bungie API key |
+| Tell me the legend of Thorn. | a Bungie API key |
+| What's my power? My Guardian rank? My triumph score? How many hours have I played? | a Bungie API key and your Bungie name |
+| What are my career stats? My Crucible record? How many raids have I finished? | the same |
+| How did my last game go? What weapons do I carry? How is my clan? | the same |
+| How full is my vault? How much glimmer do I have? What is at my postmaster? Any weekly rewards waiting? | also signing in with Bungie |
+| Who is online? Who is in my fireteam? Put on my raid loadout. | also signing in with Bungie |
 | Focus for 25 minutes. Remind me in ten minutes to check the oven. | nothing |
-| Anything else | an [AI in Home Assistant](home-assistant.md#talk-with-an-ai-in-character) |
+| Anything else | [an AI](#answers-from-an-ai), with your own key or through Home Assistant |
 
 Ask in English, French, German or Spanish, whichever language Ghostlight is set to.
 
-A key is free. The page explains it step by step: *Destiny 2*, *Connect your Destiny 2 account*.
+A legend that is heard or written a little wrong is usually still found. Bungie only shows what your privacy settings there allow.
+
+A key from Bungie is free. The page explains it step by step: *Destiny 2*, *Connect your Destiny 2 account*.
+
+## Ask with your voice
+
+Press the microphone next to the question box, and speak. It stops by itself when you have finished. The first time, Ghostlight downloads what it needs
+to understand you (250 MB).
+
+Your PC writes down what you say with [Whisper small](https://huggingface.co/onnx-community/whisper-small) by OpenAI (Apache 2.0). The sound does not leave
+it and is not kept. It listens in the language you chose in the app. Rare names may be written a little wrong: correct them and ask again.
+
+The button is there only on the PC that runs Ghostlight: browsers give a microphone only to pages on the same device or with a certificate. On a phone, tap
+the question box and use the microphone of the phone's own keyboard.
+
+## Answers from an AI
+
+The Ghost answers what it knows itself: Destiny 2, reminders, focus. For everything else you can give it an AI, in *Settings*, *Answers from an AI*, with a
+key from [Anthropic](https://platform.claude.com/settings/keys). Without a key this is off and nothing is sent.
+
+- **What is sent:** questions the Ghost cannot answer itself, and questions for advice ("how do I...", "what is the best..."), as text, with the last few
+  questions and answers, the time, and the times of the resets and of Xûr. Not your Bungie account, and no sound.
+- **What is not:** orders such as "turn off the light". They go to Home Assistant, or nowhere.
+- **What it costs:** Anthropic charges your account for each answer, and for each web search. Set a limit in their console if you like.
+- **What they keep:** the model used here, Claude Opus 5.6, requires Anthropic to keep requests for 30 days. If it declines a question, another Claude model may answer.
+- **With Home Assistant connected**, its assistant is asked first, and the AI only when that has no answer. Questions for advice go to the AI directly.
+
+An AI can be wrong, above all about a game that changes every week. It searches the web for that, and is told to say when it is not sure.
 
 ## It follows your game
 
@@ -78,7 +109,7 @@ Enter your channel under *Settings*, *Twitch*. The Ghost celebrates subscription
 start with `!ghost`, without links and at most one every 15 seconds. It reads the public chat, so it needs no Twitch account.
 New followers do not appear in chat, so it cannot announce them.
 
-*Tell me the news* announces the weekly reset (an hour before, and when it comes) and Xûr's arrival, except during `quiet` hours.
+*Tell me the news* announces the weekly reset (an hour before, and when it comes), Xûr's arrival, and with a Bungie key the start of Trials of Osiris and the Iron Banner, except during `quiet` hours.
 
 ## Try it without a Ghost
 

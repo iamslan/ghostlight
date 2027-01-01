@@ -33,7 +33,9 @@ Two programs are in this folder.
 Windows has not seen these programs before, so at the first start it shows a blue box.
 Click "More info", then "Run anyway". They are not harmful; they are simply new.
 
-Everything stays on your PC and your Ghost. Nothing is sent to anyone's servers.
+Ghostlight has no server of its own and no account. It asks Bungie for your Destiny 2 answers, and GitHub for
+updates. Your voice never leaves your PC. Only if you enter a key for an AI, questions that the Ghost cannot
+answer itself go to that AI.
 """
 
 NOTICES_DIR = os.path.join(H, "notices")   # full third-party licence texts, shipped in the zip as a "Licenses" folder
