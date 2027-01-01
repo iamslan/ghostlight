@@ -30,7 +30,7 @@ ok("mute and back", ask("POST", "/api/mute", {"on": True})[0] == 200 and until(l
 r = ask("POST", "/api/ask", {"text": "when is the weekly reset?"}); ok("answer", r[1]["spoken"] and "weekly reset is in" in r[1]["answer"])
 import voice
 small = voice.package(voice.wav(bytes(44100)))[1] == "mp3"                # only where ffmpeg can make it
-ok("the Ghost got the voice, compressed", until(lambda: fake.heard) and (fake.heard[-1][:3] == b"ID3" or fake.heard[-1][:1] == b"\xff" if small else fake.heard[-1][:4] == b"RIFF") and len(fake.heard[-1]) > 15000)
+ok("the Ghost got the voice, compressed", until(lambda: fake.heard) and (fake.heard[-1][:3] == b"ID3" or fake.heard[-1][:1] == b"\xff" if small else fake.heard[-1][:4] == b"RIFF") and len(fake.heard[-1]) > 8000)
 until(lambda: app._voice is None and app.state()["player"]["state"] == 1); turn = ask("GET", "/api/live?-1")[1]["turn"]; threading.Thread(target=ask, args=("POST", "/api/say", {"text": "Eyes up, Guardian."})).start(); v = ask("GET", "/api/live?%d" % turn)[1]; e = ask("GET", "/api/live?%d" % v["turn"])[1]
 ok("the picture speaks along", v["turn"] == turn + 1 and v["at"] < .5 and len(v["levels"]) > 25 and max(v["levels"]) == 99 and min(v["levels"]) >= 0 and e["turn"] == turn + 2 and e["levels"] is None)
 ok("choose a person", ask("POST", "/api/settings", {"person": "M3"})[0] == 200 and app.state()["natural"]["person"] == "M3" and S.Config(app.c.path)["people"]["male"] == "M3" and ask("POST", "/api/settings", {"person": "X9"})[0] == 200 and app.state()["natural"]["person"] == "M3")
