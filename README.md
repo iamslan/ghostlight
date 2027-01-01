@@ -61,7 +61,7 @@ PC. This part needs no account and costs nothing. [How it works](docs/assistants
 | | |
 |---|---|
 | **It has a voice** | Ten natural voices, made on your PC. What it says is never sent anywhere to be spoken. |
-| **It feels alive** | Its eye breathes, blinks and follows each syllable. Now and then it tells you about its life. You can turn that off. |
+| **It feels alive** | Its eye breathes, blinks and follows each syllable. Now and then it tells you news from your game, or makes a short remark. You can turn that off. |
 | **It helps you work** | Focus timer in light, reminders, cheers for your Twitch channel, lights that follow explosions and music. |
 | **It joins your home** | Home Assistant finds it as an ESPHome device: one media player, three lights. Doorbell, laundry, or the AI you use there. |
 | **It is yours** | Updates are signed with a key that only you have. The Ghost needs no company's server to run. |

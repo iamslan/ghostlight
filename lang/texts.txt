@@ -1685,14 +1685,14 @@ es Mostrar mi asistente de IA
 fr Respiration : il travaille. Rouge clignotant : il vous attend. Tout allumé : il a terminé.
 de Atmen: Er arbeitet. Rotes Blinken: Er wartet auf dich. Alles hell: Er ist fertig.
 es Respiración: trabaja. Rojo intermitente: te espera. Todo encendido: ha terminado.
-= Tells about its life
-fr Il raconte sa vie
-de Erzählt aus seinem Leben
-es Cuenta su vida
-= Small stories from its life, at random. Never at night, during a call or a focus timer, or while nobody uses this PC.
-fr De petites anecdotes sur sa vie, au hasard. Jamais la nuit, ni pendant un appel ou un minuteur, ni quand personne n'utilise ce PC.
-de Kleine Geschichten aus seinem Leben, zufällig. Nie nachts, bei Anrufen oder einem Timer, oder wenn niemand am PC ist.
-es Pequeñas historias de su vida, al azar. Nunca de noche, durante una llamada o un temporizador, ni si nadie usa este PC.
+= Speaks up now and then
+fr Il prend parfois la parole
+de Meldet sich ab und zu
+es Habla de vez en cuando
+= News from your game, or a short remark. Never at night, during a call or a focus timer, or while nobody uses this PC.
+fr Des nouvelles de votre partie, ou une courte remarque. Jamais la nuit, ni pendant un appel ou un minuteur, ni quand personne n'utilise ce PC.
+de Neues aus deinem Spiel oder eine kurze Bemerkung. Nie nachts, bei Anrufen oder einem Timer, oder wenn niemand am PC ist.
+es Noticias de tu partida o un comentario breve. Nunca de noche, durante una llamada o un temporizador, ni si nadie usa este PC.
 = Never
 fr Jamais
 de Nie

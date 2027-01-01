@@ -73,7 +73,7 @@ In Ghostlight, open *Settings* and download them once (401 MB). There are five m
 are made on your PC, so your texts do not leave it. Without them, the Ghost uses the voices of Windows.
 
 ### It started talking by itself.
-Now and then it tells a little story about its life. *Settings* lets you choose how often, or never. It stays quiet at night.
+Now and then it tells you news from your game, or makes a short remark. *Settings* lets you choose how often, or never. It stays quiet at night.
 
 ### Can I turn its lights off, or choose them myself?
 Yes, in *Settings*, *Lights*. *Automatic lights* is on at first: the eye breathes and blinks, and all three follow the voice. Turn it off and

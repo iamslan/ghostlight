@@ -1,6 +1,13 @@
-**Talk to your Ghost from anywhere, even in a game.** The Ghost's own firmware is unchanged (still 0.19.1), so your Ghost is not re-flashed: only the Windows app updates.
+**Your Ghost talks about your game, and less about itself.** The Ghost's own firmware is unchanged (still 0.19.1), so your Ghost is not re-flashed: only the Windows app updates.
 
-### New in 0.21.0
+### New in 0.22.0
+- **News from your game** in quiet moments: your last Crucible match, a postmaster that is almost full, weekly rewards you have not collected, a Guardian you have not played for a month, Xûr's last day, the coming reset. The postmaster and the rewards need you to sign in with Bungie.
+- **A break** is suggested after three hours of play.
+- **All its remarks are new:** 25 short ones instead of 49 long ones, without a joke at the end of each. NikoEatsPancakes told us on Reddit that the old lines read like nonstop AI writing. That was fair: Claude wrote them, and they all used the same trick. We rewrote every one with Claude, plainer this time. Thank you for the feedback!
+
+## New in 0.21.0
+**Talk to your Ghost from anywhere, even in a game.**
+
 - **Ctrl+Alt+G in any program:** the small panel next to the clock opens, your Ghost blips, and you speak. It shows the answer and closes by itself. Your game keeps the keyboard. Choose other keys in the settings, including macro keys F13 to F24.
 - **"Hey Ghost", if you want it:** turn on "Always listen for its name" in the settings. The microphone then stays on; your PC looks for the name and forgets everything else at once. No sound leaves it. Off until you turn it on.
 - **Ghost, Spectre, Geist, Espectro:** speak English, French, German or Spanish, and it answers in the same language.
@@ -29,7 +36,7 @@
 - The page no longer runs off the side of a phone's screen.
 
 ### Install
-New here? Download **`Ghostlight-0.21.0-windows.zip`**, unzip it, and open **`Ghostlight.exe`**: it walks you through putting Ghostlight on your Ghost over Wi-Fi.
+New here? Download **`Ghostlight-0.22.0-windows.zip`**, unzip it, and open **`Ghostlight.exe`**: it walks you through putting Ghostlight on your Ghost over Wi-Fi.
 
 Already running Ghostlight? The app offers this update itself (**Check for updates** in the tray), and applies it without touching your Ghost.
 

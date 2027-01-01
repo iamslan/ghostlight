@@ -75,6 +75,17 @@ mine = Companion(Bungie("k", "Me#0001", owns), In()); out_ = Companion(Bungie("k
 for q, a in (("what is at my postmaster", "Your postmaster holds 3 items. There is room for twenty-one."), ("any weekly rewards waiting for me", "You have 1 weekly reward waiting at the Tower."), ("how full is my vault", "Your vault holds 4 of 700 items."), ("how much glimmer do i have", "You have 70 glimmer and 5 bright dust."),
              ("who is in my fireteam", "It's just you and me, Guardian."), ("what weapons do i carry", "You carry Alpha and Beta."), ("how did my last game go", "Test Raid. Done. 1 hour, 30 kills, 1 death. You can't blame me for that one.")): got = mine.answer(q); ok("owns: " + q + " " + str(got), got == a)
 ok("signing in is asked for", "sign in" in out_.answer("how full is my vault") and out_.answer("how do I beat Vault of Glass") is None and mine.answer("what is the weather") is None)
+# news for the quiet moments
+import tongue
+fri = datetime(2027, 1, 1, 12, tzinfo=timezone.utc); ago = lambda **k: iso(fri - timedelta(**k)); full = {"characters": {"data": {"c": {"dateLastPlayed": ago(hours=1), "classType": 0}, "b": {"dateLastPlayed": ago(days=40), "classType": 2}}}, "characterInventories": {"data": {"c": {"items": [{"bucketHash": LOST_ITEMS}] * 19}}}, "characterProgressions": own["200,201,202"]["characterProgressions"]}
+def busy(p, b): return {"ErrorCode": 1, "Response": full if "components=200,201,202" in p else {"activities": [{"period": ago(hours=h), "values": {"kills": {"basic": {"value": k}}}} for h, k in ((1, 12), (2, 9))]} if "mode=5" in p else [{"membershipType": 3, "membershipId": "9"}]}
+nc = Companion(Bungie("k", "Me#0001", busy), In()); got = nc.notes(fri); print("     ", got)
+ok("news from the game", sorted(got.values()) == sorted(["You haven't played your Warlock in 40 days.", "You have 1 weekly reward waiting at the Tower.", "Your postmaster only has room for 2 items.", "12 kills in your last Crucible match. Better than the one before."]))
+for l in ("fr", "de", "es"):
+    with tongue.use(l): x = nc.notes(fri); print("     ", list(x.values())); ok("news in " + l, len(x) == 4 and not set(x.values()) & set(got.values()))
+def dead(p, b): raise OSError("no network")
+off = Companion(Bungie("k", "Me#0001", dead), In()); ok("no network, no news", off.notes(fri) == {}); mon = datetime(2027, 1, 4, 20, tzinfo=timezone.utc); ok("Xur leaves soon", off.notes(mon) == {"xur": "Xûr leaves in 21 hours."}); off.since = fri - timedelta(hours=3, minutes=5)
+ok("a break after three hours", off.notes(fri) == {"pause": "You've been playing for more than 3 hours, Guardian. Take a break."})
 hidden = Companion(Bungie("k", "Me#0001", lambda p, b: {"ErrorCode": 1, "Response": [{"membershipType": 3, "membershipId": "9"}] if "Search" in p else {}}), acc)
 try: hidden.look(T0); ok("hidden profile", False)
 except LookupError as e: ok("hidden profile", "privacy" in str(e))

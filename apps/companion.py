@@ -6,7 +6,7 @@ It knows only what bungie.net knows, and as late as bungie.net knows it. It neve
 """
 import base64, json, random, re, secrets, threading, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
-from destiny import API, CLASSES, NoKey
+from destiny import API, CLASSES, NoKey, until, weekly_reset, xur
 from tongue import T, cap, plural, spoken_list
 ORBIT, LOST_ITEMS, VAULT, GLIMMER, DUST = 82913930, 215593132, 138197802, 3159615086, 2817410917
 SLOTS = (1498876634, 2465295065, 953998645)                        # kinetic, energy, power
@@ -61,7 +61,7 @@ class Account:
 class Companion:
     """`look(now)` asks Bungie once and returns what to say. `show` is the kind of lights that fit, or None."""
     def __init__(self, api, account): self.api, self.account = api, account; self.member = None; self.reset()
-    def reset(self): self.where = self.show = self.name = None; self.lag = None; self.owed = None; self.warned = {}; self.first = True
+    def reset(self): self.where = self.show = self.name = self.since = None; self.lag = None; self.owed = None; self.warned = {}; self.first = True
     def me(self):
         if self.member and self.member[2] == self.api.player: return self.member[:2]
         self.member = self.api.member() + (self.api.player,); return self.member[:2]
@@ -73,6 +73,7 @@ class Companion:
         if not data: raise LookupError("Your game is hidden by your privacy settings on bungie dot net. Signing in also solves that.")
         char, a = max(data.items(), key=lambda x: x[1].get("dateActivityStarted", "")); h = a.get("currentActivityHash") or 0
         out = []; began = a.get("dateActivityStarted", ""); here = (char, h, began) if h else None
+        self.since = (self.since or now) if h else None
         if here != self.where:
             d = self.api.define("Activity", h) if h and h != ORBIT else None   # fetch the name before we change any state, so a failure here leaves the arrival to be caught next time
             if self.where and self.where[1] != ORBIT and self.fought: self.owed = {"char": self.where[0], "began": self.where[2], "until": now + timedelta(minutes=8)}
@@ -113,6 +114,29 @@ class Companion:
     def rewards(self, p, char):
         ms = ((p.get("characterProgressions", {}).get("data") or {}).get(char) or {}).get("milestones") or {}
         return sum(bool(e.get("earned") and not e.get("redeemed")) for m in ms.values() for c in m.get("rewards") or [] for e in c.get("entries") or [])
+    def notes(self, now):
+        """{what: a sentence} for what is worth a word now. Only facts; what Bungie does not tell is left out."""
+        out = {}; here, t = xur(now); reset = weekly_reset(now)
+        if here and t - now < timedelta(hours=24): out["xur"] = T("Xûr leaves {0}.", until(t, now))
+        elif reset - now < timedelta(hours=24): out["reset"] = T("The weekly reset is {0}.", until(reset, now))
+        if self.since and now - self.since >= timedelta(hours=3): out["pause"] = T("You've been playing for more than {0}, Guardian. Take a break.", plural(int((now - self.since).total_seconds() // 3600), "hour"))
+        if not self.api.key or not self.api.player: return out
+        try:
+            p = self.profile("200,201,202" if self.account.signed_in else "200", fresh=False); c = self.last(p); chars = p["characters"]["data"]
+            idle = {k: (now - date(x["dateLastPlayed"])).days for k, x in chars.items()}
+            if idle[c] < 7:                                                    # somebody who still plays
+                for k, d in idle.items():
+                    if 30 <= d < 365 and chars[k].get("classType") in CLASSES: n = CLASSES[chars[k]["classType"]]; out["idle " + n] = T("You haven't played your %s in {0}." % n, plural(d, "day"))
+            if self.account.signed_in:
+                n = self.rewards(p, c); left = 21 - sum(i.get("bucketHash") == LOST_ITEMS for i in ((p.get("characterInventories", {}).get("data") or {}).get(c) or {}).get("items") or [])
+                if n: out["rewards"] = T("You have {0} waiting at the Tower.", plural(n, "weekly reward"))
+                if left <= 5: out["post"] = T("Your postmaster only has room for {0}.", plural(left, "item")) if left > 0 else T("Your postmaster is full.")
+            t, i = self.me(); g = self.api.ask("/Destiny2/%d/Account/%s/Character/%s/Stats/Activities/?count=2&mode=5" % (t, urllib.parse.quote(i), c)).get("activities") or []
+            if g and now - date(g[0]["period"]) < timedelta(hours=24):
+                k = [int(x["values"]["kills"]["basic"]["value"]) for x in g]; s = T("{0} in your last Crucible match.", cap(plural(k[0], "kill")))
+                out["match " + g[0]["period"]] = s + " " + T("Better than the one before.") if len(k) > 1 and k[0] > k[1] else s
+        except Exception: pass                                                 # no news is no reason to stay silent
+        return out
     def last(self, p):
         """The Guardian who was played last"""
         c = p.get("characters", {}).get("data") or {}

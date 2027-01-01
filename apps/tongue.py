@@ -148,6 +148,16 @@ Done.|C'est fait.|Geschafft.|Hecho.
 {0} {1}, {2}, {3}. We don't talk about the last one.|{0} {1}, {2}, {3}. On ne parle pas de la dernière.|{0} {1}, {2}, {3}. Über den letzten reden wir nicht.|{0} {1}, {2}, {3}. De la última no hablamos.
 {0} {1}, {2}, {3}. My arms are tired, and I don't have arms.|{0} {1}, {2}, {3}. J'ai mal aux bras, et je n'ai pas de bras.|{0} {1}, {2}, {3}. Mir tun die Arme weh, dabei habe ich keine.|{0} {1}, {2}, {3}. Me duelen los brazos, y no tengo brazos.
 Your postmaster holds {0}. At twenty-one it starts throwing things away.|Votre commis des postes garde {0}. À partir de vingt et un, il commence à jeter.|Deine Poststelle verwahrt {0}. Ab einundzwanzig wirft sie Sachen weg.|Tu administración de correos guarda {0}. Al llegar a veintiuno empieza a tirar cosas.
+Xûr leaves {0}.|Xûr part {0}.|Xûr geht {0}.|Xûr se va {0}.
+The weekly reset is {0}.|Réinitialisation hebdomadaire {0}.|Der wöchentliche Reset ist {0}.|El reinicio semanal es {0}.
+You've been playing for more than {0}, Guardian. Take a break.|Vous jouez depuis plus de {0}, Gardien. Faites une pause.|Du spielst seit mehr als {0}, Hüter. Mach eine Pause.|Llevas más de {0} jugando, Guardián. Haz una pausa.
+You haven't played your Titan in {0}.|Vous n'avez pas joué votre Titan depuis {0}.|Du hast deinen Titan seit {0} nicht gespielt.|No juegas con tu Titán desde hace {0}.
+You haven't played your Hunter in {0}.|Vous n'avez pas joué votre Chasseur depuis {0}.|Du hast deinen Jäger seit {0} nicht gespielt.|No juegas con tu Cazador desde hace {0}.
+You haven't played your Warlock in {0}.|Vous n'avez pas joué votre Arcaniste depuis {0}.|Du hast deinen Warlock seit {0} nicht gespielt.|No juegas con tu Hechicero desde hace {0}.
+Your postmaster only has room for {0}.|Votre commis des postes n'a plus de place que pour {0}.|Deine Poststelle hat nur noch Platz für {0}.|En tu administración de correos aún caben {0}.
+Your postmaster is full.|Votre commis des postes n'a plus de place.|Deine Poststelle ist voll.|Tu administración de correos está llena.
+{0} in your last Crucible match.|{0} dans votre dernier match de l'Épreuve.|{0} in deinem letzten Schmelztiegel-Spiel.|{0} en tu última partida del Crisol.
+Better than the one before.|Mieux que le précédent.|Besser als davor.|Mejor que la anterior.
 You have {0} waiting at the Tower.|Vous avez {0} à récupérer à la Tour.|Im Turm liegen {0} für dich bereit.|Tienes {0} esperando en la Torre.
 To change your loadout I need you to sign in with Bungie, on my page.|Pour changer d'équipement, connectez-vous d'abord à Bungie dans Ghostlight.|Um dein Loadout zu wechseln, melde dich zuerst in Ghostlight bei Bungie an.|Para cambiar tu equipamiento, primero inicia sesión con Bungie en Ghostlight.
 number {0}|numéro {0}|Nummer {0}|número {0}

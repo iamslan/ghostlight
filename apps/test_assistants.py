@@ -57,5 +57,8 @@ ok("now and then: rarely, never at a bad moment, no quick repeats", 25 < len(t) 
 here[0] = False; ok("silent while nobody is there", not any(c.tick(now + timedelta(minutes=m), lambda: True) for m in range(600)))
 here[0] = True; cfg["chatter"] = "off"; ok("off is off", not any(c.tick(now + timedelta(minutes=m), lambda: True) for m in range(600, 1500)))
 with tongue.use("fr"): ok("in the chosen language", c.line() in [d["fr"] for d in chatter.ALL["any"]])
+news = {"post": "Full.", "match": "Two kills."}; c = chatter.Chatter({"chatter": "some"}, lambda: True, random.Random(1), lambda now: news); said = [c.line(now) for _ in range(3)]
+ok("news first, each once", set(said[:2]) == set(news.values()) and said[2] not in news.values()); ok("news again a day later", c.line(now + timedelta(hours=21)) in news.values())
+ok("short lines", all(len(s.split()) <= 15 for p in chatter.ALL.values() for d in p for s in d.values()))
 ok("looks for somebody without trouble", chatter.somebody_here() in (True, False))
 print("ALL %d PASS" % n)
