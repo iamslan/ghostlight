@@ -1,7 +1,7 @@
 """The Ghostlight voice: turns text into speech the Ghost can play, with its own character.
 
-It is an original effect on top of an ordinary computer voice: a little higher and quicker, a small
-metal body around it, a faint second voice underneath. It imitates no actor.
+It is an original effect on top of an ordinary computer voice: a small metal body, and faint copies of the
+voice beside it. It imitates no actor.
 
   python voice.py "Eyes up." hello.wav            (needs ffmpeg; Windows voices, or espeak-ng / piper elsewhere)
 """
@@ -13,20 +13,19 @@ def quiet_run(*a, **k):
     return subprocess.run(*a, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), **k)
 RATE = 22050                                                    # what the Ghost asks for: exact light effects
 
-# split the voice: the body, plus a quiet copy a few hertz lower, then a short metal resonance and a level hand
-EFFECT = ("aresample=44100,highpass=f=140,rubberband=pitch={pitch}:tempo={tempo}:formant=shifted,asplit=2[a][b];"
-          "[b]afreqshift=shift=-38,highpass=f=300,volume=0.38[c];[a][c]amix=inputs=2:normalize=0,"
-          "aecho=1:0.75:7|13:0.34|0.2,equalizer=f=2700:t=q:w=1.1:g=4,equalizer=f=420:t=q:w=1:g=-3,"
-          "acompressor=threshold=0.09:ratio=4:attack=4:release=90:makeup=2.6,aecho=1:0.9:46|71:0.09|0.05,"
-          "alimiter=limit=0.89:level=0,aresample=" + str(RATE))
-STYLES = {"ghost": {"pitch": 1.12, "tempo": 1.06}, "deep": {"pitch": 0.9, "tempo": 1.0}, "plain": None}
-
-# A natural voice, given the Ghost: a detuned second layer, a short metal comb and a faint ring, so it reads as a small machine
-# that learned to talk — without losing the words. A touch of inharmonic shift and slow tremolo give the robotic edge.
-TRACE = ("aresample=44100,highpass=f=90,{pitch}asplit=2[a][b];[b]afreqshift=shift=-44,highpass=f=560,volume=0.19[c];[a][c]amix=inputs=2:normalize=0,"
-         "aecho=1:0.9:1.8:0.5,chorus=0.6:0.9:7:0.3:0.28:2,tremolo=f=82:d=0.16,equalizer=f=2700:t=q:w=1.1:g=4,equalizer=f=420:t=q:w=1:g=-2,"
-         "acompressor=threshold=0.08:ratio=4:attack=4:release=110:makeup=3,aecho=1:0.9:53:0.06,alimiter=limit=0.89:level=0,aresample=" + str(RATE))
-NATURAL = {"ghost": TRACE.format(pitch=""), "deep": TRACE.format(pitch="rubberband=pitch=0.88:formant=shifted,"), "plain": "highpass=f=70,acompressor=threshold=0.06:ratio=3:attack=6:release=140:makeup=3,alimiter=limit=0.89:level=0,aresample=" + str(RATE)}
+# The robot in the Ghost. Small metal echoes and copies of the voice moved by a few hertz, which no throat can do; then a narrow
+# speaker and a level hand. "machine" also holds part of the voice on one note, with a slow sweep through it.
+_END = "acompressor=threshold=0.08:ratio=5:attack=3:release=90:makeup={loud},alimiter=limit=0.89:level=0,aresample=" + str(RATE)
+_METAL = ("aresample=44100,highpass=f={low},rubberband=pitch={pitch}:formant=shifted,asplit=3[a][b][c];[b]afreqshift=shift=-70,highpass=f=350,volume=0.5[d];"
+          "[c]afreqshift=shift=95,highpass=f=900,volume=0.3[e];[a][d][e]amix=inputs=3:normalize=0,aecho=1:0.8:3.4|6.8:0.6|0.36,tremolo=f=70:d=0.3,lowpass=f=7500,"
+          "equalizer=f=2400:t=q:w=1:g=5,equalizer=f=450:t=q:w=1:g=-4," + _END.format(loud=3.2))
+STYLES = {"ghost": _METAL.format(low=200, pitch=1.05),
+          "machine": "aresample=44100,highpass=f=180,rubberband=pitch=1.06:formant=shifted,asplit=3[a][b][c];[a]volume=0.75[x];"
+                     "[b]afftfilt=real='hypot(re,im)':imag='0':win_size=1024:overlap=0.75,highpass=f=250,volume=0.42[y];[c]afreqshift=shift=-58,highpass=f=500,volume=0.35[z];"
+                     "[x][y][z]amix=inputs=3:normalize=0,aecho=1:0.8:3.1:0.5,flanger=delay=1.5:depth=1.5:regen=25:width=60:speed=0.25,lowpass=f=7800,"
+                     "equalizer=f=2500:t=q:w=1:g=5,equalizer=f=420:t=q:w=1:g=-4," + _END.format(loud=4.6),
+          "deep": _METAL.format(low=90, pitch=0.86),
+          "plain": "highpass=f=70,acompressor=threshold=0.06:ratio=3:attack=6:release=140:makeup=3,alimiter=limit=0.89:level=0,aresample=" + str(RATE)}
 
 # Windows has too few voices to always find both. A woman's voice becomes a man's by lowering the pitch a lot and the
 # throat (the formants) a little, and the other way round. It keeps its pace.
@@ -79,11 +78,11 @@ def speak(text, style="ghost", name=None, lang=None, gender="male", person=None)
         fx = None
         if person:
             try:
-                rate, pcm = natural.speak(text, lang, person); fx = NATURAL[style]
+                rate, pcm = natural.speak(text, lang, person); fx = STYLES[style]
                 with wave.open(raw, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(pcm)
             except Exception as e: print("The natural voice did not work, so an ordinary one speaks:", repr(e)[:200])
         if not fx: got = (_windows if os.name == "nt" else _other)(text, lang, raw, name, gender)
-        fx = fx or (TURN[gender] if got != gender and not name else "") + (EFFECT.format(**STYLES[style]) if STYLES[style] else "aresample=%d" % RATE)
+        fx = fx or (TURN[gender] if got != gender and not name else "") + STYLES[style]
         # the short silence gives the sound chip time to open up, and the lights time to fall back
         quiet_run([os.environ.get("GHOST_FFMPEG", "ffmpeg"), "-v", "error", "-y", "-i", raw, "-filter_complex", fx + ",adelay=120:all=1,apad=pad_dur=0.25", "-ac", "1", "-ar", str(RATE),
                         "-c:a", "pcm_s16le", "-map_metadata", "-1", "-fflags", "+bitexact", out], check=True, capture_output=True, timeout=60)

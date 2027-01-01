@@ -148,4 +148,4 @@ add the header `X-Ghostlight-Code`. `tools/ghostclient.py` talks to the Ghost di
 
 `apps/natural.py` reads aloud with [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), on your PC and without a graphics card. The
 model is Supertone's, under the OpenRAIL-M license; it is not in this repository, the app fetches it when you ask. Without it, the voices of
-Windows are used. `apps/voice.py` then adds the character: a small metal body and a faint second voice. It is an original effect. Please do not add clones of the game's actors: those voices belong to real people.
+Windows are used. `apps/voice.py` then adds the character: a small metal body and faint copies of the voice beside it. It is an original effect. Please do not add clones of the game's actors: those voices belong to real people.

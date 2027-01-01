@@ -929,10 +929,10 @@ es Las luces siguen el sonido de este PC
 fr Explosions, musique, films. Rien n'est enregistré.
 de Explosionen, Musik, Filme. Nichts wird aufgenommen.
 es Explosiones, música, películas. No se graba nada.
-= You are not in the game.
-fr Vous n'êtes pas en jeu.
-de Du bist nicht im Spiel.
-es No estás en el juego.
+= Bungie does not see you in the game. It can be two minutes late.
+fr Bungie ne vous voit pas en jeu. Il peut avoir deux minutes de retard.
+de Bungie sieht dich nicht im Spiel. Das kann zwei Minuten dauern.
+es Bungie no te ve en el juego. Puede tardar dos minutos.
 = orbit
 fr orbite
 de Orbit
@@ -1041,6 +1041,10 @@ es Voz
 fr Spectre
 de Geist
 es Espectro
+= Machine
+fr Machine
+de Maschine
+es Máquina
 = Deep
 fr Grave
 de Tief
