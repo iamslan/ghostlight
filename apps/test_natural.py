@@ -24,6 +24,6 @@ N.FILES, N.SIZE = real[:2]; os.environ["GHOST_VOICES"] = real[2]
 if N.can() and N.have():
     for lang, t in (("en", "Eyes up, Guardian."), ("fr", "Bonjour, Gardien."), ("de", "Hallo, Hüter."), ("es", "Hola, Guardián.")):
         w = V.Voice("ghost").say(t, lang=lang); s = V.levels(w); ok("speaks " + lang, w[24:28] == (22050).to_bytes(4, "little") and .7 < (len(w) - 44) / 44100 < 4 and sum(x > 20 for x in s) > 8)
-    ok("another voice, another sound", V.Voice("ghost", people={"male": "M2"}).say("Hi.", lang="en") != V.Voice("ghost").say("Hi.", lang="en")); N._used[0] = -1e9; N.rest(); ok("gives the memory back", not N._model)
+    ok("another voice, another sound", V.Voice("ghost", people={"female": "F2"}).say("Hi.", lang="en") != V.Voice("ghost").say("Hi.", lang="en")); N._used[0] = -1e9; N.rest(); ok("gives the memory back", not N._model)
 os.environ["GHOST_VOICES"] = T; ok("without them, Windows speaks", V.Voice("ghost").person() is None)
 print("ALL %d PASS" % n)

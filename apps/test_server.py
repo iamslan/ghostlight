@@ -33,6 +33,7 @@ small = voice.package(voice.wav(bytes(44100)))[1] == "mp3"                # only
 ok("the Ghost got the voice, compressed", until(lambda: fake.heard) and (fake.heard[-1][:3] == b"ID3" or fake.heard[-1][:1] == b"\xff" if small else fake.heard[-1][:4] == b"RIFF") and len(fake.heard[-1]) > 8000)
 until(lambda: app._voice is None and app.state()["player"]["state"] == 1); turn = ask("GET", "/api/live?-1")[1]["turn"]; threading.Thread(target=ask, args=("POST", "/api/say", {"text": "Eyes up, Guardian."})).start(); v = ask("GET", "/api/live?%d" % turn)[1]; e = ask("GET", "/api/live?%d" % v["turn"])[1]
 ok("the picture speaks along", v["turn"] == turn + 1 and v["at"] < .5 and len(v["levels"]) > 25 and max(v["levels"]) == 99 and min(v["levels"]) >= 0 and e["turn"] == turn + 2 and e["levels"] is None)
+ok("starts with the first female voice", app.state()["gender"] == "female" and app.state()["natural"]["person"] == "F1"); ask("POST", "/api/settings", {"gender": "male"})
 ok("choose a person", ask("POST", "/api/settings", {"person": "M3"})[0] == 200 and app.state()["natural"]["person"] == "M3" and S.Config(app.c.path)["people"]["male"] == "M3" and ask("POST", "/api/settings", {"person": "X9"})[0] == 200 and app.state()["natural"]["person"] == "M3")
 ok("nothing to say", ask("POST", "/api/say", {"text": "  "})[0] == 400 and ask("POST", "/api/say", {})[0] == 400)
 ok("other web sites: name", ask("GET", "/api/state", host="evil.example")[0] == 403 and ask("POST", "/api/stop", {}, host="evil.example:8752")[0] == 403)

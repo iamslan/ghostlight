@@ -67,7 +67,7 @@ def _other(text, lang, out, name, gender):
     else: raise RuntimeError("no voice found: install espeak-ng, or piper with a voice file")
     quiet_run(cmd, input=text.encode(), check=True, capture_output=True, timeout=60); return gender
 
-def speak(text, style="ghost", name=None, lang=None, gender="male", person=None):
+def speak(text, style="ghost", name=None, lang=None, gender="female", person=None):
     """Returns a WAV file as bytes: 22 kHz, mono, 16 bit."""
     text = re.sub(r"[\x00-\x1f\x7f]+", " ", text).strip()[:1200]
     if not text: raise ValueError("nothing to say")
@@ -137,7 +137,7 @@ def levels(w, rate=25):
     return [v * 99 // top for v in r]
 class Voice:
     """Speaks, and remembers the last sentences so that repeating one is instant."""
-    def __init__(self, style="ghost", names=None, gender="male", people=None): self.people = {"male": "M1", "female": "F4", **(people or {})}; self.style, self.names, self.gender, self.kept, self.lock, self.have, self.asked = style, names or {}, gender, {}, threading.Lock(), None, -1e9
+    def __init__(self, style="ghost", names=None, gender="female", people=None): self.people = {"male": "M1", "female": "F1", **(people or {})}; self.style, self.names, self.gender, self.kept, self.lock, self.have, self.asked = style, names or {}, gender, {}, threading.Lock(), None, -1e9
     def person(self):
         """The natural voice in use, or None while this PC has none."""
         return self.people[self.gender] if natural.can() and natural.have() else None

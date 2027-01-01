@@ -28,7 +28,7 @@ ADVICE = re.compile(r"\b(?:how (?:do|to|can|should|does)|should i|why|explain|re
 KEYS = re.compile(r"(?=.*\+.*\+)(?:Ctrl\+)?(?:Alt\+)?(?:Shift\+)?(?:[A-Z0-9]|Space|F(?:[1-9]|1\d|2[0-4]))|(?:Ctrl\+|Alt\+|Shift\+)?F(?:1[3-9]|2[0-4])")      # one of them alone would take away Ctrl+C or Alt+F4 everywhere; F13 and up are the macro keys of gaming keyboards
 class Config(dict):
     def __init__(self, path):
-        self.path = path; super().__init__(ghost="", port=8750, code="", bungie_key="", bungie_name="", style="ghost", gender="male", lang="en", voices={}, people={}, speak_up=False, chatter="some", claude_lights=True, check_updates=True, quiet=[22, 8],
+        self.path = path; super().__init__(ghost="", port=8750, code="", bungie_key="", bungie_name="", style="ghost", gender="female", lang="en", voices={}, people={}, speak_up=False, chatter="some", claude_lights=True, check_updates=True, quiet=[22, 8],
                          follow_game=False, game_lights=True, pc_sound=False, twitch="", twitch_chat=True, talk_key="Ctrl+Alt+G", always_listen=False, mic="", bungie_client="", bungie_secret="", bungie_pass={}, ha_url="", ha_token="", ha_agent="", ai_key="", reminders=[], raid_nights=[]); self.lock = threading.RLock()
         if os.path.exists(path): self.update(json.load(open(path, encoding="utf-8"))); self.pop("serial", None); self.pop("light_sound", None)      # older versions could also use a cable, and send the sound uncompressed
         if not self["code"]: self["code"] = secrets.token_urlsafe(9)
