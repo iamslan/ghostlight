@@ -103,6 +103,15 @@ Claude Code, Codex, Cursor, GitHub Copilot CLI and Google Antigravity, on the sa
 
 ## Trouble
 
+### The installer stays on step 4.
+Did you tap *Connect to Network* on the phone? Losing the Ghost's Wi-Fi after that is normal, and step 5 should follow within a minute or two.
+If it does not:
+1. Unplug the Ghost for ten seconds, then plug it in again. Nothing is installed before step 5, so this is safe. It helped one owner who had
+   waited ten minutes.
+2. Look at the grey line on that page. *Waiting for the Ghost…* means that it has not joined your PC: choose *Back to setup mode* and type the
+   password again. *Something joined the hotspot* means that its request does not arrive: pause a VPN or an antivirus on the PC.
+3. Still nothing: choose *Report a problem* at the bottom left and add the file to an issue on GitHub.
+
 ### Ghostlight opens in my browser instead of its own window.
 Windows is missing its web component, *Microsoft Edge WebView2 Runtime*. Windows 11 has it; on an older Windows 10 you get it free
 from Microsoft. Until then everything works in the browser.
