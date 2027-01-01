@@ -90,6 +90,12 @@ subprocess.run = spy
 try: voice.Voice("ghost", {}).say("A quiet check.")
 finally: subprocess.run = real
 ok("the voice's helper programs stay hidden", flags and all(x == getattr(subprocess, "CREATE_NO_WINDOW", 0) for x in flags))
+if os.name == "nt":                                            # a busy Windows does not answer, and Python used to open a shell to ask again
+    import platform
+    def busy(*a, **k): raise OSError("busy")
+    asked, flags[:] = getattr(platform, "_wmi_query", None), []; platform._wmi_query, platform._uname_cache, subprocess.run = busy, None, spy
+    try: v = platform.version(); ok("no shell asks for the version of Windows: " + v, v.startswith("10.0.") and platform.system() == "Windows" and not flags)
+    finally: subprocess.run = real; platform._wmi_query, platform._uname_cache = asked, None
 
 # --- the lighter-sound packaging: compresses when it can, always falls back to playable audio ---
 data, ext, ctype = voice.package(voice.wav(bytes(44100)))     # ~1 s of silence at 22050 mono

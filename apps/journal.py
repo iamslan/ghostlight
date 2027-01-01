@@ -8,6 +8,9 @@ VERSION = "0.20.0"
 ISSUES = "https://github.com/iamslan/ghostlight/issues/new"
 PRIVATE = ("code", "bungie_key", "bungie_name", "bungie_client", "bungie_secret", "ha_url", "ha_token", "ha_agent", "ai_key", "twitch")
 _config = {}; _seen = {}
+# When Windows is too busy to say its version, Python runs "ver" in a shell, and a black window flashes up. Without an answer
+# from here it asks Windows directly instead (sys.getwindowsversion). onnxruntime asks too, so this must come before it loads.
+if os.name == "nt": platform._syscmd_ver = lambda system="", release="", version="", *a, **k: (system, release, version)
 IP4 = re.compile(r"(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])")
 
 def _address(m):
