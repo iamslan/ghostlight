@@ -2005,3 +2005,71 @@ es Quitar la clave
 fr Retirer la clé ? Votre Spectre ne répondra plus qu'à ce qu'il sait lui-même.
 de Schlüssel entfernen? Dein Geist beantwortet dann nur, was er selbst weiß.
 es ¿Quitar la clave? Tu Espectro solo responderá a lo que sabe por sí mismo.
+= Talk to it from anywhere
+fr Lui parler de partout
+de Von überall mit ihm sprechen
+es Háblale desde cualquier sitio
+= Keys to talk
+fr Touches pour parler
+de Tasten zum Sprechen
+es Teclas para hablar
+= Press them in any program, even in a game, and speak. The small panel next to the clock listens and shows the answer.
+fr Appuyez dessus dans n'importe quel programme, même en jeu, et parlez. Le petit panneau près de l'horloge écoute et affiche la réponse.
+de Drücke sie in einem beliebigen Programm, auch im Spiel, und sprich. Das kleine Fenster neben der Uhr hört zu und zeigt die Antwort.
+es Púlsalas en cualquier programa, incluso en un juego, y habla. El pequeño panel junto al reloj escucha y muestra la respuesta.
+= Turn off
+fr Désactiver
+de Ausschalten
+es Desactivar
+= None
+fr Aucune
+de Keine
+es Ninguna
+= Press the keys…
+fr Appuyez sur les touches…
+de Drücke die Tasten…
+es Pulsa las teclas…
+= Another program already uses these keys. Choose others.
+fr Un autre programme utilise déjà ces touches. Choisissez-en d'autres.
+de Ein anderes Programm nutzt diese Tasten schon. Wähle andere.
+es Otro programa ya usa estas teclas. Elige otras.
+= Use two of Ctrl, Alt and Shift, with a letter, a number or an F key.
+fr Utilisez deux touches parmi Ctrl, Alt et Maj, avec une lettre, un chiffre ou une touche F.
+de Nimm zwei von Strg, Alt und Umschalt, mit einem Buchstaben, einer Zahl oder einer F-Taste.
+es Usa dos de Ctrl, Alt y Mayús, con una letra, un número o una tecla F.
+= Always listen for its name
+fr Toujours guetter son nom
+de Immer auf seinen Namen hören
+es Escuchar siempre su nombre
+= Say “Ghost, is Xûr here?” at any time. The microphone stays on. Your PC writes down what is said near it, only to look for the name, and forgets the rest at once. No sound leaves it.
+fr Dites « Spectre, Xûr est-il là ? » à tout moment. Le micro reste allumé. Votre PC transcrit ce qui se dit près de lui, seulement pour chercher ce nom, et oublie aussitôt le reste. Aucun son n'en sort.
+de Sag jederzeit „Geist, ist Xûr da?“. Das Mikrofon bleibt an. Dein PC schreibt auf, was in seiner Nähe gesagt wird, nur um den Namen zu suchen, und vergisst den Rest sofort. Kein Ton verlässt ihn.
+es Di «Espectro, ¿está Xûr?» en cualquier momento. El micrófono queda encendido. Tu PC escribe lo que se dice cerca solo para buscar el nombre y olvida el resto enseguida. Ningún sonido sale de él.
+= Ghost, Spectre, Geist and Espectro all work, in English, French, German or Spanish. It makes the PC work a little whenever somebody speaks.
+fr Ghost, Spectre, Geist et Espectro marchent tous, en anglais, français, allemand ou espagnol. Le PC travaille un peu chaque fois que quelqu'un parle.
+de Ghost, Spectre, Geist und Espectro gehen alle, auf Englisch, Französisch, Deutsch oder Spanisch. Der PC arbeitet ein wenig, sobald jemand spricht.
+es Ghost, Spectre, Geist y Espectro sirven todos, en inglés, francés, alemán o español. El PC trabaja un poco cada vez que alguien habla.
+= Your Ghost waits for its name
+fr Votre Spectre attend son nom
+de Dein Geist wartet auf seinen Namen
+es Tu Espectro espera su nombre
+= The microphone is off.
+fr Le micro est éteint.
+de Das Mikrofon ist aus.
+es El micrófono está apagado.
+= To hear you, your PC needs one download. Click the microphone first.
+fr Pour vous entendre, votre PC a besoin d'un téléchargement. Cliquez d'abord sur le micro.
+de Um dich zu hören, braucht dein PC einen Download. Klicke zuerst auf das Mikrofon.
+es Para oírte, tu PC necesita una descarga. Haz clic primero en el micrófono.
+= To hear you, your PC needs one download. Open Ghostlight and click the microphone.
+fr Pour vous entendre, votre PC a besoin d'un téléchargement. Ouvrez Ghostlight et cliquez sur le micro.
+de Um dich zu hören, braucht dein PC einen Download. Öffne Ghostlight und klicke auf das Mikrofon.
+es Para oírte, tu PC necesita una descarga. Abre Ghostlight y haz clic en el micrófono.
+= This PC cannot listen.
+fr Ce PC ne peut pas écouter.
+de Dieser PC kann nicht zuhören.
+es Este PC no puede escuchar.
+= Windows does not let Ghostlight use the microphone. Look in the Windows settings under Privacy, Microphone.
+fr Windows n'autorise pas Ghostlight à utiliser le micro. Regardez dans les paramètres Windows, Confidentialité, Microphone.
+de Windows lässt Ghostlight das Mikrofon nicht benutzen. Sieh in den Windows-Einstellungen unter Datenschutz, Mikrofon nach.
+es Windows no deja que Ghostlight use el micrófono. Mira en la configuración de Windows, en Privacidad, Micrófono.

@@ -99,6 +99,16 @@ def chime():
         s.append(int(max(-1, min(1, v * 0.34)) * 32767))
     return s.tobytes()
 
+def listening():
+    """A short rising blip, made here too: 'I am listening.' Brief, because somebody is about to speak."""
+    s = array.array("h")
+    for i in range(int(RATE * 0.26)):
+        t = i / RATE; v = 0
+        for start, f in ((0, 784.0), (0.08, 1174.7)):
+            if t >= start: u = t - start; v += math.exp(-14 * u) * min(1, u * 250) * (math.sin(6.2832 * f * u) + 0.25 * math.sin(6.2832 * 2 * f * u))
+        s.append(int(max(-1, min(1, v * 0.4 * min(1, (0.26 - t) * 60))) * 32767))
+    return wav(s.tobytes())
+
 def wav(pcm): return struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 36 + len(pcm), b"WAVE", b"fmt ", 16, 1, 1, RATE, RATE * 2, 2, 16, b"data", len(pcm)) + pcm
 
 def package(wav_bytes):

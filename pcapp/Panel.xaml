@@ -31,10 +31,11 @@
     </DockPanel>
     <DockPanel Margin="0,16,0,0">
       <Button x:Name="send" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+      <Button x:Name="mic" DockPanel.Dock="Right" Width="38" Padding="0" Margin="8,0,0,0" Content="&#xE720;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/>
       <Grid><TextBox x:Name="words" MaxLength="300" Padding="8,7" Background="{DynamicResource Card}" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" BorderBrush="{DynamicResource Line}"/><TextBlock x:Name="hint" Foreground="{DynamicResource Soft}" Margin="11,8,0,0" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/></Grid>
     </DockPanel>
     <ProgressBar x:Name="busy" Height="3" Margin="0,14,0,0" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Wave}" Visibility="Hidden"/>
-    <TextBlock x:Name="note" FontSize="13" Margin="0,6,0,10" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" MinHeight="18"/>
+    <TextBlock x:Name="note" FontSize="13" Margin="0,6,0,10" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MinHeight="18" MaxHeight="180"/>
     <DockPanel><Button x:Name="stop" DockPanel.Dock="Left" Margin="0,0,8,0"/><Button x:Name="open" Background="{DynamicResource Wave}" BorderBrush="{DynamicResource Wave}" Foreground="White" FontWeight="SemiBold"/></DockPanel>
   </StackPanel>
 </Border>

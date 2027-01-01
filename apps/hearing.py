@@ -24,6 +24,7 @@ def have(): return all(os.path.exists(path(n)) and os.path.getsize(path(n)) == s
 can = natural.can
 def get(tell=lambda part: None, stop=lambda: False, **k): natural.collect(FILES, PAGE, REVISION, path, "It did not arrive in one piece. Try again.", tell, stop, **k)
 
+SURE = 1.0
 _lock, _model, _used = threading.Lock(), {}, [0.0]
 def rest(after=600):
     """Gives the memory back when nobody has asked for a while."""
@@ -42,7 +43,9 @@ def _filters(np):
 def _load():
     if _model: return _model
     import numpy as np, onnxruntime as ort
-    o = ort.SessionOptions(); o.intra_op_num_threads = max(1, min(8, (os.cpu_count() or 4) // 2)); o.log_severity_level = 3; l = _letters()
+    o = ort.SessionOptions(); o.intra_op_num_threads = max(1, min(4, (os.cpu_count() or 4) // 2)); o.add_session_config_entry("session.intra_op.allow_spinning", "0");      # as quick as with all cores, for an eighth of the work: a game may be running
+    o.log_severity_level = 3; o.enable_cpu_mem_arena = False;      # keeps 0.4 GB instead of 1.3 to 2.1, for a third of a second more
+    l = _letters()
     vocab = json.load(open(path("vocab.json"), encoding="utf-8")); g = json.load(open(path("generation_config.json"), encoding="utf-8"))
     m = {k: ort.InferenceSession(path("onnx/%s_quantized.onnx" % n), o, providers=["CPUExecutionProvider"]) for k, n in (("ear", "encoder_model"), ("hand", "decoder_model_merged"))}
     past = [i for i in m["hand"].get_inputs() if i.name.startswith("past")]
@@ -58,25 +61,37 @@ def _picture(m, x):
     np = m["np"]; x = np.pad(np.concatenate([x, np.zeros(RATE * 30 - len(x), "float32")]), 200, mode="reflect"); w = np.hanning(401)[:-1].astype("float32")
     frames = np.lib.stride_tricks.sliding_window_view(x, 400)[::160][:3000] * w; p = np.abs(np.fft.rfft(frames, axis=1)) ** 2
     s = np.log10(np.maximum(m["filters"] @ p.T, 1e-10)); return ((np.maximum(s, s.max() - 8) + 4) / 4).astype("float32")[None]
-def hear(sound, lang="en"):
-    """What was said, or "" when nobody spoke."""
+# its name in the four languages, each understood in all of them, with what people say before a name
+CALL = re.compile(r"\W*(?:(?:(?:hey|hé|he|eh|ey|hei|ok|okay|hi|hello|hallo|hola|salut|bonjour|oye|hoy es|dis)\b\W*)?(?:my |mon |mein |mi )?(?:ghost|gost|goast|spectre|specter|geist|e?spectro)|dis ?pect(?:re|or)|(?:hey|hé|hola)\W+g[oó]s{1,2})\b\W*(.*)", re.I | re.S)
+def called(text):
+    """What follows its name, "" when that is all, or None when somebody else was meant."""
+    m = CALL.match(text); return m and m[1]
+def hear(sound, lang="en"): return listen(sound, lang, ())[0]
+def listen(sound, lang="en", among=tuple(LANG), call=False):
+    """What was said, or "" when nobody spoke, and in which of our languages. lang is the one to expect, among the ones to choose from.
+    With call, it stops early when the sentence does not begin with the Ghost's name."""
     with _lock:
         _used[0] = time.monotonic(); m = _load(); np = m["np"]; x = np.frombuffer(sound[:len(sound) // 2 * 2], "<i2").astype("float32")[:RATE * LONGEST] / 32768
-        if len(x) < RATE // 4: return ""
+        if len(x) < RATE // 4: return "", lang
         x = x - x.mean(); loud = np.sqrt(np.convolve(x ** 2, np.ones(1600, "float32") / 1600, "valid").max())
-        if loud < .0015: return ""                                            # a muted or wrong microphone
-        x = x * min(20, .9 / max(np.abs(x).max(), 1e-6)); seen = m["ear"].run(None, {"input_features": _picture(m, x)})[0]
-        start = [BEFORE] + _pieces(m, HINT.get(lang, HINT["en"])) + [START, LANG.get(lang, LANG["en"]), WRITE, PLAIN]; at = start.index(START); past = {n: np.zeros((1, h, 0, d), "float32") for n, h, d in m["past"]}; ids, said = start, []
+        if loud < .0015: return "", lang                                       # a muted or wrong microphone
+        x = x * min(20, .9 / max(np.abs(x).max(), 1e-6)); seen = m["ear"].run(None, {"input_features": _picture(m, x)})[0]; none = {n: np.zeros((1, h, 0, d), "float32") for n, h, d in m["past"]}
+        if among:                                                       # which language? Another than the usual one only when it is clear
+            l = m["hand"].run(["logits"], {"input_ids": np.array([[START]], "int64"), "encoder_hidden_states": seen, "use_cache_branch": np.array([False]), **none})[0][0, -1]; best = max((k for k in LANG if k in among or k == lang), key=lambda k: l[LANG[k]])
+            if l[LANG[best]] - l[LANG.get(lang, LANG["en"])] > SURE: lang = best
+        start = [BEFORE] + _pieces(m, HINT.get(lang, HINT["en"])) + [START, LANG.get(lang, LANG["en"]), WRITE, PLAIN]; at = start.index(START); past = none; ids, said = start, []
+        def words(): return re.sub(r"\s+", " ", b"".join(m["bytes"].get(t, b"") for t in said).decode("utf-8", "ignore")).strip()
         for step in range(120):
             r = dict(zip(m["out"], m["hand"].run(None, {"input_ids": np.array([ids], "int64"), "encoder_hidden_states": seen, "use_cache_branch": np.array([step > 0]), **past}))); l = r["logits"][0]
             if step == 0:
                 q = l[at] - l[at].max()
-                if np.exp(q[SILENCE]) / np.exp(q).sum() > .8: return ""
+                if np.exp(q[SILENCE]) / np.exp(q).sum() > .8: return "", lang
             l = l[-1].copy(); l[m["never"]] = -np.inf; l[PLAIN:] = -np.inf; l[SILENCE] = -np.inf
             if step == 0: l[m["first"]] = -np.inf
             t = int(l.argmax())
             if t == END: break
             said.append(t); ids = [t]
+            if call and len(said) == 12 and called(words()) is None: break             # meant for somebody else: no need to know the rest
             past = {n: (past[n] if step and ".encoder." in n else r[n.replace("past_key_values", "present")]) for n in past}      # the sound itself is seen only once
             if len(said) > 24 and said[-8:] == said[-16:-8]: said = said[:-16]; break      # it stutters: stop there
-        return re.sub(r"\s+", " ", b"".join(m["bytes"].get(t, b"") for t in said).decode("utf-8", "ignore")).strip()
+        return words(), lang

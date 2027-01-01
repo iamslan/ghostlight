@@ -58,6 +58,24 @@ it and is not kept. It listens in the language you chose in the app. Rare names 
 The button is there only on the PC that runs Ghostlight: browsers give a microphone only to pages on the same device or with a certificate. On a phone, tap
 the question box and use the microphone of the phone's own keyboard.
 
+### From anywhere, even in a game
+
+Press **Ctrl+Alt+G** in any program. The small panel next to the clock opens, your Ghost blips, and you speak. The panel shows the answer and closes by
+itself. The program you are in keeps the keyboard. Press the keys again to say that you have finished. You can choose other keys in the settings, including
+the macro keys F13 to F24 of gaming keyboards, or turn this off. A game that fills the whole screen by itself (exclusive full screen) can hide the panel;
+you still hear the Ghost.
+
+### "Hey Ghost"
+
+Turn on **Always listen for its name** in the settings. It is off until you do. Then say "Ghost, is Xûr here?" in one go, or "Hey Ghost", wait for the
+blip, and ask. Ghost, Spectre, Geist and Espectro all work, and you can speak English, French, German or Spanish: it answers in the language you spoke.
+
+- The microphone stays on, and Windows shows that it is in use. Whenever somebody speaks near it, your PC writes the sentence down, looks for the name at
+  its beginning, and forgets the rest at once. No sound leaves the PC, and nothing is written to disk.
+- A question that follows the name is treated like one you typed. If you entered a key for [an AI](#answers-from-an-ai), it can go there as text.
+- It uses three to four seconds of processor time, spread over several cores, for each sentence, and keeps about half a gigabyte of memory in use.
+- It can miss its name, or hear it in a film. Say "Hey Ghost" rather than "Ghost" alone if that happens. While the Ghost speaks, it does not listen.
+
 ## Answers from an AI
 
 The Ghost answers what it knows itself: Destiny 2, reminders, focus. For everything else you can give it an AI, in *Settings*, *Answers from an AI*, with a

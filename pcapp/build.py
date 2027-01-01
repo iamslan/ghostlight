@@ -29,7 +29,7 @@ def texts():
         for l in langs:
             v = t.get(l, ""); same = lambda s: sorted(re.findall(r"\{\d\}", s)) + [s.count("*"), s.count("\\n")]
             if not v or same(v) != same(k): bad.append("%s: %s" % (l, k))
-    code = "".join(open(os.path.join(H, f), encoding="utf-8").read() for f in ("App.cs", "Core.cs", "Pc.cs", "Window.cs", "Log.cs")); fine = ("not a", "# Ghostlight report", "Ghostlight report", "Window ends", "New key", "No window", "CurrentVersion", "---- ", "New Wi-Fi", "Keys on this PC", "Installer: ", "yyyy-", "HKEY", ", Windows", "the Ghost closed", "wrong key", "The Ghost stopped", "no answer", "Not Found", "Ghostlight (demo", "Ghostlight keys", "Ghostlight app", "delete rule", "add rule", "advfirewall", "interface ipv4", "udp.DstPort", "\\\" dir=in", "Bahnschrift", "Segoe", "Cascadia", "<Style", " dir=in", "Upload done")
+    code = "".join(open(os.path.join(H, f), encoding="utf-8").read() for f in ("App.cs", "Core.cs", "Pc.cs", "Window.cs", "Ear.cs", "Log.cs")); fine = ("not a", "# Ghostlight report", "Ghostlight report", "Window ends", "New key", "No window", "CurrentVersion", "---- ", "New Wi-Fi", "Keys on this PC", "Installer: ", "yyyy-", "HKEY", ", Windows", "the Ghost closed", "wrong key", "The Ghost stopped", "no answer", "Not Found", "Ghostlight (demo", "Ghostlight keys", "Ghostlight app", "delete rule", "add rule", "advfirewall", "interface ipv4", "udp.DstPort", "\\\" dir=in", "Bahnschrift", "Segoe", "Cascadia", "<Style", " dir=in", "Upload done", "Cannot wait")
     for s in re.findall(r'"((?:[^"\\]|\\.)*)"', code):
         if re.search(r"[A-Za-z]{2,} [a-zA-Z]+", s) and not s.startswith(fine) and s.lstrip("-") not in T: bad.append("not in texts.txt: " + s)
     if bad: sys.exit("\n".join(bad))

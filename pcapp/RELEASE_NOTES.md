@@ -1,7 +1,11 @@
-A small fix on top of 0.20.0. The Ghost's own firmware is unchanged (still 0.19.1), so your Ghost is not re-flashed: only the Windows app updates.
+**Talk to your Ghost from anywhere, even in a game.** The Ghost's own firmware is unchanged (still 0.19.1), so your Ghost is not re-flashed: only the Windows app updates.
 
-### Fixed in 0.20.1
-- On a very busy PC, a black window could flash up for a moment. It no longer does.
+### New in 0.21.0
+- **Ctrl+Alt+G in any program:** the small panel next to the clock opens, your Ghost blips, and you speak. It shows the answer and closes by itself. Your game keeps the keyboard. Choose other keys in the settings, including macro keys F13 to F24.
+- **"Hey Ghost", if you want it:** turn on "Always listen for its name" in the settings. The microphone then stays on; your PC looks for the name and forgets everything else at once. No sound leaves it. Off until you turn it on.
+- **Ghost, Spectre, Geist, Espectro:** speak English, French, German or Spanish, and it answers in the same language.
+- **A blip** from the Ghost tells you that it listens, also when you press the microphone in the app.
+- Understanding you takes far less work and memory from your PC.
 
 ## New in 0.20.0
 **Your Ghost knows a lot more Destiny, and you can talk to it.**
@@ -21,7 +25,7 @@ A small fix on top of 0.20.0. The Ghost's own firmware is unchanged (still 0.19.
 - The page no longer runs off the side of a phone's screen.
 
 ### Install
-New here? Download **`Ghostlight-0.20.1-windows.zip`**, unzip it, and open **`Ghostlight.exe`**: it walks you through putting Ghostlight on your Ghost over Wi-Fi.
+New here? Download **`Ghostlight-0.21.0-windows.zip`**, unzip it, and open **`Ghostlight.exe`**: it walks you through putting Ghostlight on your Ghost over Wi-Fi.
 
 Already running Ghostlight? The app offers this update itself (**Check for updates** in the tray), and applies it without touching your Ghost.
 
