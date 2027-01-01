@@ -38,7 +38,7 @@ Type your question, press the microphone in the app, or press **Ctrl+Alt+G** in 
   Ghost cannot answer itself are sent, as text. Or use [the AI you already have in Home Assistant](docs/home-assistant.md).
 - **Your voice stays home.** Your PC writes down what you say by itself. No recording leaves it, and none is kept.
 
-The speaker itself has no working microphone, like the original. It is your PC that listens: after you press the button or the keys, or all the
+The speaker has no microphone, and never had one. It is your PC that listens: after you press the button or the keys, or all the
 time if you turn on "Always listen for its name" and call "Hey Ghost". On your phone, use the microphone of its keyboard.
 
 <img src="docs/pictures/page.jpg" alt="The Ghostlight window: the question When does Xûr arrive, the microphone button, and the answer" width="100%">

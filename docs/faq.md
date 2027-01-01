@@ -50,7 +50,7 @@ It keeps running next to the clock. If you do not see its icon, click the small 
 right-click the icon and choose *Quit Ghostlight*.
 
 ### Can it hear me?
-The speaker cannot: like the original, it has no working microphone. Your PC can. Press the microphone in the app, speak, and the Ghost answers aloud. Ctrl+Alt+G does the same in any program, and "Hey Ghost" too if you [turn it on](destiny.md#hey-ghost).
+The speaker cannot: it has no microphone, and never had one. Your PC can. Press the microphone in the app, speak, and the Ghost answers aloud. Ctrl+Alt+G does the same in any program, and "Hey Ghost" too if you [turn it on](destiny.md#hey-ghost).
 Your PC understands you by itself, and no sound leaves it. [How that works](destiny.md#ask-with-your-voice). You can also type, or use your phone or
 [Home Assistant](home-assistant.md#talk-with-an-ai-in-character).
 
