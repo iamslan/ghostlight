@@ -1,7 +1,7 @@
 """Draws the Ghost speaker, and the Ghostlight logo, as SVG. Our own drawing, made from simple shapes.
 
 ghost() has its lights where the real ones are: four outer lights, the eye, and the small red light above it."""
-import os
+import hashlib, os, re
 H = os.path.dirname(os.path.abspath(__file__))
 INK, PAPER, BLUE, WHITE, RED = "#26282C", "#F1F3F6", "#5B78FF", "#EAF0FF", "#F0332F"
 # name: direction of the light on that face, from, to
@@ -100,5 +100,9 @@ if __name__ == "__main__":
     for n, t in {"ghost": svg(VIEW, ghost(), "The Ghost speaker with its lights on"), "banner": banner(), "icon": svg("205 20 590 552", mark(INK), "Ghostlight"), "logo-on-light": lockup(INK, INK, WHITE), "logo-on-dark": lockup(PAPER, PAPER, BLUE)}.items():
         open(os.path.join(H, n + ".svg"), "w", newline="\n").write(t)
     w, g = page_parts()
+    # an address that changes with the file, so that a browser never shows an old film
+    def fresh(m): return m[0] + "?" + hashlib.sha256(open(os.path.join(H, "..", "docs", m[0]), "rb").read()).hexdigest()[:8]
     for src, to in (("../apps/page.src.html", "../apps/page.html"), ("site.src.html", "../docs/index.html")):
-        t = open(os.path.join(H, src), encoding="utf-8").read(); open(os.path.join(H, to), "w", encoding="utf-8", newline="\n").write(t.replace("<!--WORD-->", w).replace("<!--GHOST-->", g).replace("/*I18N*/", web_i18n()))
+        t = open(os.path.join(H, src), encoding="utf-8").read()
+        if src == "site.src.html": t = re.sub(r"\b(?:film|pictures)/[a-z-]+\.(?:mp4|jpg|png|gif)", fresh, t)
+        open(os.path.join(H, to), "w", encoding="utf-8", newline="\n").write(t.replace("<!--WORD-->", w).replace("<!--GHOST-->", g).replace("/*I18N*/", web_i18n()))
