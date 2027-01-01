@@ -27,7 +27,60 @@ on Saturday at {0}|samedi à {0}|am Samstag um {0} Uhr|el sábado a las {0}
 on Sunday at {0}|dimanche à {0}|am Sonntag um {0} Uhr|el domingo a las {0}
 no time at all|aucun temps|überhaupt keine Zeit|nada de tiempo
 I don't know that one yet. |Celle-là, je ne la connais pas encore. |Das weiß ich noch nicht. |Esa todavía no la sé. 
-You can ask me about the weekly reset, Xûr, the Nightfall, your Guardian, your loadouts or your friends. I can also keep time: say, focus for twenty-five minutes, or remind me in ten minutes.|Vous pouvez m'interroger sur la réinitialisation, Xûr, la Nuit noire, votre Gardien, vos équipements ou vos amis. Je surveille aussi l'heure : dites, concentration pendant vingt-cinq minutes, ou, rappelle-moi dans dix minutes.|Du kannst mich nach dem Wochen-Reset, Xûr, der Dämmerung, deinem Hüter, deinen Loadouts oder deinen Freunden fragen. Ich achte auch auf die Zeit: Sag, Fokus für fünfundzwanzig Minuten, oder, erinnere mich in zehn Minuten.|Puedes preguntarme por el reinicio semanal, Xûr, el Ocaso, tu Guardián, tus equipamientos o tus amigos. También controlo el tiempo: di, concentración durante veinticinco minutos, o, recuérdame en diez minutos.
+Ask me about your Guardian, your rank, your triumphs, your clan, your career, your vault or your loadouts. About Xûr, the raids and events of the week, or the legend of a weapon. I can also keep time: say, remind me in ten minutes.|Interrogez-moi sur votre Gardien, votre rang, vos triomphes, votre clan, votre carrière, votre coffre ou vos équipements. Sur Xûr, les raids et les événements de la semaine, ou la légende d'une arme. Je surveille aussi l'heure : dites, rappelle-moi dans dix minutes.|Frag mich nach deinem Hüter, deinem Rang, deinen Triumphen, deinem Clan, deiner Laufbahn, deinem Tresor oder deinen Loadouts. Nach Xûr, den Raids und Events der Woche oder der Legende einer Waffe. Ich achte auch auf die Zeit: Sag, erinnere mich in zehn Minuten.|Pregúntame por tu Guardián, tu rango, tus triunfos, tu clan, tu carrera, tu depósito o tus equipamientos. Por Xûr, las incursiones y los eventos de la semana, o la leyenda de un arma. También controlo el tiempo: di, recuérdame en diez minutos.
+There is more to it, for another day.|Il y en a plus, pour un autre jour.|Es gibt noch mehr, für einen anderen Tag.|Hay más, para otro día.
+You are Guardian Rank {0}, {1}.|Vous êtes Gardien de rang {0}, {1}.|Du hast den Hüterrang {0}, {1}.|Tienes el rango de Guardián {0}, {1}.
+Your best ever is rank {0}.|Votre record est le rang {0}.|Dein bester war Rang {0}.|Tu mejor marca es el rango {0}.
+Your triumph score is {0}, and {1} over your whole life.|Votre score de triomphes est de {0}, et de {1} sur toute votre vie.|Deine Triumphpunktzahl ist {0}, und {1} über dein ganzes Leben.|Tu puntuación de triunfos es {0}, y {1} en toda tu vida.
+You are not in a clan. Your Ghost counts as one.|Vous n'avez pas de clan. Votre Spectre en vaut bien un.|Du bist in keinem Clan. Dein Geist zählt als einer.|No tienes clan. Tu Espectro cuenta como uno.
+Your clan is {0}. {1} of its {2} members are online.|Votre clan est {0}. Membres en ligne : {1} sur {2}.|Dein Clan ist {0}. {1} von {2} Mitgliedern sind online.|Tu clan es {0}. Miembros en línea: {1} de {2}.
+Your clan is {0}. Nobody of its {1} members is online.|Votre clan est {0}. Aucun de ses {1} membres n'est en ligne.|Dein Clan ist {0}. Keines der {1} Mitglieder ist online.|Tu clan es {0}. Ninguno de sus {1} miembros está en línea.
+Raids finished: {0}. Dungeons finished: {1}.|Raids terminés : {0}. Donjons terminés : {1}.|Abgeschlossene Raids: {0}. Abgeschlossene Dungeons: {1}.|Incursiones completadas: {0}. Mazmorras completadas: {1}.
+In the Crucible you won {0} of {1} matches, with {2} kills for every death.|Dans l'Épreuve, vous avez gagné {0} matchs sur {1}, avec {2} éliminations par mort.|Im Schmelztiegel hast du {0} von {1} Spielen gewonnen, mit {2} Kills pro Tod.|En el Crisol has ganado {0} de {1} partidas, con {2} bajas por muerte.
+You have not been in the Crucible yet.|Vous n'avez pas encore mis les pieds dans l'Épreuve.|Du warst noch nicht im Schmelztiegel.|Todavía no has pisado el Crisol.
+I have nothing to count yet.|Je n'ai encore rien à compter.|Ich habe noch nichts zu zählen.|Todavía no tengo nada que contar.
+You have defeated {0} enemies and died {1} times. I brought you back every time.|Vous avez vaincu {0} ennemis et vous êtes mort {1} fois. Je vous ai ramené à chaque fois.|Du hast {0} Feinde besiegt und bist {1} Mal gestorben. Ich habe dich jedes Mal zurückgeholt.|Has derrotado a {0} enemigos y has muerto {1} veces. Te traje de vuelta todas ellas.
+You do your best work with the {0}.|Votre arme de prédilection : {0}.|Am besten liegt dir diese Waffe: {0}.|Lo tuyo es esta arma: {0}.
+auto rifle|fusil automatique|Automatikgewehr|fusil automático
+trace rifle|fusil à rayon|Spurgewehr|fusil de rastreo
+bow|arc|Bogen|arco
+fusion rifle|fusil à fusion|Fusionsgewehr|fusil de fusión
+glaive|glaive|Glefe|guja
+grenade launcher|lance-grenades|Granatenwerfer|lanzagranadas
+hand cannon|revolver|Handfeuerwaffe|cañón de mano
+machine gun|mitrailleuse|Maschinengewehr|ametralladora
+pulse rifle|fusil à impulsion|Impulsgewehr|fusil de pulsos
+rocket launcher|lance-roquettes|Raketenwerfer|lanzacohetes
+scout rifle|fusil d'éclaireur|Scoutgewehr|fusil de explorador
+shotgun|fusil à pompe|Schrotflinte|escopeta
+sidearm|pistolet|Pistole|pistola
+sniper rifle|fusil de précision|Scharfschützengewehr|fusil de francotirador
+submachine gun|pistolet-mitrailleur|Maschinenpistole|subfusil
+sword|épée|Schwert|espada
+Trials of Osiris|le Jugement d'Osiris|die Prüfungen von Osiris|las Pruebas de Osiris
+Iron Banner|la Bannière de fer|das Eisenbanner|el Estandarte de Hierro
+Yes, {0} is on.|Oui, c'est en cours : {0}.|Ja, das läuft gerade: {0}.|Sí, está en marcha: {0}.
+I don't see {0} this week.|Je ne vois pas {0} cette semaine.|Ich sehe {0} diese Woche nicht.|No veo {0} esta semana.
+{0} has begun, Guardian.|C'est commencé, Gardien : {0}.|Es hat begonnen, Hüter: {0}.|Ha empezado, Guardián: {0}.
+This week there is a challenge in {0}.|Cette semaine, un défi vous attend dans {0}.|Diese Woche gibt es eine Herausforderung in {0}.|Esta semana hay un desafío en {0}.
+I see no raid challenge this week.|Je ne vois pas de défi de raid cette semaine.|Ich sehe diese Woche keine Raid-Herausforderung.|No veo ningún desafío de incursión esta semana.
+We are in {0}.|Nous sommes dans {0}.|Wir sind in {0}.|Estamos en {0}.
+For that I need you to sign in with Bungie, on my page.|Pour cela, connectez-vous à Bungie, sur ma page.|Dafür musst du dich auf meiner Seite bei Bungie anmelden.|Para eso necesito que inicies sesión en Bungie, en mi página.
+You have {0} glimmer and {1} bright dust.|Vous avez {0} lumens et {1} poussières brillantes.|Du hast {0} Glimmer und {1} Glanzstaub.|Tienes {0} lúmenes y {1} de polvo luminoso.
+Your vault holds {0} of {1} items.|Votre coffre contient {0} objets sur {1}.|In deinem Tresor liegen {0} von {1} Gegenständen.|Tu depósito tiene {0} de {1} objetos.
+In your fireteam: {0}.|Dans votre escouade : {0}.|In deinem Einsatztrupp: {0}.|En tu escuadra: {0}.
+It's just you and me, Guardian.|Il n'y a que vous et moi, Gardien.|Nur du und ich, Hüter.|Solo tú y yo, Guardián.
+No weekly reward is waiting for you.|Aucune récompense hebdomadaire ne vous attend.|Keine Wochenbelohnung wartet auf dich.|No te espera ninguna recompensa semanal.
+Your postmaster holds {0}. There is room for twenty-one.|Votre commis des postes garde {0}. Il y a de la place pour vingt et un.|Deine Poststelle hat {0}. Platz ist für einundzwanzig.|Tu administración tiene {0}. Caben veintiuno.
+Your postmaster has nothing for you.|Le commis des postes n'a rien pour vous.|Die Poststelle hat nichts für dich.|La administración no tiene nada para ti.
+You carry {0}.|Vous portez {0}.|Du trägst {0}.|Llevas {0}.
+I can't see what you carry.|Je ne vois pas ce que vous portez.|Ich kann nicht sehen, was du trägst.|No puedo ver lo que llevas.
+I find no game of yours.|Je ne trouve aucune partie de vous.|Ich finde kein Spiel von dir.|No encuentro ninguna partida tuya.
+We left early that time.|Nous sommes partis tôt, cette fois-là.|Da sind wir früh gegangen.|Esa vez nos fuimos pronto.
+The AI does not accept my key.|L'IA n'accepte pas ma clé.|Die KI akzeptiert meinen Schlüssel nicht.|La IA no acepta mi clave.
+Your AI account has no credit left.|Votre compte d'IA n'a plus de crédit.|Dein KI-Konto hat kein Guthaben mehr.|Tu cuenta de IA no tiene crédito.
+I can't reach the AI right now.|Je n'arrive pas à joindre l'IA pour le moment.|Ich erreiche die KI gerade nicht.|Ahora mismo no puedo contactar con la IA.
+I'd rather not answer that one, Guardian.|Je préfère ne pas répondre à celle-là, Gardien.|Darauf antworte ich lieber nicht, Hüter.|Prefiero no responder a eso, Guardián.
 Bungie's answer made no sense to me.|Je n'ai rien compris à la réponse de Bungie.|Aus Bungies Antwort werde ich nicht schlau.|La respuesta de Bungie no tiene sentido para mí.
 I can't reach Bungie right now.|Je n'arrive pas à joindre Bungie pour le moment.|Ich erreiche Bungie gerade nicht.|Ahora mismo no puedo contactar con Bungie.
 Bungie is doing maintenance.|Bungie est en maintenance.|Bungie führt gerade Wartungsarbeiten durch.|Bungie está en mantenimiento.
@@ -192,6 +245,25 @@ LEAD = {"fr": r"^[\s,:]*(?:de |d'|que |qu'|a |pour )?", "de": r"^[\s,:]*(?:daran
 # an order to a device in the home: never one of ours
 HOME = {"fr": r"^(?:allume|eteins?|ouvre|ferme|reinitialise|redemarre|regle|baisse|monte|verrouille)\w* (?:le|la|les|l'|mon|ma|mes)\b", "de": r"^(?:schalte?|mache?|offne|schlies\w*|dimme|stelle?|starte|fahre?) (?:das|die|den|dem|mein\w*)\b(?!.*(?:timer|wecker))",
         "es": r"^(?:enciende|apaga|abre|cierra|reinicia|sube|baja|bloquea)\w* (?:el|la|los|las|mi|mis)\b"}
+# "the legend of Thorn": the name of the thing stays as it was said
+LEGEND = {"fr": r"\b(?:(?P<sure>(?:histoire|legende|lore)) (?:de |d'|du |des |derriere )|parle[sz]?[- ]moi (?:de |d'|du |des )|que sais[- ]tu (?:de |d'|du |des ))(?P<x>.+)", "de": r"\b(?:(?P<sure>(?:geschichte|legende|lore)) (?:von |vom |der |des |uber |hinter )|(?:erzahl\w*|sag) mir (?:etwas |was )?(?:von |vom |uber )|was weis{1,2}t du uber )(?P<x>.+)",
+          "es": r"\b(?:(?P<sure>(?:historia|leyenda|lore)) (?:de |del |detras de )|habla(?:me)? (?:de |del |sobre )|que sabes (?:de |del |sobre ))(?P<x>.+)"}
+OURS = {"fr": r"^(?:ta|ton|tes|toi|votre|vos|vous|ma|mon|mes|moi|un|une|ca)\b", "de": r"^(?:dein\w*|dir|dich|mein\w*|mir|mich|ein\w*|das$)\b", "es": r"^(?:tu|tus|ti|su|mi|mis|un|una|eso)\b"}
+NEW = {"fr": ((r"\b(?:mon|de|quel) rang\b|\brang de gardien\b", "what is my guardian rank"), (r"\btriomphes?\b", "what is my triumph score"), (r"\bclan\b", "how is my clan"), (r"\bcombien\b.*\b(?:raids?|donjons?)\b", "how many raids have i finished"),
+              (r"\b(?:ma|notre|la) derniere? (?:partie|activite|mission)\b|\bdernier (?:match|raid|assaut)\b", "how did my last game go"), (r"\b(?:epreuve|pvp)\b(?!s)(?!.*osiris)", "my crucible record"), (r"\bcarriere\b|\bstat(?:istique)?s\b|\bcombien\b.*\b(?:ennemis|tue\w*|mort\w*|eliminations)\b|\barme (?:preferee|favorite)\b", "what are my career stats"),
+              (r"\bosiris\b", "is trials of osiris on"), (r"\bbanniere de fer\b|\biron banner\b", "is iron banner on"), (r"\b(?:quels?|defis?)\b.*\b(?:raids?|donjons?)\b|\b(?:raids?|defis?)\b.*\bsemaine\b", "which raids have a challenge this week"), (r"\bsaison\b|\bextension\b", "what season is it"),
+              (r"\bcommis\b|\bobjets perdus\b", "what is at my postmaster"), (r"\brecompenses?\b", "any weekly rewards waiting for me"), (r"\bcoffre\b(?!.*\bverre\b)", "how full is my vault"), (r"\blumens?\b|\bpoussieres? brillantes?\b", "how much glimmer do i have"), (r"\bescouade\b", "who is in my fireteam"),
+              (r"\b(?:quelles?|mes)\b.*\barmes\b", "what weapons do i carry")),
+       "de": ((r"\b(?:huter-?rang|mein rang|welchen rang)\b", "what is my guardian rank"), (r"\btriumph\w*\b", "what is my triumph score"), (r"\bclan\b", "how is my clan"), (r"\bwie ?viele\b.*\b(?:raids?|dungeons?)\b", "how many raids have i finished"),
+              (r"\bletzte[ns]? (?:spiel|runde|match|aktivitat|mission|raid|strike)\b", "how did my last game go"), (r"\b(?:schmelztiegel\w*|pvp)\b", "my crucible record"), (r"\blaufbahn\b|\bkarriere\b|\bstatistik\w*\b|\bwie ?(?:viele|oft)\b.*\b(?:feinde|gegner|kills|gestorben)\b|\blieblingswaffe\b", "what are my career stats"),
+              (r"\bosiris\b|\btrials\b", "is trials of osiris on"), (r"\beisenbanner\b|\biron banner\b", "is iron banner on"), (r"\b(?:welche\w*|herausforderung\w*)\b.*\b(?:raids?|dungeons?)\b|\braids?\b.*\bwoche\b", "which raids have a challenge this week"), (r"\bsaison\b|\bseason\b|\berweiterung\b", "what season is it"),
+              (r"\bpoststelle\b|\bpostmeister\w*\b", "what is at my postmaster"), (r"\b(?:wochen)?belohnung\w*\b", "any weekly rewards waiting for me"), (r"\btresor\b", "how full is my vault"), (r"\bglimmer\b|\bglanzstaub\b", "how much glimmer do i have"), (r"\beinsatztrupp\b", "who is in my fireteam"),
+              (r"\b(?:welche|meine)\b.*\bwaffen\b", "what weapons do i carry")),
+       "es": ((r"\b(?:mi|de|que) rango\b|\brango de guardian\b", "what is my guardian rank"), (r"\btriunfos?\b", "what is my triumph score"), (r"\bclan\b", "how is my clan"), (r"\bcuant[oa]s\b.*\b(?:raids?|incursion\w*|mazmorras?)\b", "how many raids have i finished"),
+              (r"\bultim[oa] (?:partida|actividad|mision|incursion|raid|asalto)\b", "how did my last game go"), (r"\b(?:crisol|pvp)\b", "my crucible record"), (r"\bcarrera\b|\bestadisticas\b|\bcuant[oa]s\b.*\b(?:enemigos|bajas|veces|muert\w*)\b|\barma (?:preferida|favorita)\b", "what are my career stats"),
+              (r"\bosiris\b", "is trials of osiris on"), (r"\bestandarte de hierro\b|\biron banner\b", "is iron banner on"), (r"\b(?:que|cuales|desafios?)\b.*\b(?:raids?|incursion\w*|mazmorras?)\b|\bincursion\w*\b.*\bsemana\b", "which raids have a challenge this week"), (r"\btemporada\b|\bexpansion\b", "what season is it"),
+              (r"\badministracion\b|\bobjetos perdidos\b", "what is at my postmaster"), (r"\brecompensas?\b", "any weekly rewards waiting for me"), (r"\bdeposito\b", "how full is my vault"), (r"\blumen(?:es)?\b|\bpolvo luminoso\b", "how much glimmer do i have"), (r"\bescuadra\b", "who is in my fireteam"),
+              (r"\b(?:que|mis)\b.*\barmas\b", "what weapons do i carry"))}
 RULES = {"fr": ((r"\b(?:raconte\w*|blague|histoire)\b", "tell me something"), (r"\b(?:arret\w*|stop\w*|termin\w*|annul\w*|fini\w*)\b.*\b(?:concentration|focus|minuteur|pomodoro)", "stop focus"), (r"\b(?:concentr\w*|focus|pomodoro)\b", "focus"), (r"\b(?:oubli\w*|effac\w*|supprim\w*|annul\w*)\b.*\brappels?\b", "forget my reminders"),
                 (r"\b(?:quels?|liste|mes|montre\w*)\b.*\brappels\b", "what are my reminders"), (r"\bxur\b.*\b(?:vend\w*|vente|propose|apporte|stock)|\b(?:vend\w*|apporte|propose|stock)\b.*\bxur\b", "what does xur sell"), (r"\bxur\b", "is xur here"), (r"\bnuit noire|\bnightfall\b|\bassauts?\b", "what is the nightfall"),
                 (r"(?=.*\b(?:reinit\w*|reset))(?=.*\b(?:quotidien\w*|journalier\w*|du jour)\b)", "when is the daily reset"), (r"\breinit\w*|\breset\b|\bhebdomadaire\b", "when is the weekly reset"), (r"\bcombien\b.*\b(?:joue|heures|temps)\b|\btemps de jeu\b", "how many hours have i played"),
@@ -222,7 +294,9 @@ def understand(lang, text):
         return ("remind me %s to %s" % (when, what)).strip() if what else "remind me " + when
     q = re.sub(r"[?!.,;:¿¡]+", " ", f).strip()
     if re.search(HOME[lang], q): return text
-    for rule, english in RULES[lang]:
+    m = re.search(LEGEND[lang], f); x = m and text[m.start("x"):].strip(" ?!.,¿¡«»\"")
+    if x and not re.search(OURS[lang], fold(x)): return ("lore of " if m["sure"] else "tell me about ") + x
+    for rule, english in NEW[lang] + RULES[lang]:
         if re.search(rule, q):
             if english == "focus": m = re.search(SPAN[lang], q); return "focus for %d minutes" % _minutes(lang, m) if m else "focus"
             if english == "loadout": return "loadout " + re.sub(r"\w+", lambda m: str(NUM[lang].get(fold(m[0]), m[0])), text)

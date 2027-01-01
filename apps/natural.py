@@ -28,8 +28,10 @@ def can():
     from importlib.util import find_spec
     return bool(find_spec("onnxruntime") and find_spec("numpy"))
 
-def get(tell=lambda part: None, stop=lambda: False, open_=lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Ghostlight"}), timeout=30)):
+def get(tell=lambda part: None, stop=lambda: False, **k): collect(FILES, PAGE, REVISION, path, "The voices did not arrive in one piece. Try again.", tell, stop, **k)
+def collect(FILES, PAGE, REVISION, path, broken, tell, stop, open_=lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Ghostlight"}), timeout=30)):
     """Fetches what is missing. Every file is checked before it takes its place."""
+    SIZE = sum(v[0] for v in FILES.values())
     if shutil.disk_usage(os.path.dirname(os.path.abspath(__file__)) if not os.environ.get("LOCALAPPDATA") else os.environ["LOCALAPPDATA"]).free < 2 * SIZE: raise OSError("There is not enough free space on this PC.")
     done = 0
     for n, (size, digest) in FILES.items():
@@ -42,7 +44,7 @@ def get(tell=lambda part: None, stop=lambda: False, open_=lambda u: urllib.reque
                 if not b: break
                 if stop(): raise InterruptedError
                 o.write(b); h.update(b); got += len(b); tell((done + got) / SIZE)
-        if got != size or h.hexdigest() != digest: os.remove(p + ".part"); raise OSError("The voices did not arrive in one piece. Try again.")
+        if got != size or h.hexdigest() != digest: os.remove(p + ".part"); raise OSError(broken)
         os.replace(p + ".part", p); done += size
 
 _lock, _model, _used = threading.Lock(), {}, [0.0]

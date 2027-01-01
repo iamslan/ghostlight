@@ -31,7 +31,7 @@
     </DockPanel>
     <DockPanel Margin="0,16,0,0">
       <Button x:Name="send" DockPanel.Dock="Right" Margin="8,0,0,0"/>
-      <Grid><TextBox x:Name="words" MaxLength="1200" Padding="8,7" Background="{DynamicResource Card}" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" BorderBrush="{DynamicResource Line}"/><TextBlock x:Name="hint" Foreground="{DynamicResource Soft}" Margin="11,8,0,0" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/></Grid>
+      <Grid><TextBox x:Name="words" MaxLength="300" Padding="8,7" Background="{DynamicResource Card}" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" BorderBrush="{DynamicResource Line}"/><TextBlock x:Name="hint" Foreground="{DynamicResource Soft}" Margin="11,8,0,0" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/></Grid>
     </DockPanel>
     <ProgressBar x:Name="busy" Height="3" Margin="0,14,0,0" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Wave}" Visibility="Hidden"/>
     <TextBlock x:Name="note" FontSize="13" Margin="0,6,0,10" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" MinHeight="18"/>

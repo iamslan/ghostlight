@@ -18,7 +18,7 @@ sealed class Link {
     public async Task Look() { try { State = json.Deserialize<Map>(await Ask("/api/state", null, 6)); Alive = Ever = true; } catch (Exception e) when (e is WebException || e is IOException || e is ArgumentException) { Alive = false; } }
     /// null when it worked, or what went wrong
     public async Task<string> Do(string what, object with) {
-        try { await Ask("/api/" + what, json.Serialize(with), 40); return null; }
+        try { await Ask("/api/" + what, json.Serialize(with), what == "ask" ? 120 : 40); return null; }
         catch (WebException e) { if (e.Response == null) return "Ghostlight on your PC does not answer. Is it still running?"; try { using (var t = new StreamReader(e.Response.GetResponseStream(), Encoding.UTF8)) return json.Deserialize<Map>(t.ReadToEnd())["error"].ToString(); } catch (Exception) { return "Something went wrong on your PC. Try again."; } }
     }
     static object At(Map m, params string[] path) { object o = m; foreach (var p in path) { var d = o as Map; if (d == null || !d.TryGetValue(p, out o)) return null; } return o; }
@@ -54,7 +54,7 @@ sealed class Panel : Window {
     }
     async void Say(TextBox words) {
         var text = words.Text.Trim(); if (text == "") { words.Focus(); return; }
-        var me = ++turn; Tell(Lang.T("Preparing the voice…"), true); var bad = await link.Do("say", new { text }); if (me != turn) return; if (bad != null) { Tell(Lang.T(bad), false, true); return; }
+        var me = ++turn; Tell(Lang.T("Your Ghost is thinking…"), true); var bad = await link.Do("ask", new { text, lang = Lang.Now }); if (me != turn) return; if (bad != null) { Tell(Lang.T(bad), false, true); return; }
         words.Text = ""; Tell(Lang.T("Your Ghost is speaking…"), true); var began = false;
         for (var i = 0; i < 240 && me == turn; i++) { await Task.Delay(400); await link.Look(); var on = link.Number("player", "state") == 4; began |= on; if (began && !on || !began && i > 12) break; }
         if (me == turn) Tell("✓ " + Lang.T(began ? "Said." : "Sent to your Ghost."));
@@ -73,10 +73,10 @@ sealed class Panel : Window {
         if (!dragging) volume.Value = Math.Round((link.Number("player", "volume") ?? 0) * 100); percent.Text = Math.Round(volume.Value) + " %"; Get<Button>("mute").Content = link.Is("player", "muted") ? "\uE74F" : "\uE767"; Get<Button>("mute").ToolTip = Lang.T(link.Is("player", "muted") ? "Unmute" : "Mute");
         foreach (var n in new[] { "mute", "send" }) Get<Button>(n).IsEnabled = on; Get<Button>("stop").Visibility = on && (link.Number("player", "state") ?? 1) != 1 ? Visibility.Visible : Visibility.Collapsed;      // only while there is something to stop
         volume.IsEnabled = on; Get<TextBox>("words").IsEnabled = on;
-        if (fresh) { Get<Button>("stop").Content = Lang.T("Stop the sound"); Get<Button>("open").Content = Lang.T("Open Ghostlight"); Get<Button>("send").Content = Lang.T("Say it"); Get<TextBlock>("hint").Text = Lang.T("Have it say something"); AutomationNames(); if (turn == 0) Tell(""); }
+        if (fresh) { Get<Button>("stop").Content = Lang.T("Stop the sound"); Get<Button>("open").Content = Lang.T("Open Ghostlight"); Get<Button>("send").Content = Lang.T("Ask"); Get<TextBlock>("hint").Text = Lang.T("Ask your Ghost"); AutomationNames(); if (turn == 0) Tell(""); }
         filling = false;
     }
-    void AutomationNames() { System.Windows.Automation.AutomationProperties.SetName(volume, Lang.T("Volume")); System.Windows.Automation.AutomationProperties.SetName(Get<TextBox>("words"), Lang.T("Text to say")); System.Windows.Automation.AutomationProperties.SetName(Get<Button>("mute"), Lang.T("Mute")); }
+    void AutomationNames() { System.Windows.Automation.AutomationProperties.SetName(volume, Lang.T("Volume")); System.Windows.Automation.AutomationProperties.SetName(Get<TextBox>("words"), Lang.T("Ask your Ghost")); System.Windows.Automation.AutomationProperties.SetName(Get<Button>("mute"), Lang.T("Mute")); }
     public void Come() { turn++; Tell(""); Show(true); Show(); UpdateLayout(); var w = SystemParameters.WorkArea; Left = w.Right - ActualWidth + 2; Top = w.Bottom - ActualHeight + 2; Activate(); volume.Focus(); }
     void Away() { if (!IsVisible) return; ClosedAt = DateTime.UtcNow; Hide(); }
 }
@@ -97,6 +97,7 @@ sealed class Face : Window {
         catch (Exception e) when (e is WebView2RuntimeNotFoundException || e is COMException || e is DllNotFoundException || e is UnauthorizedAccessException) { app.NoFace(); return; }
         var c = web.CoreWebView2; c.Settings.IsStatusBarEnabled = false; c.Settings.AreDevToolsEnabled = false; c.Settings.AreBrowserAcceleratorKeysEnabled = false; c.Settings.AreDefaultScriptDialogsEnabled = false; c.Settings.IsPasswordAutosaveEnabled = false; c.Settings.IsGeneralAutofillEnabled = false;
         c.NewWindowRequested += (s, e) => { e.Handled = true; Outside(e.Uri); };
+        c.PermissionRequested += (s, e) => { e.State = Ours(e.Uri) && e.IsUserInitiated && e.PermissionKind == CoreWebView2PermissionKind.Microphone ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny; };      // the microphone button on our own page, and nothing else
         c.NavigationStarting += (s, e) => { if (!Ours(e.Uri)) { e.Cancel = true; Outside(e.Uri); } };
         c.NavigationCompleted += (s, e) => { if (e.IsSuccess) return; if (again == null) { again = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) }; again.Tick += (x, y) => { again.Stop(); c.Navigate(app.Page); }; } again.Start(); };
         c.ScriptDialogOpening += (s, e) => { var hold = e.GetDeferral(); Dispatcher.BeginInvoke((Action)(() => { if (e.Kind == CoreWebView2ScriptDialogKind.Alert) { MessageBox.Show(this, e.Message, "Ghostlight"); e.Accept(); } else if (MessageBox.Show(this, e.Message, "Ghostlight", MessageBoxButton.OKCancel) == MessageBoxResult.OK) e.Accept(); hold.Complete(); })); };

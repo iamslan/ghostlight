@@ -58,6 +58,23 @@ g.h, g.began = 3, at(132); co.look(at(132)); g.h, g.began = ORBIT, at(133); ok("
 ok("loadout by name and number", "Raid" in co.answer("put on my raid loadout") and "3, PvP," in co.answer("equip loadout three") and g.sent == [{"loadoutIndex": i, "characterId": "a", "membershipType": 3} for i in (0, 2)])
 ok("unknown loadout", co.answer("equip loadout 2") == "I know these loadouts: number 1, Raid and number 3, PvP."); g.refuse, g.h = True, 1; ok("loadout in a fight", "orbit" in co.answer("equip loadout 1"))
 g.friends = [{"bungieGlobalDisplayName": "Ana", "onlineStatus": 1}, {"bungieGlobalDisplayName": "Zed", "onlineStatus": 0}]; ok("friends", co.answer("who is online?") == "1 friend is online: Ana." and co.answer("is xur here") is None)
+# what the signed-in player owns
+import urllib.parse
+own = {"200,201,202": {"characters": {"data": {"c": {"dateLastPlayed": "2"}, "b": {"dateLastPlayed": "1"}}}, "characterInventories": {"data": {"c": {"items": [{"bucketHash": LOST_ITEMS}] * 3}}}, "characterProgressions": {"data": {"c": {"milestones": {"1": {"rewards": [{"entries": [{"earned": True, "redeemed": False}]}]}}}}}},
+       "103": {"profileCurrencies": {"data": {"items": [{"itemHash": GLIMMER, "quantity": 70}, {"itemHash": DUST, "quantity": 5}]}}}, "102": {"profileInventory": {"data": {"items": [{"bucketHash": VAULT}] * 4 + [{"bucketHash": 1}]}}}, "1000": {"profileTransitoryData": {}},
+       "200": {"characters": {"data": {"c": {"dateLastPlayed": "2"}}}}, "200,205": {"characters": {"data": {"c": {"dateLastPlayed": "2"}}}, "characterEquipment": {"data": {"c": {"items": [{"bucketHash": SLOTS[1], "itemHash": 2}, {"bucketHash": SLOTS[0], "itemHash": 1}, {"bucketHash": 5, "itemHash": 9}]}}}}}
+def owns(p, b):
+    if "Search" in p: r = [{"membershipType": 3, "membershipId": "9"}]
+    elif "components=" in p: r = own[p.split("components=")[1]]
+    elif "InventoryBucket" in p: r = {"itemCount": 700}
+    elif "Activities" in p: r = {"activities": [{"period": "2026-12-01T00:00:00Z", "activityDetails": {"referenceId": 3, "modes": [4]}, "values": {k: {"basic": {"value": v}} for k, v in {"completed": 1, "kills": 30, "deaths": 1, "activityDurationSeconds": 3600}.items()}}]}
+    else: r = {"displayProperties": {"name": {"1": "Alpha", "2": "Beta", "3": "Test Raid: Standard"}[p.split("/")[-2]]}}
+    return {"ErrorCode": 1, "Response": r}
+class In: signed_in = True
+mine = Companion(Bungie("k", "Me#0001", owns), In()); out_ = Companion(Bungie("k", "Me#0001", owns), type("Out", (), {"signed_in": False})())
+for q, a in (("what is at my postmaster", "Your postmaster holds 3 items. There is room for twenty-one."), ("any weekly rewards waiting for me", "You have 1 weekly reward waiting at the Tower."), ("how full is my vault", "Your vault holds 4 of 700 items."), ("how much glimmer do i have", "You have 70 glimmer and 5 bright dust."),
+             ("who is in my fireteam", "It's just you and me, Guardian."), ("what weapons do i carry", "You carry Alpha and Beta."), ("how did my last game go", "Test Raid. Done. 1 hour, 30 kills, 1 death. You can't blame me for that one.")): got = mine.answer(q); ok("owns: " + q + " " + str(got), got == a)
+ok("signing in is asked for", "sign in" in out_.answer("how full is my vault") and out_.answer("how do I beat Vault of Glass") is None and mine.answer("what is the weather") is None)
 hidden = Companion(Bungie("k", "Me#0001", lambda p, b: {"ErrorCode": 1, "Response": [{"membershipType": 3, "membershipId": "9"}] if "Search" in p else {}}), acc)
 try: hidden.look(T0); ok("hidden profile", False)
 except LookupError as e: ok("hidden profile", "privacy" in str(e))

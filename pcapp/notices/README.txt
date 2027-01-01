@@ -36,7 +36,12 @@ The full licence texts are in this "Licenses" folder.
    time you use the natural voices, and keeps it under your own user folder. The model is by
    Supertone Inc. under the OpenRAIL-M licence; using the natural voices accepts that licence.
 
-6. The Ghost firmware (ghost.bin, embedded in Ghostlight.exe)
+6. Whisper small speech model  —  https://huggingface.co/onnx-community/whisper-small
+   NOT included in this download. GhostlightCompanion fetches it from Hugging Face when you
+   first add the microphone, and keeps it under your own user folder. The model is by OpenAI
+   (openai/whisper-small), converted to ONNX by onnx-community, under the Apache License 2.0.
+
+7. The Ghost firmware (ghost.bin, embedded in Ghostlight.exe)
    Ghostlight's own firmware for the MediaTek MT7697. It is built with MediaTek's LinkIt SDK
    (which is not redistributed here) and therefore contains compiled parts of that SDK and of
    the open-source components it includes (lwIP, BSD; FreeRTOS, MIT). The factory Wi-Fi

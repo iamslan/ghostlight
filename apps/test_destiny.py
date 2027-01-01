@@ -48,6 +48,26 @@ try:
 finally: urllib.request.urlopen = _save_open
 ok("a cut-off reply is a network error, not a crash", cut == "network")
 ok("news once", no.news(D(2027, 1, 5, 16, 59), D(2027, 1, 5, 17, 0, 1)) == ["The weekly reset is here, Guardian. New challenges are waiting."] and no.news(D(2027, 1, 5, 17, 0, 1), D(2027, 1, 5, 17, 5)) == [] and "Xûr" in no.news(D(2027, 1, 1, 16, 59), D(2027, 1, 1, 17))[0] and len(no.news(D(2027, 1, 5, 15, 59), D(2027, 1, 5, 16))) == 1)
+# the week, the career and the legends
+M = "/Destiny2/Manifest/Destiny%sDefinition/%s/"; named = lambda n: {"displayProperties": {"name": n}}
+T["/Destiny2/Milestones/"].update({"31": {"activities": [{"activityHash": 1, "challengeObjectiveHashes": [5]}]}, "32": {"activities": [{"activityHash": 2, "challengeObjectiveHashes": []}]}, "33": {}})
+T.update({M % ("Milestone", NIGHTFALL): named("Nightfall"), M % ("Milestone", 31): named("Test Raid"), M % ("Milestone", 32): named("Old Raid"), M % ("Milestone", 33): named("Trials of Osiris"), "/Settings/": {"destiny2CoreSettings": {"currentSeasonHash": 7}}, M % ("Season", 7): named("Season of Tests"), M % ("GuardianRank", 2): named("Explorer"),
+    "/Destiny2/3/Profile/99/?components=100": {"profile": {"data": {"currentGuardianRank": 2, "lifetimeHighestGuardianRank": 6}}}, "/Destiny2/3/Profile/99/?components=900": {"profileRecords": {"data": {"activeScore": 10, "lifetimeScore": 50}}},
+    "/GroupV2/User/3/99/0/1/": {"results": [{"group": {"groupId": "8", "name": "The Testers", "memberCount": 3}}]}, "/GroupV2/8/Members/": {"results": [{"isOnline": True}, {"isOnline": False}, {"isOnline": True}]},
+    "/Destiny2/3/Account/99/Character/0/Stats/?modes=4,82": {"raid": {"allTime": {"activitiesCleared": {"basic": {"value": 12.0}}}}, "dungeon": {}},
+    "/Destiny2/3/Account/99/Stats/": {"mergedAllCharacters": {"results": {"allPvE": {"allTime": {k: {"basic": {"value": v}} for k, v in {"kills": 100, "deaths": 4, "weaponKillsHandCannon": 60, "weaponKillsBow": 5}.items()}}, "allPvP": {"allTime": {k: {"basic": {"value": v}} for k, v in {"kills": 10, "deaths": 20, "activitiesEntered": 9, "activitiesWon": 3, "killsDeathsRatio": .5}.items()}}}}},
+    "/Destiny2/Manifest/": {"jsonWorldComponentContentPaths": {"en": {"DestinyLoreDefinition": "/lore"}}}})
+for q, a in (("what season is it", "We are in Season of Tests."), ("Which raids have a challenge this week?", "This week there is a challenge in Test Raid."), ("is Trials on?", "Yes, Trials of Osiris is on."), ("Is Iron Banner on?", "I don't see Iron Banner this week."), ("What is my Guardian rank?", "You are Guardian Rank 2, Explorer. Your best ever is rank 6."),
+             ("my triumph score", "Your triumph score is 10, and 50 over your whole life."), ("How is my clan?", "Your clan is The Testers. 2 of its 3 members are online."), ("how many raids have I finished", "Raids finished: 12. Dungeons finished: 0."),
+             ("What are my career stats?", "You have defeated 110 enemies and died 24 times. I brought you back every time. You do your best work with the hand cannon."), ("my crucible record", "In the Crucible you won 3 of 9 matches, with 0.5 kills for every death.")): got = d.answer(q); ok(q + " " + got, got == a)
+loads = []; d.api.load = lambda p: loads.append(p) or {"1": {"displayProperties": {"name": "The Gjallarhorn", "description": "A long tale about wolves, rockets and a very loud Guardian. " * 30}}, "2": {"displayProperties": {"name": "Thorn", "description": "Once it was a rose, and a good man carried it into the dark."}}}
+ok("a legend", d.answer("Tell me the legend of Thorn?") == "Thorn. Once it was a rose, and a good man carried it into the dark.")
+ok("a name heard wrong, a long text cut at a sentence", (lambda s: s.startswith("The Gjallarhorn. A long") and s.endswith("loud Guardian. There is more to it, for another day.") and len(s) < 900)(d.answer("the story of gallarhorn")) and len(loads) == 1)
+ok("no legend for what has none", d.answer("the lore of my toaster").startswith(UNKNOWN) and d.answer("tell me about quantum physics").startswith(UNKNOWN) and "Xûr" in d.answer("tell me about Xur"))
+first, again_ = d.arrivals(), d.arrivals(); T["/Destiny2/Milestones/"]["34"] = {}; T[M % ("Milestone", 34)] = named("Iron Banner: Test"); ok("an event is announced once, and not at the start", (first, again_, d.arrivals(), d.arrivals()) == ([], [], ["Iron Banner: Test has begun, Guardian."], []))
+T["/Destiny2/3/Profile/99/?components=100"] = {"profile": {}}; d.api.kept.clear(); ok("a hidden profile says so", "privacy" in d.answer("my guardian rank"))
+T["/GroupV2/User/3/99/0/1/"] = {"results": []}; ok("no clan", "not in a clan" in d.answer("my clan"))
+ok("home orders still go home", d.answer("turn off the vault light").startswith(UNKNOWN))
 R = random.Random(1)
 for i in range(500): assert d.answer("".join(chr(R.choice((R.randrange(32, 127), R.randrange(0x250), 0x1F47B))) for _ in range(R.randrange(60))))
 ok("500 random questions", True); print("ALL %d PASS" % n)

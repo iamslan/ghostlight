@@ -6,7 +6,7 @@ Everything is cleaned when it is written and once more when the report is made.
 import datetime, os, platform, re, socket, sys, threading
 VERSION = "0.19.2"
 ISSUES = "https://github.com/iamslan/ghostlight/issues/new"
-PRIVATE = ("code", "bungie_key", "bungie_name", "bungie_client", "bungie_secret", "ha_url", "ha_token", "ha_agent", "twitch")
+PRIVATE = ("code", "bungie_key", "bungie_name", "bungie_client", "bungie_secret", "ha_url", "ha_token", "ha_agent", "ai_key", "twitch")
 _config = {}; _seen = {}
 IP4 = re.compile(r"(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])")
 

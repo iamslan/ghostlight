@@ -9,7 +9,8 @@ class Assistant:
     def _fetch(self, body):
         r = urllib.request.Request(self.c["ha_url"].rstrip("/") + "/api/conversation/process", json.dumps(body).encode(), {"Authorization": "Bearer " + self.c["ha_token"], "Content-Type": "application/json"})
         return json.loads(urllib.request.urlopen(r, timeout=45).read(1_000_000))
-    def answer(self, text):
+    def answer(self, text, otherwise=None):
+        """otherwise: who to ask when Home Assistant has no answer"""
         body = {"text": text}
         if self.c["ha_agent"]: body["agent_id"] = self.c["ha_agent"]
         if now_in() != "en": body["language"] = now_in()
@@ -17,8 +18,10 @@ class Assistant:
             if self.talk: body["conversation_id"] = self.talk             # so that "and tomorrow?" makes sense
             try: d = self.fetch(body)
             except urllib.error.HTTPError as e: return T("Home Assistant does not accept my key." if e.code == 401 else "Home Assistant did not understand me.")
-            except (OSError, ValueError): return T("I can't reach Home Assistant right now.")
+            except (OSError, ValueError): return otherwise(text) if otherwise else T("I can't reach Home Assistant right now.")
             self.talk = d.get("conversation_id") if isinstance(d, dict) else None
-        try: s = d["response"]["speech"]["plain"]["speech"]
+        try:
+            if otherwise and d["response"].get("response_type") == "error": return otherwise(text)
+            s = d["response"]["speech"]["plain"]["speech"]
         except (KeyError, TypeError): s = ""
         s = re.sub(r"https?://\S+", T("a link"), re.sub(r"[*_#`]+", "", s)); return re.sub(r"\s+", " ", s).strip()[:900] or T("I have no answer to that.")

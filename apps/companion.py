@@ -1,13 +1,15 @@
 """The Ghost follows your Destiny 2 game, on any console or PC, through Bungie's public service.
 
-It says where you arrive, tells you how it went, warns you between activities and puts on a loadout when asked.
+It says where you arrive, tells you how it went, warns you between activities and puts on a loadout when asked. It also knows
+what you carry, what waits at the postmaster and the Tower, how full the vault is and who is in your fireteam.
 It knows only what bungie.net knows, and as late as bungie.net knows it. It never touches the game.
 """
 import base64, json, random, re, secrets, threading, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 from destiny import API, CLASSES, NoKey
 from tongue import T, cap, plural, spoken_list
-ORBIT, LOST_ITEMS = 82913930, 215593132
+ORBIT, LOST_ITEMS, VAULT, GLIMMER, DUST = 82913930, 215593132, 138197802, 3159615086, 2817410917
+SLOTS = (1498876634, 2465295065, 953998645)                        # kinetic, energy, power
 RAID, PVP, PATROL, STRIKE, NIGHTFALL, SOCIAL, GAMBIT, DUNGEON, TRIALS = 4, 5, 6, 18, 46, 40, 63, 82, 84
 # the outer, inner and red light for a kind of activity: (brightness, effect)
 SCENES = {"raid": ((.9, "Pulse"), (1, "None"), (.6, "Pulse")), "fight": ((.5, "None"), (1, "None"), (.8, "None")), "mission": ((.8, "None"), (1, "None"), (0, "None")),
@@ -88,14 +90,16 @@ class Companion:
                 if self.owed and now > self.owed["until"]: self.owed = None
         return out
     def debrief(self, now):
-        o = self.owed; t, i = self.me()
-        got = self.api.ask("/Destiny2/%d/Account/%s/Character/%s/Stats/Activities/?count=1&mode=0" % (t, urllib.parse.quote(i), o["char"]), fresh=True).get("activities") or []
+        o = self.owed; got = self.games(o["char"])
         # Bungie files the report a little later; an older one is not the one we want
         if not got or date(got[0]["period"]) < date(o["began"]) - timedelta(minutes=3):
             if now > o["until"]: self.owed = None
             return []
-        self.owed = None; v = got[0].get("values", {}); n = lambda k: (v.get(k, {}).get("basic") or {}).get("value", 0)
-        m = got[0].get("activityDetails", {}); fight = PVP in (m.get("modes") or []); k, d = int(n("kills")), int(n("deaths"))
+        self.owed = None; return self.report(got[0])
+    def games(self, char): t, i = self.me(); return self.api.ask("/Destiny2/%d/Account/%s/Character/%s/Stats/Activities/?count=1&mode=0" % (t, urllib.parse.quote(i), char), fresh=True).get("activities") or []
+    def report(self, game):
+        v = game.get("values", {}); n = lambda k: (v.get(k, {}).get("basic") or {}).get("value", 0)
+        m = game.get("activityDetails", {}); fight = PVP in (m.get("modes") or []); k, d = int(n("kills")), int(n("deaths"))
         if not fight and not n("completed"): return [T("We left before the end. It will still be there tomorrow. {0}.", cap(plural(k, "kill")))] if k else []
         s = T(("Victory!" if n("standing") == 0 else "We'll get them next time.") if fight else "Done."), cap(spoken_time(n("activityDurationSeconds"))), plural(k, "kill")
         if not d: return [T("{0} {1}, {2}, and not a single death. Impressive.", *s)]
@@ -103,10 +107,36 @@ class Companion:
     def warnings(self, p, char, now):
         out = []; items = ((p.get("characterInventories", {}).get("data") or {}).get(char) or {}).get("items") or []; lost = sum(i.get("bucketHash") == LOST_ITEMS for i in items)
         if lost >= 18 and self.fresh("post", now, 60): out.append(T("Your postmaster holds {0}. At twenty-one it starts throwing things away.", plural(lost, "item")))
-        ms = ((p.get("characterProgressions", {}).get("data") or {}).get(char) or {}).get("milestones") or {}
-        n = sum(bool(e.get("earned") and not e.get("redeemed")) for m in ms.values() for c in m.get("rewards") or [] for e in c.get("entries") or [])
+        n = self.rewards(p, char)
         if n and self.fresh("rewards", now, 240): out.append(T("You have {0} waiting at the Tower.", plural(n, "weekly reward")))
         return out
+    def rewards(self, p, char):
+        ms = ((p.get("characterProgressions", {}).get("data") or {}).get(char) or {}).get("milestones") or {}
+        return sum(bool(e.get("earned") and not e.get("redeemed")) for m in ms.values() for c in m.get("rewards") or [] for e in c.get("entries") or [])
+    def last(self, p):
+        """The Guardian who was played last"""
+        c = p.get("characters", {}).get("data") or {}
+        if not c: raise LookupError("I can't see your Guardians.")
+        return max(c, key=lambda x: c[x].get("dateLastPlayed", ""))
+    def belongings(self, q):
+        """What the signed-in player has, or None when that is not the question."""
+        has = lambda w: re.search(r"\b(?:" + w + r")\b", q)
+        what = "post" if has("postmaster|lost items") else "rewards" if has("(?:weekly )?rewards?") and has("waiting|weekly|any|my|collect") else "vault" if has("vault") and has("full|space|room|many|my") and not has("glass") else "money" if has("glimmer|bright dust") else "team" if has("fireteam") else None
+        if not what: return None
+        if not self.account.signed_in: return T("For that I need you to sign in with Bungie, on my page.")
+        if what == "money":
+            have = {x.get("itemHash"): x.get("quantity", 0) for x in (self.profile("103").get("profileCurrencies", {}).get("data") or {}).get("items") or []}; return T("You have {0} glimmer and {1} bright dust.", have.get(GLIMMER, 0), have.get(DUST, 0))
+        if what == "vault":
+            n = sum(x.get("bucketHash") == VAULT for x in (self.profile("102").get("profileInventory", {}).get("data") or {}).get("items") or []); return T("Your vault holds {0} of {1} items.", n, self.api.define("InventoryBucket", VAULT).get("itemCount") or "?")
+        if what == "team":
+            l = [x.get("displayName") or T("a friend") for x in (self.profile("1000").get("profileTransitoryData", {}).get("data") or {}).get("partyMembers") or []]
+            return T("In your fireteam: {0}.", spoken_list(l[:6])) if len(l) > 1 else T("It's just you and me, Guardian.")
+        p = self.profile("200,201,202"); c = self.last(p)
+        if what == "rewards": n = self.rewards(p, c); return T("You have {0} waiting at the Tower.", plural(n, "weekly reward")) if n else T("No weekly reward is waiting for you.")
+        n = sum(i.get("bucketHash") == LOST_ITEMS for i in ((p.get("characterInventories", {}).get("data") or {}).get(c) or {}).get("items") or []); return T("Your postmaster holds {0}. There is room for twenty-one.", plural(n, "item")) if n else T("Your postmaster has nothing for you.")
+    def weapons(self):
+        p = self.profile("200,205"); c = self.last(p); items = {x.get("bucketHash"): x["itemHash"] for x in ((p.get("characterEquipment", {}).get("data") or {}).get(c) or {}).get("items") or []}
+        l = [self.api.title("InventoryItem", items[s])[1] for s in SLOTS if s in items]; return T("You carry {0}.", spoken_list(l)) if l else T("I can't see what you carry.")
     def fresh(self, what, now, minutes):
         if what in self.warned and now - self.warned[what] < timedelta(minutes=minutes): return False
         self.warned[what] = now; return True
@@ -138,4 +168,9 @@ class Companion:
             f = self.friends()
             return T("To see your friends I need you to sign in with Bungie, on my page.") if f is None else T("Nobody is online. Just you and me, Guardian.") if not f else T("1 friend is online: {0}." if len(f) == 1 else "{1} friends are online: {0}.", spoken_list(f[:6]), len(f))
         if re.search(r"\b(where am i|what am i (doing|playing))\b", q): return T("We're in orbit.") if self.name == "Orbit" else T("We're in {0}.", self.name) if self.name else T("I don't see you in the game right now.")
-        return None
+        if re.search(r"\b(last|latest|previous) (game|match|activity|mission|raid|strike|run)\b|\bhow did (it|we|i) (go|do)\b", q):
+            g = self.games(self.last(self.profile("200")))
+            if not g: return T("I find no game of yours.")
+            h = g[0].get("activityDetails", {}).get("directorActivityHash") or g[0].get("activityDetails", {}).get("referenceId"); return self.api.title("Activity", h)[1].split(":")[0].strip(" .") + ". " + " ".join(self.report(g[0]) or [T("We left early that time.")])
+        if re.search(r"\b(what|which)\b.*\b(weapons?|guns?)\b.*\b(carry\w*|using|have|wear\w*|equipped|holding)\b|\bmy (weapons|guns)\b", q): return self.weapons()
+        return self.belongings(q)

@@ -897,22 +897,6 @@ es Responde aquí y en voz alta.
 fr Pas dit à voix haute : votre Spectre n'est pas connecté.
 de Nicht laut gesagt: Dein Geist ist nicht verbunden.
 es No lo ha dicho en voz alta: tu Espectro no está conectado.
-= Have it say something
-fr Faites-lui dire quelque chose
-de Lass ihn etwas sagen
-es Haz que diga algo
-= Text to say
-fr Texte à dire
-de Text zum Vorlesen
-es Texto para decir
-= Dinner is ready, Guardian.
-fr Le dîner est prêt, Gardien.
-de Das Essen ist fertig, Hüter.
-es La cena está lista, guardián.
-= Say it
-fr Dire
-de Sagen
-es Decir
 = Volume
 fr Volume
 de Lautstärke
@@ -1365,10 +1349,6 @@ es ¿Qué sabes hacer?
 fr Quelle est ma puissance ?
 de Wie hoch ist meine Power?
 es ¿Cuál es mi poder?
-= What's this week's Nightfall?
-fr Quelle est la Nuit noire de la semaine ?
-de Welcher Dämmerungsstrike läuft diese Woche?
-es ¿Qué Ocaso hay esta semana?
 = When is the weekly reset?
 fr Quand a lieu la réinitialisation ?
 de Wann ist der Wochen-Reset?
@@ -1441,10 +1421,6 @@ es O haz clic en una pregunta:
 fr Visez cette image avec l'appareil photo du téléphone. Il doit être sur votre Wi-Fi.
 de Richte die Handykamera auf dieses Bild. Das Handy muss in deinem WLAN sein.
 es Apunta con la cámara del móvil a esta imagen. El móvil debe estar en tu wifi.
-= Preparing the voice…
-fr Préparation de la voix…
-de Stimme wird vorbereitet…
-es Preparando la voz…
 = QR code
 fr Code QR
 de QR-Code
@@ -1885,3 +1861,147 @@ es No se pudieron obtener las voces. Comprueba la conexión a internet e intént
 fr Les voix s'ajoutent uniquement sur le PC qui fait tourner Ghostlight.
 de Stimmen lassen sich nur auf dem PC hinzufügen, auf dem Ghostlight läuft.
 es Las voces solo se pueden añadir en el PC que ejecuta Ghostlight.
+= Which raids have a challenge this week?
+fr Quels raids ont un défi cette semaine ?
+de Welche Raids haben diese Woche eine Herausforderung?
+es ¿Qué incursiones tienen un desafío esta semana?
+= Are the Trials of Osiris on?
+fr Le Jugement d'Osiris est-il en cours ?
+de Laufen gerade die Prüfungen von Osiris?
+es ¿Están en marcha las Pruebas de Osiris?
+= Tell me the legend of Thorn
+fr Raconte-moi la légende de Gjallarhorn
+de Erzähl mir die Legende von Gjallarhorn
+es Cuéntame la leyenda de Gjallarhorn
+= What is my Guardian rank?
+fr Quel est mon rang de Gardien ?
+de Was ist mein Hüterrang?
+es ¿Cuál es mi rango de Guardián?
+= What are my career stats?
+fr Quelles sont mes statistiques ?
+de Wie sieht meine Statistik aus?
+es ¿Cuáles son mis estadísticas?
+= How did my last game go?
+fr Comment s'est passée ma dernière partie ?
+de Wie lief mein letztes Spiel?
+es ¿Cómo fue mi última partida?
+= What weapons do I carry?
+fr Quelles armes je porte ?
+de Welche Waffen trage ich?
+es ¿Qué armas llevo?
+= What is my triumph score?
+fr Quel est mon score de triomphes ?
+de Wie hoch ist meine Triumphpunktzahl?
+es ¿Cuál es mi puntuación de triunfos?
+= How is my clan?
+fr Comment va mon clan ?
+de Wie geht es meinem Clan?
+es ¿Qué tal mi clan?
+= How full is my vault?
+fr Mon coffre est-il plein ?
+de Wie voll ist mein Tresor?
+es ¿Cómo está de lleno mi depósito?
+= How much glimmer do I have?
+fr Combien de lumens ai-je ?
+de Wie viel Glimmer habe ich?
+es ¿Cuántos lúmenes tengo?
+= What is at my postmaster?
+fr Qu'y a-t-il chez mon commis des postes ?
+de Was liegt in meiner Poststelle?
+es ¿Qué hay en mi administración?
+= Why is the sky blue?
+fr Pourquoi le ciel est-il bleu ?
+de Warum ist der Himmel blau?
+es ¿Por qué el cielo es azul?
+= Your Ghost knows your Guardian
+fr Votre Spectre connaît votre Gardien
+de Dein Geist kennt deinen Hüter
+es Tu Espectro conoce a tu Guardián
+= Click a question, or ask it your own way. It answers aloud.
+fr Cliquez sur une question, ou posez-la à votre façon. Il répond à voix haute.
+de Klick auf eine Frage oder stell sie mit deinen Worten. Er antwortet laut.
+es Haz clic en una pregunta o hazla a tu manera. Responde en voz alta.
+= Ask with your voice
+fr Demander à la voix
+de Mit der Stimme fragen
+es Preguntar con la voz
+= Stop listening
+fr Arrêter l'écoute
+de Zuhören beenden
+es Dejar de escuchar
+= Your PC writes down what you say. Nothing you say leaves it, and no sound is kept. This needs one download.
+fr Votre PC transcrit ce que vous dites. Aucun son n'en sort et aucun n'est gardé. Il faut un seul téléchargement.
+de Dein PC schreibt auf, was du sagst. Kein Ton verlässt ihn und keiner wird aufbewahrt. Dafür ist ein Download nötig.
+es Tu PC escribe lo que dices. Ningún sonido sale de él ni se guarda. Hace falta una sola descarga.
+= Download it ({0} MB)
+fr Télécharger ({0} Mo)
+de Herunterladen ({0} MB)
+es Descargar ({0} MB)
+= Free: Whisper by OpenAI.
+fr Gratuit : Whisper d'OpenAI.
+de Kostenlos: Whisper von OpenAI.
+es Gratis: Whisper de OpenAI.
+= Listening… Speak now.
+fr J'écoute… Parlez.
+de Ich höre zu… Sprich jetzt.
+es Escuchando… Habla ahora.
+= Understanding…
+fr Compréhension…
+de Ich verstehe…
+es Entendiendo…
+= I heard nothing. Check your microphone and try again.
+fr Je n'ai rien entendu. Vérifiez votre micro et réessayez.
+de Ich habe nichts gehört. Prüfe dein Mikrofon und versuche es erneut.
+es No he oído nada. Comprueba tu micrófono e inténtalo de nuevo.
+= No microphone was found on this PC.
+fr Aucun micro n'a été trouvé sur ce PC.
+de Auf diesem PC wurde kein Mikrofon gefunden.
+es No se ha encontrado ningún micrófono en este PC.
+= The microphone is not allowed. Allow it for this page and try again.
+fr Le micro n'est pas autorisé. Autorisez-le pour cette page et réessayez.
+de Das Mikrofon ist nicht erlaubt. Erlaube es für diese Seite und versuche es erneut.
+es El micrófono no está permitido. Permítelo para esta página e inténtalo de nuevo.
+= Your Ghost cannot listen yet. Click the microphone to add it.
+fr Votre Spectre ne peut pas encore écouter. Cliquez sur le micro pour l'ajouter.
+de Dein Geist kann noch nicht zuhören. Klick auf das Mikrofon, um es hinzuzufügen.
+es Tu Espectro aún no puede escuchar. Haz clic en el micrófono para añadirlo.
+= It did not arrive in one piece. Try again.
+fr Le fichier n'est pas arrivé entier. Réessayez.
+de Es kam nicht vollständig an. Versuche es erneut.
+es No llegó completo. Inténtalo de nuevo.
+= It could not be fetched. Check the internet connection and try again.
+fr Téléchargement impossible. Vérifiez la connexion internet et réessayez.
+de Es konnte nicht geladen werden. Prüfe die Internetverbindung und versuche es erneut.
+es No se pudo descargar. Comprueba la conexión a internet e inténtalo de nuevo.
+= Answers from an AI
+fr Réponses d'une IA
+de Antworten von einer KI
+es Respuestas de una IA
+= Your Ghost answers Destiny 2 questions by itself. With a key from Anthropic, its AI Claude answers everything else, and looks things up on the web when needed.
+fr Votre Spectre répond seul aux questions sur Destiny 2. Avec une clé d'Anthropic, son IA Claude répond à tout le reste, et cherche sur le web si besoin.
+de Dein Geist beantwortet Fragen zu Destiny 2 selbst. Mit einem Schlüssel von Anthropic beantwortet dessen KI Claude alles andere und sucht bei Bedarf im Web.
+es Tu Espectro responde solo a las preguntas sobre Destiny 2. Con una clave de Anthropic, su IA Claude responde a todo lo demás y busca en la web si hace falta.
+= Only questions your Ghost cannot answer itself go to Anthropic, as text, with the last few. Anthropic charges your account for each one. Without a key, nothing is sent.
+fr Seules les questions auxquelles votre Spectre ne sait pas répondre vont à Anthropic, en texte, avec les dernières échangées. Anthropic facture chacune sur votre compte. Sans clé, rien n'est envoyé.
+de Nur Fragen, die dein Geist nicht selbst beantworten kann, gehen als Text an Anthropic, zusammen mit den letzten paar. Anthropic berechnet jede deinem Konto. Ohne Schlüssel wird nichts gesendet.
+es Solo las preguntas que tu Espectro no sabe responder van a Anthropic, como texto, con las últimas. Anthropic cobra cada una en tu cuenta. Sin clave, no se envía nada.
+= Get a key from Anthropic
+fr Obtenir une clé chez Anthropic
+de Einen Schlüssel bei Anthropic holen
+es Conseguir una clave de Anthropic
+= The AI is on.
+fr L'IA est activée.
+de Die KI ist an.
+es La IA está activada.
+= The AI is off.
+fr L'IA est désactivée.
+de Die KI ist aus.
+es La IA está desactivada.
+= Remove the key
+fr Retirer la clé
+de Schlüssel entfernen
+es Quitar la clave
+= Remove the key? Your Ghost then answers only what it knows itself.
+fr Retirer la clé ? Votre Spectre ne répondra plus qu'à ce qu'il sait lui-même.
+de Schlüssel entfernen? Dein Geist beantwortet dann nur, was er selbst weiß.
+es ¿Quitar la clave? Tu Espectro solo responderá a lo que sabe por sí mismo.
