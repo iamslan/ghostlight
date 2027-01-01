@@ -58,6 +58,8 @@ it and is not kept. It listens in the language you chose in the app. Rare names 
 The button is there only on the PC that runs Ghostlight: browsers give a microphone only to pages on the same device or with a certificate. On a phone, tap
 the question box and use the microphone of the phone's own keyboard.
 
+It uses the microphone that Windows uses. If it hears nothing, choose another one in the settings, under **Talk to it from anywhere**.
+
 ### From anywhere, even in a game
 
 Press **Ctrl+Alt+G** in any program. The small panel next to the clock opens, your Ghost blips, and you speak. The panel shows the answer and closes by

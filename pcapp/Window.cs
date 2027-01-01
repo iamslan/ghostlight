@@ -68,13 +68,14 @@ sealed class Panel : Window {
         if (listening) { enough = true; return; }
         if (!IsVisible) Come(called); var me = ++turn; Busy = true; var words = Get<TextBox>("words");
         if (!link.Is("ear", "have")) { Tell(Lang.T(link.Is("ear", "can") || !link.Alive ? "To hear you, your PC needs one download. Open Ghostlight and click the microphone." : "This PC cannot listen."), false, true); Later(me, 10); return; }
-        listening = true; enough = false; Mark(); words.Text = ""; byte[] sound = null; string bad = null; var bar = Get<ProgressBar>("busy");
+        listening = true; enough = false; Mark(); words.Text = ""; byte[] sound = null; string bad = null, used = ""; double most = 1; var bar = Get<ProgressBar>("busy");
         try {
             if (link.Number("player", "state") == 4) await link.Do("stop", new { });                      // not its own voice
             Tell(Lang.T("Listening… Speak now.")); bar.Visibility = Visibility.Visible; bar.Value = 0;
-            var blip = link.Do("listening", new { }); sound = await Ear.Question(() => enough || me != turn, v => Dispatcher.BeginInvoke((Action)(() => { if (listening) bar.Value = Math.Max(bar.Value * .8, Math.Min(100, Math.Sqrt(v) * 260)); })));
+            var blip = link.Do("listening", new { }); sound = await Ear.Question((n, v) => { used = n; most = v; }, () => enough || me != turn, v => Dispatcher.BeginInvoke((Action)(() => { if (listening) bar.Value = Math.Max(bar.Value * .8, Math.Min(100, Math.Sqrt(v) * 260)); })));
         } catch (IOException e) { bad = e.Message; } finally { listening = false; Mark(); }
         if (me != turn) return; if (bad != null) { Tell(Lang.T(bad), false, true); Later(me, 10); return; }
+        if (most < .0005 && used != "") { Tell(Lang.F("No sound comes from “{0}”. Choose another microphone in the settings of Ghostlight.", used).ToString(), false, true); Later(me, 12); return; }
         Tell(Lang.T("Understanding…"), true); var r = await link.Get("hear", new { sound = Convert.ToBase64String(sound), lang = Lang.Now }); if (me != turn) return; object o; var text = r.Item1.TryGetValue("text", out o) ? o as string ?? "" : "";
         if (text == "") { Tell(Lang.T(r.Item2 ?? "I heard nothing. Check your microphone and try again."), false, true); Later(me, 6); return; }
         words.Text = text; Say(words, Spoken(r.Item1));
@@ -205,13 +206,14 @@ sealed class App : Application {
     /// Follows the two settings of the page: the keys, and whether to wait for the Ghost's name.
     void Hearing() {
         if (!Link.Alive) return; if (keys.Use(Link.Text("talk", "key") ?? "")) { var _ = Link.Do("talk", new { taken = keys.Taken }); }
+        Mic.Chosen = Link.Text("talk", "mic") ?? ""; var all = Mic.All(); var now = Link.Number("on_pc", "pid") + "\n" + string.Join("\n", all); if (now != mics) { mics = now; var _ = Link.Do("talk", new { mics = all }); }
         if (!Waits || waiting) return; Wait();
     }
-    bool waiting; DateTime deaf; bool Waits { get { return !left && Link.Alive && Link.Is("talk", "always") && Link.Is("ear", "have"); } }
+    string mics = ""; bool waiting; DateTime deaf; bool Waits { get { return !left && Link.Alive && Link.Is("talk", "always") && Link.Is("ear", "have"); } }
     async void Wait() {
-        if (DateTime.UtcNow < deaf) return; waiting = true; var wrong = false;
+        if (DateTime.UtcNow < deaf) return; waiting = true; var wrong = false; var mic = Mic.Chosen;
         try {
-            await Ear.Always(() => !Waits, () => panel.Busy || Link.Number("player", "state") == 4, async sound => {
+            await Ear.Always(() => !Waits || mic != Mic.Chosen, () => panel.Busy || Link.Number("player", "state") == 4, async sound => {
                 var r = await Link.Get("hear", new { sound = Convert.ToBase64String(sound), lang = Lang.Now, call = true }); object o; if (!Waits || !r.Item1.TryGetValue("called", out o) || o as bool? != true) return;
                 var text = r.Item1.TryGetValue("text", out o) ? o as string ?? "" : ""; await Dispatcher.BeginInvoke((Action)(() => { if (panel.Busy) return; if (text == "") panel.Listen(true); else panel.Ask(text, Panel.Spoken(r.Item1)); }));
             });

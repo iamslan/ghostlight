@@ -61,7 +61,7 @@ def report(app, folder):
     facts = [("Ghostlight", VERSION), ("Ghost connected", yes(s["connected"])), ("Ghost firmware", s["version"] or "unknown"), ("Windows", platform.platform()), ("Language", c["lang"]),
              ("Voice", "%s, %s; voices on this PC: %s" % (c["style"], c["gender"], ", ".join(app.voice.speaks() or []) or "unknown")), ("Ghost address", "set" if c["ghost"] else "finds it by itself"),
              ("Player", ", ".join("%s %s" % x for x in s["player"].items()) or "unknown"), ("Lights", "; ".join("%s: %s, %s" % (n, "on" if l.get("on") else "off", l.get("effect") or "None") for n, l in s["lights"].items()) or "unknown"),
-             ("Switched on", ", ".join(k for k in ("speak_up", "follow_game", "game_lights", "pc_sound", "twitch_chat", "light_sound", "claude_lights") if c.get(k)) or "nothing") , ("Tells about its life", c["chatter"]),
+             ("Switched on", ", ".join(k for k in ("speak_up", "follow_game", "game_lights", "pc_sound", "twitch_chat", "claude_lights") if c.get(k)) or "nothing") , ("Tells about its life", c["chatter"]),
              ("Filled in", ", ".join(k for k in PRIVATE[1:] if c.get(k)) or "nothing"), ("Game problem", app.problem or "none"), ("PC sound problem", app.sound.problem or "none"), ("Claude connected", yes(s["claude"]["on"]))]
     text = "# Ghostlight report\n\n**What did you do, and what happened instead?**\n\n(write it here)\n\n" + "\n".join("- %s: %s" % (k, clean(str(v))) for k, v in facts) + "\n"
     for title, name in (("Program", "log.txt"), ("Window", "window-log.txt"), ("Installer", "install-log.txt")): text += "\n## %s\n\n```\n%s\n```\n" % (title, tail(os.path.join(folder, name)).replace("```", "'''"))

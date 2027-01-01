@@ -65,6 +65,8 @@ def ask(body, path="/api/claude"):
 threading.Thread(target=app.keep_connected, daemon=True).start(); until(lambda: app.state()["connected"]); threading.Thread(target=app.tick, daemon=True).start()
 ok("the button connects", ask({"on": True}) == (200, {}) and status()["on"] and app.state()["claude"]["on"] and until(lambda: fake.heard))
 ask({"hook_event_name": "UserPromptSubmit", "session_id": "s"}); ok("lights: working", until(lambda: app.lights_wanted(datetime.now().astimezone()) and app.lights_wanted(datetime.now().astimezone())["Outer lights"][1] == "Pulse"))
+until(lambda: (app.state()["own"] or {}).get("Outer lights") and app.state()["lights"]["Outer lights"]["effect"] == "Pulse"); st = app.state(); ok("while Claude borrows the lights, the page still knows the owner's choice", st["own"]["Outer lights"]["effect"] != "Pulse" and st["lights"]["Outer lights"]["effect"] == "Pulse")
+app.do("auto", {"on": True}); ok("automatic lights stay on, also while borrowed", bool(app.state()["own"]) and all(l["on"] and l["effect"] == "Auto" for l in app.state()["own"].values()))
 t = time.monotonic(); k = len(fake.heard); r = ask({"hook_event_name": "PreToolUse", "session_id": "s", "tool_name": ASK, "tool_input": {"questions": [{"question": "Red or blue?"}], "big": "x" * 200000}}); took = time.monotonic() - t
 ok("Claude is not kept waiting (%.2f s)" % took, r == (200, {}) and took < 1.5); ok("the Ghost says it", until(lambda: len(fake.heard) > k)); ok("lights: red blinks", until(lambda: fake.light[3][0]))
 ok("the button disconnects", ask({"on": False}) == (200, {}) and not status()["on"])

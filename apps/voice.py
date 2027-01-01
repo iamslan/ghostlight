@@ -5,7 +5,7 @@ metal body around it, a faint second voice underneath. It imitates no actor.
 
   python voice.py "Eyes up." hello.wav            (needs ffmpeg; Windows voices, or espeak-ng / piper elsewhere)
 """
-import array, hashlib, math, os, re, shutil, struct, subprocess, sys, tempfile, threading, time, wave
+import functools, array, hashlib, math, os, re, shutil, struct, subprocess, sys, tempfile, threading, time, wave
 import natural, tongue
 from tongue import language
 def quiet_run(*a, **k):
@@ -111,6 +111,7 @@ def listening():
 
 def wav(pcm): return struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 36 + len(pcm), b"WAVE", b"fmt ", 16, 1, 1, RATE, RATE * 2, 2, 16, b"data", len(pcm)) + pcm
 
+@functools.lru_cache(8)
 def package(wav_bytes):
     """Prepare a spoken clip for sending to the Ghost, smaller over Wi-Fi.
 

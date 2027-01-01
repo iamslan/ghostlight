@@ -2073,3 +2073,27 @@ es Este PC no puede escuchar.
 fr Windows n'autorise pas Ghostlight à utiliser le micro. Regardez dans les paramètres Windows, Confidentialité, Microphone.
 de Windows lässt Ghostlight das Mikrofon nicht benutzen. Sieh in den Windows-Einstellungen unter Datenschutz, Mikrofon nach.
 es Windows no deja que Ghostlight use el micrófono. Mira en la configuración de Windows, en Privacidad, Micrófono.
+= Microphone
+fr Micro
+de Mikrofon
+es Micrófono
+= The one you speak into, for the keys, the button and its name.
+fr Celui dans lequel vous parlez, pour les touches, le bouton et son nom.
+de Das, in das du sprichst, für die Tasten, den Knopf und seinen Namen.
+es El micrófono al que hablas, para las teclas, el botón y su nombre.
+= The one Windows uses
+fr Celui de Windows
+de Das von Windows
+es El que usa Windows
+= {0}, not connected
+fr {0}, non connecté
+de {0}, nicht verbunden
+es {0}, no conectado
+= No sound comes from “{0}”. Choose another microphone in the settings of Ghostlight.
+fr Aucun son ne vient de « {0} ». Choisissez un autre micro dans les réglages de Ghostlight.
+de Von „{0}“ kommt kein Ton. Wähle in den Einstellungen von Ghostlight ein anderes Mikrofon.
+es No llega sonido de «{0}». Elige otro micrófono en los ajustes de Ghostlight.
+= The microphone stopped. Is it still connected?
+fr Le micro s'est arrêté. Est-il toujours connecté ?
+de Das Mikrofon hat aufgehört. Ist es noch verbunden?
+es El micrófono se ha detenido. ¿Sigue conectado?

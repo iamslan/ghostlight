@@ -5,6 +5,9 @@
 - **"Hey Ghost", if you want it:** turn on "Always listen for its name" in the settings. The microphone then stays on; your PC looks for the name and forgets everything else at once. No sound leaves it. Off until you turn it on.
 - **Ghost, Spectre, Geist, Espectro:** speak English, French, German or Spanish, and it answers in the same language.
 - **A blip** from the Ghost tells you that it listens, also when you press the microphone in the app.
+- **Choose your microphone** in the settings. If no sound comes from it, Ghostlight now says so, with its name.
+- The Ghost always gets its voice compressed, a quarter of the size, so a short hole in the Wi-Fi is less likely to be heard.
+- **Fixed:** the switch for automatic lights could show "off" while your AI assistant was using the lights. Your choice was always kept; now the switch shows it.
 - Understanding you takes far less work and memory from your PC.
 
 ## New in 0.20.0

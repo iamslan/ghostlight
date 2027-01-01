@@ -23,10 +23,11 @@ ok("without the model it says what to do", "cannot listen yet" in no(g.do, "hear
 if real: os.environ["GHOST_HEARING"] = real
 else: del os.environ["GHOST_HEARING"]
 for t, rest in (("Ghost.", ""), ("Hey, Ghost, is Xûr here?", "is Xûr here?"), ("Dispectre.", ""), ("Spectre, quand arrive Xûr ?", "quand arrive Xûr ?"), ("Geist, wann kommt er?", "wann kommt er?"), ("Hoy es espectro.", ""), ("Ghosts are not real", None), ("He looked like a ghost", None), ("Gestern war es kalt", None), ("Le spectacle commence", None)): ok("its name: " + t, hearing.called(t) == rest)
-t = g.state()["talk"]; ok("the keys are there, always listening is off", t == {"key": "Ctrl+Alt+G", "taken": False, "always": False})
+t = g.state()["talk"]; ok("the keys are there, always listening is off", t == {"key": "Ctrl+Alt+G", "taken": False, "always": False, "mic": "", "mics": []})
 for k in ("Ctrl+Shift+Space", "Alt+Shift+F4", "F13", "Ctrl+F24"): g.do("talk", {"key": k}); ok("keys " + k, g.state()["talk"]["key"] == k)
 for k in ("Ctrl+C", "Alt+F4", "G", "F5", "Win+G", "Ctrl+Alt+", "Ctrl+Alt+é"): ok("not the keys " + k, "Use two of" in no(g.do, "talk", {"key": k}))
-g.do("talk", {"taken": True}); ok("keys of another program are reported", g.state()["talk"]["taken"]); g.do("talk", {"key": "", "always": True}); ok("turned off, and always listening on", g.state()["talk"] == {"key": "", "taken": False, "always": True} and Config(g.c.path)["always_listen"] is True if hasattr(g.c, "path") else True)
+g.do("talk", {"taken": True}); ok("keys of another program are reported", g.state()["talk"]["taken"]); g.do("talk", {"key": "", "always": True}); ok("turned off, and always listening on", g.state()["talk"]["key"] == "" and g.state()["talk"]["always"] and Config(g.c.path)["always_listen"] is True)
+g.do("talk", {"mics": ["Microphone (A)", "Headset (B)"]}); g.do("talk", {"mic": "Headset (B)"}); t = g.state()["talk"]; ok("another microphone is kept", t["mics"] == ["Microphone (A)", "Headset (B)"] and t["mic"] == "Headset (B)" and Config(g.c.path)["mic"] == "Headset (B)")
 ok("a phone cannot turn the microphone on", "on the PC" in no(g.do, "talk", {"always": True}, False)); ok("without a Ghost there is no blip, and no error", g.do("listening", {}) == {"played": False})
 if hearing.have() and hearing.can():
     R = random.Random(1); ok("silence and noise are nothing", hearing.hear(bytes(64000)) == "" and hearing.hear(array.array("h", [int(R.gauss(0, 300)) for _ in range(48000)]).tobytes()) == "" and hearing.hear(b"123") == "")
