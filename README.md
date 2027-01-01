@@ -5,7 +5,7 @@
 In 2017 Bungie sold a speaker in the shape of a Destiny 2 Ghost. It was made to talk about your Guardian. Then its service went away, and it
 went silent. Ghostlight puts new software on it, over Wi-Fi, without a screwdriver. It knows your Destiny again, and it answers whatever else you ask.
 
-[**See the real one talk**](docs/film/ghost-real.mp4) (10 seconds) · [Watch the film](docs/film/ghostlight.mp4) (66 seconds) · [Install it](#install-it) · [How we got in](docs/how-we-got-in.md) · [FAQ](docs/faq.md)
+[**See the real one talk**](docs/film/ghost-real.mp4) (15 seconds) · [Watch the film](docs/film/ghostlight.mp4) (65 seconds) · [Install it](#install-it) · [How we got in](docs/how-we-got-in.md) · [FAQ](docs/faq.md)
 
 ## It knows your Destiny
 

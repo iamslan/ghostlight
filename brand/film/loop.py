@@ -13,7 +13,7 @@ SCENES = {
     "destiny": dict(total=15.6, says=[(4.1, "Xûr is here. He leaves Tuesday at 6 PM."), (10.5, "This week there is a challenge in Vault of Glass.")], lights={},
                     words=[(0, 2.3, "Your Ghost is back, Guardian.", ""), (4, 8.2, 0, "Is Xûr here?"), (10.4, 15.2, 1, "Which raids have a challenge?")])}
 S = SCENES[sys.argv[1]]; OUT = sys.argv[2]; T = S["total"]
-clips = [voice.speak(s, "ghost", None, "en", "male", "M1") for _, s in S["says"]]; v = [{"at": a, "levels": voice.levels(c), "text": s} for (a, s), c in zip(S["says"], clips)]
+clips = [voice.speak(s, "ghost", None, "en", "female", "F1") for _, s in S["says"]]; v = [{"at": a, "levels": voice.levels(c), "text": s} for (a, s), c in zip(S["says"], clips)]
 for x in v: print("%.1f to %.1f  %s" % (x["at"], x["at"] + len(x["levels"]) / 25, x["text"]))
 m = {**dict(dies=-99, open=-90, three=-80, s1=-70, s2=-60, s3=-50, boot=-40, ready=-30, claude=-1, work=1e4, wait=1e4, allow=1e4, done=1e4, also=1e4, destiny=1e4, v4=1e4, story=1e4, end=1e4), **S["lights"]}
 m["also"] = m["also"] if S["lights"] else 2e4
