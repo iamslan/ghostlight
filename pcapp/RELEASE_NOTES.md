@@ -1,4 +1,10 @@
-**Your Ghost knows a lot more Destiny, and you can talk to it.** The Ghost's own firmware is unchanged (still 0.19.1), so your Ghost is not re-flashed: only the Windows app updates.
+A small fix on top of 0.20.0. The Ghost's own firmware is unchanged (still 0.19.1), so your Ghost is not re-flashed: only the Windows app updates.
+
+### Fixed in 0.20.1
+- On a very busy PC, a black window could flash up for a moment. It no longer does.
+
+## New in 0.20.0
+**Your Ghost knows a lot more Destiny, and you can talk to it.**
 
 ### Destiny 2
 - **Your Guardian:** rank, triumph score, career, Crucible record, raids finished, clan, your last game and the weapons you carry.
@@ -15,7 +21,7 @@
 - The page no longer runs off the side of a phone's screen.
 
 ### Install
-New here? Download **`Ghostlight-0.20.0-windows.zip`**, unzip it, and open **`Ghostlight.exe`**: it walks you through putting Ghostlight on your Ghost over Wi-Fi.
+New here? Download **`Ghostlight-0.20.1-windows.zip`**, unzip it, and open **`Ghostlight.exe`**: it walks you through putting Ghostlight on your Ghost over Wi-Fi.
 
 Already running Ghostlight? The app offers this update itself (**Check for updates** in the tray), and applies it without touching your Ghost.
 
