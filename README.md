@@ -1,4 +1,4 @@
-<img src="docs/pictures/destiny.jpg" alt="The Ghost and a phone: &quot;Is Xûr here?&quot; — &quot;Xûr is here. He leaves Tuesday at 6 PM.&quot;" width="100%">
+<img src="docs/pictures/destiny.gif" alt="The Ghost speaker moves and lights up as it answers: &quot;Is Xûr here?&quot; — &quot;Xûr is here. He leaves Tuesday at 6 PM.&quot;" width="100%">
 
 # Your Ghost is back, Guardian
 
