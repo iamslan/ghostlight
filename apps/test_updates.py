@@ -29,7 +29,7 @@ REL = {"tag_name": "v0.20.0", "draft": False, "html_url": "https://github.com/ia
                   {"name": "manifest.json", "browser_download_url": "https://x/manifest"}]}
 def fake_json(url, timeout=6):
     if url == updates.API: return REL
-    if url == "https://x/manifest": return {"sha256": {"Ghostlight-0.20.0-windows.zip": SHA}}
+    if url == "https://x/manifest": return {"sha256": {"Ghostlight-0.20.0-windows.zip": SHA}, "fw_version": "0.20.0"}
     raise AssertionError("unexpected url " + url)
 
 info = updates.latest(get_json=fake_json)
@@ -37,6 +37,7 @@ t("latest reads the version", info["version"] == "0.20.0")
 t("latest keeps the notes", info["notes"] == "Faster boot. A calmer voice.")
 t("latest finds the zip", info["zip"]["url"] == "https://x/zip")
 t("latest reads the sha from the manifest", info["sha"]["Ghostlight-0.20.0-windows.zip"] == SHA)
+t("latest reads the firmware version", info["fw"] == "0.20.0")
 
 # a draft, or trouble, means no update
 t("a draft release is ignored", updates.latest(get_json=lambda u, timeout=6: dict(REL, draft=True)) is None)
@@ -57,6 +58,16 @@ s4 = updates.state("0.19.1", "0.19.1", None)
 t("state: not checked yet is quiet", not s4["checked"] and not s4["app"]["have"] and not s4["ghost"]["have"])
 s5 = updates.state("0.20.0", "0.19.1", None)
 t("state: offline offers no Ghost update it cannot install", not s5["ghost"]["have"])
+
+# a companion-only release: the app runs ahead of the firmware, so offer the app but not a needless reflash
+split = {"version": "0.19.2", "fw": "0.19.1", "notes": "n", "page": "p", "zip": None, "sha": {}}
+sp = updates.state("0.19.1", "0.19.1", split)
+t("split: the newer app is offered", sp["app"]["have"] and sp["app"]["version"] == "0.19.2")
+t("split: no reflash when the firmware is unchanged", not sp["ghost"]["have"])
+sp2 = updates.state("0.19.1", "0.18.0", split)
+t("split: a genuinely older Ghost still gets the firmware", sp2["ghost"]["have"] and sp2["ghost"]["version"] == "0.19.1")
+old = {"version": "0.20.0", "fw": "", "notes": "", "page": "", "zip": None, "sha": {}}
+t("split: no fw_version falls back to the release version", updates.state("0.20.0", "0.19.1", old)["ghost"]["have"])
 
 # --- download verifies the sha ---
 d = tempfile.mkdtemp()

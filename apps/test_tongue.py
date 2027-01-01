@@ -46,5 +46,10 @@ x = journal.clean(dirty); print("    ", x)
 ok("nothing private stays", not any(w.lower() in x.lower() for w in ("s3cret", "zavala", "abcdefgh", "home.example", "a.b@c", "02:00:5e", "10.1.2.3", "10.9.9.9", "fe80", "Users\\" + me)))
 ok("what helps stays", x.count("[address 1]") == 2 and all(w in x for w in ("[address 2]", "127.0.0.1", "20:31:05", "0.18.0")))
 p = os.path.join(tempfile.mkdtemp(), "l.txt"); l = journal.Log(p); l.write("one 10.1.2.3\ntw"); l.write("o\n"); t = open(p).read(); ok("the log: time, whole lines, cleaned", len(t.splitlines()) == 2 and "[address 1]" in t and t.endswith("two\n"))
-ok("the version is the firmware's", 'GHOST_VERSION "%s"' % journal.VERSION in open(os.path.join(H, "..", "firmware", "src", "ghost.h")).read())
+# The app (journal.VERSION) and the firmware (GHOST_VERSION) carry their own versions: the app may run ahead for a
+# companion-only release, but it must never trail the firmware, or the self-update would offer a downgrade.
+import updates
+fw = re.search(r'GHOST_VERSION "([^"]+)"', open(os.path.join(H, "..", "firmware", "src", "ghost.h")).read())[1]
+ok("the firmware version is a real version", bool(updates.parse(fw)))
+ok("the app is not older than the firmware", not updates.newer(fw, journal.VERSION))
 print("ALL %d PASS" % n)

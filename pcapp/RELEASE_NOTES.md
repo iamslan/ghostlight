@@ -1,18 +1,15 @@
-The first public release of **Ghostlight** — new firmware and software for the 2017 Destiny 2 Ghost speaker (MediaTek MT7697). It flashes over Wi-Fi, without opening the shell, and brings the speaker back as:
+A maintenance release of the **Ghostlight** PC software. The Ghost's firmware is unchanged (still 0.19.1), so **your Ghost is not re-flashed** — only the Windows app updates.
 
-- **the voice and light of your AI** — Claude Code and other CLIs: it says the step it's on, blinks red when a tool needs permission, lights up when the run is done;
-- **a Destiny 2 companion again** — resets, Xûr, the Nightfall, your power and your friends, through Bungie's API;
-- **a Home Assistant device** — one media player and three lights (ESPHome).
-
-Ten neural voices, made on your PC, in English, French, German and Spanish. Everything runs locally: no account, no cloud. Updates are signed with a key only you hold.
-
-### What you need
-A Ghost speaker, a Windows 10 or 11 PC with Wi-Fi, a phone, and about 15 minutes.
+### What changed
+- **Safer self-update.** The updater now refuses any download it cannot verify against the release's published checksum, instead of ever running an unchecked program.
+- **No needless re-flash.** A release that only changes the PC app no longer offers to re-flash a Ghost whose firmware is already current.
+- **Steadier version checks**, so `0.19` and `0.19.0` are treated as the same.
 
 ### Install
-Download **`Ghostlight-0.19.1-windows.zip`** below, unzip it anywhere, and open **`Ghostlight.exe`**. It leads you through the five steps. Windows will warn that the app is unsigned — choose **More info → Run anyway**. This replaces the original firmware for good; the app cannot put it back.
+New here? Download **`Ghostlight-0.19.2-windows.zip`**, unzip it, and open **`Ghostlight.exe`** — it walks you through putting Ghostlight on your Ghost over Wi-Fi.
 
-### What's in the download
-`Ghostlight.exe` (the installer/updater) and `GhostlightCompanion` (the PC program that runs the Ghost), a readme, the licence, and a `Licenses` folder with the full third-party notices (ffmpeg, WinDivert, ONNX Runtime, numpy, WebView2). `manifest.json` carries the SHA-256 of the zip, which the built-in self-update checks.
+Already running Ghostlight? The app offers this update itself (**Check for updates** in the tray), and applies it without touching your Ghost.
+
+The zip carries the app, the companion, the licence, and a `Licenses` folder of third-party notices; `manifest.json` holds the SHA-256 the self-update verifies.
 
 Code and docs: https://github.com/iamslan/ghostlight · PolyForm Noncommercial 1.0.0.

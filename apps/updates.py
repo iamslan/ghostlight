@@ -48,13 +48,15 @@ def latest(get_json=_get_json, timeout=6):
     if not version: return None
     assets = {a.get("name", ""): a for a in rel.get("assets", []) if isinstance(a, dict)}
     zip_a = next((a for n, a in assets.items() if n.lower().endswith("windows.zip")), None)
-    sha = {}
-    if "manifest.json" in assets:                             # tiny file we publish next to the zip: names -> sha256
-        try: sha = get_json(assets["manifest.json"]["browser_download_url"], timeout).get("sha256", {})
-        except Exception: sha = {}
+    sha, fw = {}, ""
+    if "manifest.json" in assets:                             # tiny file next to the zip: names -> sha256, plus the firmware version this release installs
+        try:
+            man = get_json(assets["manifest.json"]["browser_download_url"], timeout)
+            sha, fw = man.get("sha256", {}) or {}, man.get("fw_version", "") or ""
+        except Exception: sha, fw = {}, ""
     return {"version": version, "notes": (rel.get("body") or "")[:4000], "page": rel.get("html_url") or "",
             "zip": zip_a and {"name": zip_a.get("name"), "url": zip_a.get("browser_download_url"), "size": zip_a.get("size")},
-            "sha": sha}
+            "sha": sha, "fw": fw}
 
 def download(url, dest, sha=None, get_bytes=_get_bytes, timeout=180):
     """Fetch the zip to dest and, when a SHA-256 is known, refuse a file that does not match. Returns dest."""
@@ -98,10 +100,10 @@ def stage(info, into, get_bytes=_get_bytes):
 def state(app_version, ghost_version, info):
     """What the PC program shows: is a newer app out, and can the Ghost move up? `info` is latest() or None."""
     app_have = bool(info) and newer(info["version"], app_version)
-    target = info["version"] if info else app_version          # the installer carries firmware matching its own version
-    ghost_have = bool(info) and bool(ghost_version) and newer(target, ghost_version)  # offline, the download path can't flash, so offer nothing
+    fw = (info.get("fw") or info["version"]) if info else None  # the firmware this release's installer flashes; may trail the app, so a companion-only release offers no reflash
+    ghost_have = bool(info) and bool(ghost_version) and newer(fw, ghost_version)  # offline, the download path can't flash, so offer nothing
     return {"checked": info is not None,
             "app": {"have": app_have, "version": info["version"] if app_have else None,
                     "notes": info["notes"] if app_have else "", "page": info["page"] if info else "",
                     "zip": info["zip"] if app_have else None, "sha": (info["sha"].get(info["zip"]["name"]) if app_have and info["zip"] else None)},
-            "ghost": {"have": ghost_have, "version": target if ghost_have else None, "from": ghost_version}}
+            "ghost": {"have": ghost_have, "version": fw if ghost_have else None, "from": ghost_version}}

@@ -39,12 +39,19 @@ Everything stays on your PC and your Ghost. Nothing is sent to anyone's servers.
 NOTICES_DIR = os.path.join(H, "notices")   # full third-party licence texts, shipped in the zip as a "Licenses" folder
 
 def version():
+    """The firmware version this release installs (build/version.txt, else firmware/src/ghost.h)."""
     vt = os.path.join(O, "version.txt")
     if os.path.exists(vt):
         v = open(vt, encoding="utf-8").read().strip()
         if v: return v
     m = re.search(r"\d+\.\d+\.\d+", open(os.path.join(R, "firmware", "src", "ghost.h"), encoding="utf-8").read())
     return m[0] if m else "dev"
+
+def app_version():
+    """The companion's own version (apps/journal.py). It can run ahead of the firmware for a companion-only release,
+    so the release is tagged with this and the manifest records the (possibly older) firmware version separately."""
+    m = re.search(r'VERSION\s*=\s*"([^"]+)"', open(os.path.join(R, "apps", "journal.py"), encoding="utf-8").read())
+    return m[1] if m else version()
 
 def tree_size(p):
     if os.path.isfile(p): return os.path.getsize(p)
@@ -59,7 +66,7 @@ def main(build=False, publish=False, live=False):
         sys.exit("not built yet: %s\nRun pcapp/build.py and pcapp/companion_build.py first, or pass --build."
                  % ", ".join(os.path.basename(m) for m in missing))
 
-    v = version(); name = "Ghostlight-%s-windows" % v
+    v = app_version(); fw = version(); name = "Ghostlight-%s-windows" % v    # release tag = app version; firmware may trail it
     stage = os.path.join(O, "release", name)
     if os.path.exists(stage): shutil.rmtree(stage)
     os.makedirs(stage)
@@ -84,11 +91,11 @@ def main(build=False, publish=False, live=False):
     # manifest.json sits next to the zip on the Releases page. The PC program reads it to check the download it fetches
     # (apps/updates.py), so the sha256 keys must be the asset file names exactly.
     bin_path = os.path.join(O, "ghost.bin")
-    man = {"version": v, "sha256": {os.path.basename(zip_path): digest(zip_path)}}
+    man = {"version": v, "fw_version": fw, "sha256": {os.path.basename(zip_path): digest(zip_path)}}
     if os.path.exists(bin_path): man["sha256"]["ghost.bin"] = digest(bin_path)
     man_path = os.path.join(O, "manifest.json")
     open(man_path, "w", encoding="utf-8").write(json.dumps(man, indent=1))
-    print("%s  (version %s, sha256 of the zip for the self-update check)" % (man_path, v))
+    print("%s  (app %s, firmware %s, sha256 of the zip for the self-update check)" % (man_path, v, fw))
 
     if publish:
         publish_release(v, zip_path, man_path, live)
