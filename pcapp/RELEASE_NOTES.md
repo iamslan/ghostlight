@@ -3,7 +3,7 @@
 ### New in 0.22.0
 - **News from your game** in quiet moments: your last Crucible match, a postmaster that is almost full, weekly rewards you have not collected, a Guardian you have not played for a month, Xûr's last day, the coming reset. The postmaster and the rewards need you to sign in with Bungie.
 - **A break** is suggested after three hours of play.
-- **All its remarks are new:** 25 short ones instead of 49 long ones, without a joke at the end of each. NikoEatsPancakes told us on Reddit that the old lines read like nonstop AI writing. That was fair: Claude wrote them, and they all used the same trick. We rewrote every one with Claude, plainer this time. Thank you for the feedback!
+- **All its remarks are new:** 25 short ones instead of 49 long ones, without a joke at the end of each. A reader on Reddit told us that the old lines read like nonstop AI writing. That was fair: Claude wrote them, and they all used the same trick. We rewrote every one with Claude, plainer this time. Thank you for the feedback!
 
 ## New in 0.21.0
 **Talk to your Ghost from anywhere, even in a game.**
