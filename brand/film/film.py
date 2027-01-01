@@ -34,15 +34,17 @@ def build(chirps, lang):
     for i in range(3): add(m["s1"] + .78 + i * .55, click(420, .5)); add(m["s1"] + 1 + i * .55, click(620, .6))
     for at in (m["s2"] + 2.75, m["allow"] - .3, m["v4"] - .95): add(at, click(900, .25))
     for i in range(int(3.0 * 11)): add(m["claude"] + 1.2 + i / 26 * 1.0 if i / 26 < len(x["task"]) / 26 else total, click(1300 + 200 * rng.random(), .07))
+    return data, under(mix, total, m["boot"])
+def under(mix, total, boot):
     # a quiet bed under it, made here: low and dark until the first start, then open and warm
-    u = np.arange(len(mix)) / SR; day = np.clip((u - m["boot"]) / 2.5, 0, 1); bed = np.zeros(len(mix))
+    u = np.arange(len(mix)) / SR; day = np.clip((u - boot) / 2.5, 0, 1); bed = np.zeros(len(mix))
     chords = lambda l, step: sum(np.where((u // step % len(l)).astype(int) == i, 1.0, 0) [:, None] * np.array([[f, f * 1.003, f * 2] for f in fs]).reshape(1, -1)[:, :9] for i, fs in enumerate(l))
     for l, step, gain in (([(55, 82.4, 110)], 8, 1 - day), ([(65.4, 98, 164.8), (55, 110, 164.8), (87.3, 130.8, 174.6), (98, 146.8, 196)], 6, day)):
         for j in range(3):
             f = np.choose((u // step % len(l)).astype(int), [c[j] for c in l]); ph = np.cumsum(f) / SR * 6.28318; edge = np.minimum(1, np.minimum(u % step, step - u % step) / 1.2) if len(l) > 1 else 1
             bed += gain * edge * (np.sin(ph) + .45 * np.sin(2.003 * ph) + .2 * np.sin(3.01 * ph + np.sin(u * .7))) * (1, .7, .55)[j]
     speech = np.convolve(np.abs(mix)[::480], np.ones(40) / 40, "same"); duck = 1 / (1 + 9 * np.interp(u, np.arange(len(speech)) / 100, speech)); fade = np.minimum(1, u / 2) * np.clip((total - u) / 3, 0, 1)
-    mix += bed * .034 * duck * fade; mix = np.tanh(mix * 1.05); return data, mix[:int(total * SR)]
+    mix += bed * .034 * duck * fade; mix = np.tanh(mix * 1.05); return mix[:int(total * SR)]
 def page(data, folder):
     f = os.path.join(folder, "film.html"); word, _ = make.page_parts()
     t = open(os.path.join(H, "film.src.html"), encoding="utf-8").read().replace("<!--GHOSTPARTS-->", make.ghost(False)).replace("<!--WORD-->", word).replace("/*DATA*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")); open(f, "w", encoding="utf-8").write(t); return f
