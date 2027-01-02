@@ -60,22 +60,28 @@ public static class Package {
 
 /// Answers in place of the old update server, to the Ghost only.
 public class UpdateServer : IDisposable {
-    public const string Host = "d10u8i6su6clvi.cloudfront.net"; readonly TcpListener l; readonly byte[] image; volatile bool stop;
+    public const string Host = "d10u8i6su6clvi.cloudfront.net"; TcpListener l; readonly byte[] image; int talked; volatile bool stop;
     public readonly TaskCompletionSource<bool> Asked = new TaskCompletionSource<bool>(), Done = new TaskCompletionSource<bool>(); public volatile int Sent; public int Size { get { return image.Length; } } public int Port { get { return ((IPEndPoint)l.LocalEndpoint).Port; } }
     public UpdateServer(IPAddress a, int port, byte[] image) { this.image = image; l = new TcpListener(a, port); l.Start(); Task.Run((Action)Run); }
+    /// After the hotspot was closed and opened again, its address is a new one to Windows: listen on it once more.
+    public async Task Reopen(int seconds = 20) {
+        var at = (IPEndPoint)l.LocalEndpoint; l.Stop();
+        for (var end = DateTime.UtcNow.AddSeconds(seconds); !stop; await Task.Delay(250)) try { var n = new TcpListener(at); n.Start(); l = n; Log.Write("Answering again."); return; } catch (SocketException e) { if (DateTime.UtcNow > end) { Log.Write("Cannot answer any more: " + e.SocketErrorCode); return; } }
+    }
     public static bool CanUse(IPAddress a) { var t = new TcpListener(a, 0); try { t.Start(); return true; } catch (SocketException) { return false; } finally { t.Stop(); } }
     /// The hotspot's address can go away for some seconds: only then try again. A port that is really taken fails at once.
     public static async Task<UpdateServer> Open(IPAddress a, int port, byte[] image, int seconds = 20) {
         for (var end = DateTime.UtcNow.AddSeconds(seconds); ; await Task.Delay(250)) try { return new UpdateServer(a, port, image); } catch (SocketException e) { if (e.SocketErrorCode != SocketError.AddressNotAvailable || DateTime.UtcNow > end) throw; }
     }
-    void Run() { while (!stop) try { var c = l.AcceptTcpClient(); Task.Run(() => { try { using (c) Serve(c); } catch (IOException) { } catch (SocketException) { } catch (ObjectDisposedException) { } }); } catch (SocketException) { if (stop) return; } catch (ObjectDisposedException) { return; } catch (InvalidOperationException) { return; } }
+    void Run() { while (!stop) try { var c = l.AcceptTcpClient(); Task.Run(() => { try { using (c) Serve(c); } catch (IOException) { } catch (SocketException) { } catch (ObjectDisposedException) { } }); } catch (SocketException) { if (stop) return; Thread.Sleep(100); } catch (ObjectDisposedException) { if (stop) return; Thread.Sleep(100); } catch (InvalidOperationException) { if (stop) return; Thread.Sleep(100); } }
     void Serve(TcpClient c) {
         var s = c.GetStream(); s.ReadTimeout = s.WriteTimeout = 60000; var b = new StringBuilder();
         while (b.Length < 8192 && !b.ToString().EndsWith("\r\n\r\n")) { int x = s.ReadByte(); if (x < 0) return; b.Append((char)x); }
         var first = b.ToString().Split('\r')[0].Split(' '); var host = Regex.Match(b.ToString(), @"\r\nHost:\s*([^\s:]+)", RegexOptions.IgnoreCase).Groups[1].Value; var path = first.Length > 1 ? first[1].Split('?')[0] : "";
+        if (Interlocked.Increment(ref talked) <= 30) Log.Write("Asked over the web port: " + (host == Host ? first[0] + " " + path : "something for another address"));
         if (first[0] != "GET" || host != Host) { Reply(s, 404, new byte[0], false); return; }
         if (path == "/latest/version.txt") { Reply(s, 200, Encoding.ASCII.GetBytes("9.999"), false); Asked.TrySetResult(true); }      // newer than any original
-        else if (path == "/latest/image.bin" || path == "/requested/image.bin") { Asked.TrySetResult(true); Reply(s, 200, image, true); Done.TrySetResult(true); }
+        else if (path == "/latest/image.bin" || path == "/requested/image.bin") { Asked.TrySetResult(true); try { Reply(s, 200, image, true); } finally { Log.Write("Sent " + Sent + " of " + image.Length + " bytes"); } Done.TrySetResult(true); }
         else Reply(s, 404, new byte[0], false);
     }
     void Reply(NetworkStream s, int code, byte[] d, bool count) {

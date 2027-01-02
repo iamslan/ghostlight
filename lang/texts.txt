@@ -568,10 +568,18 @@ es La zona wifi se abrió, pero no con su dirección habitual. Reinicia el PC e 
 fr Windows a besoin de votre autorisation pour cette étape. Réessayez et choisissez Oui.
 de Windows braucht für diesen Schritt deine Erlaubnis. Versuche es erneut und wähle Ja.
 es Windows necesita tu permiso para este paso. Inténtalo de nuevo y elige Sí.
-= Windows did not allow the change. A security program may protect this PC's network settings.
-fr Windows n'a pas autorisé la modification. Un logiciel de sécurité protège peut-être les réglages réseau de ce PC.
-de Windows hat die Änderung nicht erlaubt. Vielleicht schützt ein Sicherheitsprogramm die Netzwerkeinstellungen dieses PCs.
-es Windows no permitió el cambio. Puede que un programa de seguridad proteja los ajustes de red de este PC.
+= Windows did not let this app answer your Ghost (error {0}). A security program may block it. Pause it for a few minutes and try again. If that does not help, choose *Report a problem* at the bottom left.
+fr Windows n'a pas laissé cette app répondre à votre Spectre (erreur {0}). Un logiciel de sécurité la bloque peut-être. Mettez-le en pause quelques minutes et réessayez. Si cela ne suffit pas, choisissez *Signaler un problème* en bas à gauche.
+de Windows hat diese App deinem Geist nicht antworten lassen (Fehler {0}). Vielleicht blockiert sie ein Sicherheitsprogramm. Halte es ein paar Minuten an und versuche es noch einmal. Wenn das nicht hilft, wähle unten links *Problem melden*.
+es Windows no dejó que esta aplicación respondiera a tu Espectro (error {0}). Puede que un programa de seguridad la bloquee. Páusalo unos minutos e inténtalo de nuevo. Si no ayuda, elige *Informar de un problema* abajo a la izquierda.
+= The helper of this app closed before it was ready. A security program may have stopped it. Pause it for a few minutes and try again.
+fr L'assistant de cette app s'est fermé avant d'être prêt. Un logiciel de sécurité l'a peut-être arrêté. Mettez-le en pause quelques minutes et réessayez.
+de Der Helfer dieser App wurde beendet, bevor er bereit war. Vielleicht hat ihn ein Sicherheitsprogramm gestoppt. Halte es ein paar Minuten an und versuche es noch einmal.
+es El ayudante de esta aplicación se cerró antes de estar listo. Puede que un programa de seguridad lo haya detenido. Páusalo unos minutos e inténtalo de nuevo.
+= A phone seems to have joined *{0}*. Only the Ghost goes there. Your phone stays on *GHOST_COMPANION*.
+fr Un téléphone semble avoir rejoint *{0}*. Seul le Spectre doit y aller. Votre téléphone reste sur *GHOST_COMPANION*.
+de Ein Telefon scheint *{0}* beigetreten zu sein. Dorthin soll nur der Geist. Dein Telefon bleibt bei *GHOST_COMPANION*.
+es Parece que un teléfono se ha unido a *{0}*. Ahí solo va el Espectro. Tu teléfono sigue en *GHOST_COMPANION*.
 = One Windows setting is not back yet. Close Ghostlight and open it again: it tidies up when it starts.
 fr Un réglage de Windows n'est pas encore rétabli. Fermez Ghostlight et rouvrez-le : il remet tout en ordre au démarrage.
 de Eine Windows-Einstellung ist noch nicht wiederhergestellt. Schließe Ghostlight und öffne es wieder: Beim Start räumt es auf.

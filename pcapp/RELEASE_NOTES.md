@@ -1,12 +1,10 @@
-### New in 0.22.2
-- Fixed: the update card was far too wide and pushed its button off the window. Sorry! If you see this on a wide card, scroll to the right: the button is there.
-- Fixed: an update could stop with an error and leave the old version, when Ghostlight had been opened from the Start menu.
-- The card now shows only what is new, in a few plain lines.
+### New in 0.22.3
+- Installation, step 2: a protected Windows file no longer stops it.
+- Installation, step 4: the PC's hotspot now always uses WPA2, the only kind the Ghost knows, and opens again if Windows closes it.
+- If your phone joins the wrong network, or Windows blocks the app, the installer now says so.
+- The report file tells much more about a failed installation. It still holds no passwords, names or addresses.
 
-### New in 0.22.1
-- Stuck on step 4 of the installation? After a while the installer tells you to unplug the Ghost for ten seconds and plug it in again. A second owner found that out. Thank you!
-
-Your Ghost's own firmware is unchanged (0.19.1): only the Windows app updates.
+Your Ghost's own firmware is unchanged (0.19.1). If your Ghost already works, nothing changes for you.
 
 ### Install
 New here? Download the file that ends in windows.zip, unzip it, and open Ghostlight.exe. It walks you through putting Ghostlight on your Ghost over Wi-Fi.

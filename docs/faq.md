@@ -103,13 +103,17 @@ Claude Code, Codex, Cursor, GitHub Copilot CLI and Google Antigravity, on the sa
 
 ## Trouble
 
+### The installer stops at step 2.
+Get the newest Ghostlight first: older versions stopped when Windows protected a file that is not even needed. If it still stops, pause your
+antivirus for a few minutes, then choose *Try again*. Still nothing: choose *Report a problem* at the bottom left. Since 0.22.3 the file says what Windows refused.
+
 ### The installer stays on step 4.
 Did you tap *Connect to Network* on the phone? Losing the Ghost's Wi-Fi after that is normal, and step 5 should follow within a minute or two.
 If it does not:
 1. Unplug the Ghost for ten seconds, then plug it in again. Nothing is installed before step 5, so this is safe. It helped one owner who had
    waited ten minutes.
 2. Look at the grey line on that page. *Waiting for the Ghost…* means that it has not joined your PC: choose *Back to setup mode* and type the
-   password again. *Something joined the hotspot* means that its request does not arrive: pause a VPN or an antivirus on the PC.
+   password again. *A phone seems to have joined* means that your phone is on the wrong network: it belongs on `GHOST_COMPANION`. *Something joined the hotspot* means that its request does not arrive: pause a VPN or an antivirus on the PC.
 3. Still nothing: choose *Report a problem* at the bottom left and add the file to an issue on GitHub.
 
 ### Ghostlight opens in my browser instead of its own window.

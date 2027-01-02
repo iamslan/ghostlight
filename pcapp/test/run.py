@@ -50,5 +50,12 @@ for name, data, want in (("our firmware", code, "fine"), ("a full dump", dump, "
 for t in (b"", b"127.0.0.1 localhost\r\n", b"# caf\xe9\r\n1.2.3.4 a\r\n\r\n", b"1.2.3.4 a\n"):
     e = lambda on, x: base64.b64decode(app("hosts", on, base64.b64encode(x).decode() or "")); on = e("on", t); assert on.count(b"ghostlight-app") == 1 and e("on", on) == on and e("off", on) == t, t
 print("PASS the hosts file comes back byte for byte")
+import stat
+h = f("hosts"); open(h, "wb").write(b"127.0.0.1 localhost\r\n"); os.chmod(h, stat.S_IREAD)
+r = app("hostsfile", h, "on"); mid = open(h, "rb").read(); r2 = app("hostsfile", h, "off"); ok("a read-only hosts file is written, stays read-only, and comes back", r == r2 == "written, read-only: True" and b"ghostlight-app" in mid and open(h, "rb").read() == b"127.0.0.1 localhost\r\n", r + r2); os.chmod(h, stat.S_IWRITE)
+ok("a phone is told from a device", app("kind", "02:11:22:33:44:55", "DA-11-22-33-44-55", "00:0c:e7:33:44:55", "", "zz") == "phone phone device unknown unknown")
+p = subprocess.Popen([B + "/test.exe", "reopen", "8794"], stdout=subprocess.PIPE, text=True); p.stdout.readline(); r = get(8794, "/latest/image.bin"); ok("answers again after the hotspot was closed", r[:2] == (200, b"\1\2\3") and p.stdout.readline().strip() == "all sent")
+import ctypes
+if not ctypes.windll.shell32.IsUserAnAdmin(): ok("the helper reports to the window, and changes nothing without rights", app("helper", f("ghostlight-t%d.stop" % os.getpid())).split("\n") == ["log Started, administrator: False", "2"], app("helper", f("ghostlight-u%d.stop" % os.getpid())))
 json.dump({"key": KEY.hex(), "ip": "10.1.1.1"}, open(f("k.json"), "w")); ok("keys are kept, replaced and imported", app("keys", f("keys.txt"), f("k.json")) == "2@10.0.0.9 3@10.0.0.3 import 1", app("keys", f("keys9.txt"), f("k.json")))
 print("ALL APP TESTS PASS")

@@ -25,7 +25,7 @@ public class App : Window {
         Lang.Load(Encoding.UTF8.GetString(Asset("texts.txt"))); Lang.Now = Lang.Usual(); bool first; using (new Mutex(true, "Local\\GhostlightApp" + string.Concat(a).Replace("\\", ""), out first)) {
             if (!first) { MessageBox.Show(Lang.T("Ghostlight is already open."), "Ghostlight"); return 0; }
             var app = new Application(); var w = new App(a.Contains("--demo"), a.Length >= 3 && a[1] == "--shots" ? a[2] : null, a.Length == 5 ? a[3] : null, a.Length == 5 ? a[4] : null, a.Contains("--update-app") ? "app" : a.Contains("--update-ghost") ? "ghost" : null);
-            if (w.shots == null && !a.Contains("--demo")) { Log.Open("install-log.txt"); Log.Write("---- Installer starts, firmware " + Encoding.ASCII.GetString(Asset("version.txt")).Trim() + ", Windows " + Environment.OSVersion.Version); AppDomain.CurrentDomain.UnhandledException += (s, e) => Log.Write("Crash", (Exception)e.ExceptionObject); }
+            if (w.shots == null && !a.Contains("--demo")) { Log.Open("install-log.txt"); Log.Write("---- Installer starts, Ghostlight " + Build.App + ", firmware " + Encoding.ASCII.GetString(Asset("version.txt")).Trim() + ", Windows " + Environment.OSVersion.Version); AppDomain.CurrentDomain.UnhandledException += (s, e) => Log.Write("Crash", (Exception)e.ExceptionObject); }
             app.DispatcherUnhandledException += (s, e) => { e.Handled = true; Log.Write("Unexpected", e.Exception); if (w.shots != null) { File.WriteAllText(Path.Combine(w.shots, "error.txt"), e.Exception.ToString()); Environment.Exit(1); } MessageBox.Show(Lang.F("Something unexpected happened: {0}\n\nIf the Ghost is updating, leave it plugged in.", e.Exception.Message).ToString(), "Ghostlight"); };
             return app.Run(w);
         }
@@ -64,7 +64,7 @@ public class App : Window {
     static T Told<T>(T e, Action tell) where T : FrameworkElement { e.Tag = tell; tell(); return e; }
     static Button Small(Func<string> text, Action act) { var b = Push("", false); b.FontSize = 14; b.Padding = new Thickness(12, 6, 12, 7); b.Margin = new Thickness(0, 6, 8, 0); b.BorderBrush = Soft; Told(b, () => b.Content = text()); b.Click += (s, e) => act(); return b; }
     void Report() {
-        try { Log.Report(new[] { "Installer: firmware " + Encoding.ASCII.GetString(Asset("version.txt")).Trim(), "Language: " + Lang.Now, "Keys on this PC: " + keys.All().Count }); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { MessageBox.Show(this, Lang.F("Windows says: {0}", e.Message).ToString(), "Ghostlight"); return; }
+        try { Log.Report(new[] { "Installer: " + Build.App + ", firmware " + Encoding.ASCII.GetString(Asset("version.txt")).Trim(), "Language: " + Lang.Now, "Keys on this PC: " + keys.All().Count }); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { MessageBox.Show(this, Lang.F("Windows says: {0}", e.Message).ToString(), "Ghostlight"); return; }
         if (MessageBox.Show(this, Lang.T("Your report file is in the Downloads folder. It holds no passwords, keys, addresses or names.\n\nTo get help, add it to a new issue on GitHub. Open GitHub now?"), "Ghostlight", MessageBoxButton.YesNo) == MessageBoxResult.Yes) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Log.Issues) { UseShellExecute = true });
     }
     void Languages() {
@@ -152,7 +152,7 @@ public class App : Window {
         }
     }
     async Task Leftovers() {
-        await Do(null, "Tidying up", "The last run was cut off. This puts the PC's settings back. Windows may ask for permission.", async () => { if (Helper.Redirected()) { await pc.RedirectOn(); await pc.RedirectOff(); } await pc.HotspotOff(); });
+        await Do(null, "Tidying up", "The last run was cut off. This puts the PC's settings back. Windows may ask for permission.", async () => { if (Helper.Redirected()) { try { await pc.RedirectOn(); } catch (Friendly) when (!Helper.Redirected()) { } await pc.RedirectOff(); } await pc.HotspotOff(); });
     }
     async Task PutBack() { if (server != null) { server.Dispose(); server = null; } if (!changed) return; Exception bad = null; try { await pc.RedirectOff(); } catch (Exception e) { bad = e; } await pc.HotspotOff(); changed = false; if (bad != null) throw bad; }
     async Task Tidy() { if (!changed) return; await Do(null, "Putting this PC back", "Closing the hotspot and restoring your settings.", PutBack); }
@@ -212,6 +212,7 @@ public class App : Window {
         if (await Show("Before you start", "There is no way back", new Page[] { P("This replaces the original software for good. The app cannot put the original back later."),
             P("Leave the Ghost plugged in while it installs."), yes }, new[] { "Continue", "Back" }, main: b => { b.IsEnabled = shots != null; yes.Click += (s, e) => b.IsEnabled = yes.IsChecked == true; }) == "Back") return;
         var wifi = await AskWifi("Step 1 of 5", "Which Wi-Fi will your Ghost use?"); if (wifi == null) return;
+        await Task.Run(() => { try { pc.Describe(); } catch (Exception e) { Log.Write("Describe", e); } });
         var key = Bytes.Random(16); string pass = Bytes.EasyPassword(10); const string net = "GHOSTLIGHT-INSTALL"; changed = true;
         try {
             if (!await Do("Step 2 of 5", "Preparing this PC", "This PC opens its own small Wi-Fi network for the Ghost. Windows asks for your permission: choose *Yes*. Everything is put back at the end.", async () => {
@@ -225,8 +226,13 @@ public class App : Window {
                 Lights(1, 1, 0, true); var state = P("Waiting for the Ghost…", Soft); bool joined = false; var opened = DateTime.UtcNow; DateTime? came = null;
                 // a second owner waited ten minutes here: only a restart made the Ghost ask for its update
                 var stuck = P("*Did you tap Connect to Network, and nothing happens?* Unplug the Ghost for ten seconds, then plug it in again. Nothing is installed yet, so this is safe."); stuck.Visibility = Visibility.Collapsed;
-                var watch = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) }; watch.Tick += async (s, e) => { var n = await Task.Run(() => pc.Guests()); if (n > 0) { if (came == null) came = DateTime.UtcNow; joined = true; Put(state, "Something joined the hotspot. Waiting for it to ask for its update…"); } else if (joined) Put(state, "Waiting for the Ghost…");
-                    if (stuck.Visibility != Visibility.Visible && (DateTime.UtcNow - opened > TimeSpan.FromMinutes(5) || came != null && DateTime.UtcNow - came > TimeSpan.FromMinutes(2))) { stuck.Visibility = Visibility.Visible; Log.Write("Step 4 is slow. Something joined the hotspot: " + (came != null)); stuck.UpdateLayout(); stuck.BringIntoView(); } }; watch.Start();
+                var watch = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) }; int ticks = 0, lost = 0; var srv = server;
+                watch.Tick += async (s, e) => {
+                    if (ticks++ % 30 == 0) { var minute = ticks / 30; var now = await Task.Run(() => pc.State());
+                        Log.Write("Step 4, minute " + minute + ": " + now); }
+                    if (await pc.Keep()) { lost++; await srv.Reopen(); }
+                    var n = await Task.Run(() => pc.Guests()); if (n.Length > 0 && n.All(x => x == "phone")) { joined = true; Put(state, Lang.F("A phone seems to have joined *{0}*. Only the Ghost goes there. Your phone stays on *GHOST_COMPANION*.", net)); } else if (n.Length > 0) { if (came == null) came = DateTime.UtcNow; joined = true; Put(state, "Something joined the hotspot. Waiting for it to ask for its update…"); } else if (joined) Put(state, "Waiting for the Ghost…");
+                    if (stuck.Visibility != Visibility.Visible && (DateTime.UtcNow - opened > TimeSpan.FromMinutes(5) || came != null && DateTime.UtcNow - came > TimeSpan.FromMinutes(2))) { stuck.Visibility = Visibility.Visible; Log.Write("Step 4 is slow. A device joined the hotspot: " + (came != null) + ", hotspot closed by Windows: " + lost); stuck.UpdateLayout(); stuck.BringIntoView(); } }; watch.Start();
                 try {
                     c = await Show("Step 4 of 5", "Connect the Ghost to this PC", new Page[] {
                         Numbered(1, P("On your phone, join the Wi-Fi *GHOST_COMPANION*. If the phone says there is no internet, stay connected.")), Numbered(2, P("In the phone's browser, open *192.168.0.1*")),
