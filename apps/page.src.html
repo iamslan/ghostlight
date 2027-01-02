@@ -91,7 +91,7 @@ dialog{margin:auto;width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 3
 </div>
 <div class="view" id="v-destiny" hidden>
 <div class="card" id="plug" hidden><h2 data-t="Connect your Destiny 2 account">Connect your Destiny 2 account</h2><p class="now" data-t="Then your Ghost knows your Guardian and shows you the way. It is free and takes about two minutes.">Then your Ghost knows your Guardian and shows you the way. It is free and takes about two minutes.</p><div class="row2"><button class="go" type="button" id="plugin" data-t="Connect">Connect</button></div></div>
-<section id="guide" hidden><div class="card next"><p class="hint" id="gline"></p><h2 class="big" id="gname"></h2><p id="gtext"></p><progress id="gbar" hidden></progress><p class="now" id="gthen"></p><div class="row2"><button class="go" type="button" id="gsay" data-t="Say it aloud">Say it aloud</button></div></div></section>
+<section id="guide" hidden><div class="card next" aria-live="polite"><p class="hint" id="gline"></p><div class="bar" id="gwait" hidden><i></i></div><h2 class="big" id="gname"></h2><p id="gtext"></p><progress id="gbar" hidden></progress><p class="now" id="gthen"></p><div class="row2"><button class="go" type="button" id="gsay" data-t="Say it aloud">Say it aloud</button></div></div></section>
 <section class="asks"><h2 data-t="Ask about Destiny 2">Ask about Destiny 2</h2><div class="try" id="tryall"></div></section>
 <section><h2 data-t="What it does by itself">What it does by itself</h2><p class="now" id="game"></p>
 <div class="pair" data-need><div><h3 id="l-guide" data-t="Guide me while I play">Guide me while I play</h3><p data-t="In orbit it tells you your next step, and when you have finished one.">In orbit it tells you your next step, and when you have finished one.</p></div><input type="checkbox" class="switch" data-s="guide" aria-labelledby="l-guide"></div>
@@ -194,14 +194,19 @@ function item(text,does,f){const l=document.createElement("li"),s=document.creat
 let shown="";function list(id,a){const k=id+LANG+JSON.stringify(a.map(x=>x[0]));if($(id).dataset.k==k)return;$(id).dataset.k=k;$(id).replaceChildren(...a.map(x=>item(...x)))}
 async function whois(){const r=await act("who",{lang:LANG});if(r){wayat=0;$("whois").textContent=F("Found your {0}, at {1} power.",r.who,r.power);go("done")}}
 // the steps to the next Guardian Rank, asked again every five minutes while this page is open
-let wayat=0,waylang="";async function way(ready){$("guide").hidden=!ready;if(!ready||view!="v-destiny"||waylang==LANG&&Date.now()-wayat<3e5)return;wayat=Date.now();waylang=LANG;
+let wayat=0,wayfor="";
+function showWay(j){const left=j?j.steps.filter(x=>!x.done):[],x=left[0],c=x?.count?.split("/");
+ $("gline").textContent=!j?T("Looking up your next step…"):j.next?F("Guardian Rank {0}. {1} of {2} steps to rank {3} are done.",j.rank,j.steps.length-left.length,j.steps.length,j.next):F("Guardian Rank {0}, {1}.",j.rank,j.name);
+ $("gname").textContent=!j?"":x?x.name:T(j.next?"Claim your new rank in the game":"The raids are open to you");$("gtext").textContent=x?x.text:"";
+ $("gbar").hidden=!c;if(c){$("gbar").max=+c[1];$("gbar").value=+c[0];$("gbar").title=c.join("/");$("gbar").setAttribute("aria-label",c.join("/"))}
+ $("gthen").textContent=left.length>1?F("Then: {0}",left.slice(1,3).map(x=>x.name).join(", ")+(left.length>3?"…":"")):"";
+ for(const e of ["gname","gtext","gthen"])$(e).hidden=!$(e).textContent;$("gwait").hidden=!!j;$("gsay").hidden=!j}
+// what it said last time is shown at once, while Bungie is asked again
+async function way(ready){$("guide").hidden=!ready;const me=LANG+" "+S.bungie_name;if(!ready||view!="v-destiny"||wayfor==me&&Date.now()-wayat<3e5)return;
+ let old=null;try{old=JSON.parse(localStorage.way||"null")}catch{}old=old?.me==me?old.way:null;if(wayfor!=me||!old)showWay(old);wayat=Date.now();wayfor=me;
  try{const r=await fetch("/api/guide",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lang:LANG})}),j=await r.json();if(!r.ok)throw Error(j.error);
-  const left=j.steps.filter(x=>!x.done),x=left[0],c=x?.count?.split("/");
-  $("gline").textContent=j.next?F("Guardian Rank {0}. {1} of {2} steps to rank {3} are done.",j.rank,j.steps.length-left.length,j.steps.length,j.next):F("Guardian Rank {0}, {1}.",j.rank,j.name);
-  $("gname").textContent=x?x.name:T(j.next?"Claim your new rank in the game":"The raids are open to you");$("gtext").textContent=x?x.text:"";
-  $("gbar").hidden=!c;if(c){$("gbar").max=+c[1];$("gbar").value=+c[0];$("gbar").title=c.join("/");$("gbar").setAttribute("aria-label",c.join("/"))}
-  $("gthen").textContent=left.length>1?F("Then: {0}",left.slice(1,3).map(x=>x.name).join(", ")+(left.length>3?"…":"")):""}
- catch(e){$("gline").textContent=T(e.message);wayat=Date.now()-24e4}}
+  if(wayfor!=me)return;showWay(j);try{localStorage.way=JSON.stringify({me,way:j})}catch{}}
+ catch(e){if(wayfor!=me)return;wayat=Date.now()-24e4;if(!old){$("gwait").hidden=true;$("gline").textContent=T(e.message)}}}
 $("gsay").onclick=()=>{showView("v-ghost");$("q").value=T("What should I do next?");$("ask").requestSubmit()};
 function more(){for(const x of document.querySelectorAll("[data-s]"))x.checked=!!S[x.dataset.s];const g=S.game,has=k=>S.set.includes(k);
  const ready=has("bungie_key")&&has("bungie_name");for(const p of document.querySelectorAll("[data-need]")){p.hidden=!ready}

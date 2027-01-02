@@ -1,3 +1,6 @@
+### New in 0.23.2
+- The Destiny 2 page shows your next step at once, instead of an empty box while it asks Bungie.
+
 ### New in 0.23.1
 - The Destiny 2 page is simpler. Your next step comes first, and nothing is folded away.
 - Connecting your account now happens in a small window, one step at a time.
