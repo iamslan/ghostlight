@@ -2,6 +2,8 @@
 
 # Your Ghost is back, Guardian
 
+[![Ghosts back to life](https://img.shields.io/github/downloads/iamslan/ghostlight/counter/counted.txt?displayAssetName=false&label=Ghosts%20back%20to%20life&color=4B68F0&style=for-the-badge)](https://github.com/iamslan/ghostlight/releases/tag/counter)
+
 In 2017 Bungie sold a speaker in the shape of a Destiny 2 Ghost. It was made to talk about your Guardian. Then its service went away, and it
 went silent. Ghostlight puts new software on it, over Wi-Fi, without a screwdriver. It knows your Destiny again, and it answers whatever else you ask.
 
