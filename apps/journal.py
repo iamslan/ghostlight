@@ -4,7 +4,7 @@ Nothing private goes in: no keys, codes, passwords, addresses or names, and neve
 Everything is cleaned when it is written and once more when the report is made.
 """
 import datetime, os, platform, re, socket, sys, threading
-VERSION = "0.23.0"
+VERSION = "0.23.1"
 ISSUES = "https://github.com/iamslan/ghostlight/issues/new"
 PRIVATE = ("code", "bungie_key", "bungie_name", "bungie_client", "bungie_secret", "ha_url", "ha_token", "ha_agent", "ai_key", "twitch")
 _config = {}; _seen = {}

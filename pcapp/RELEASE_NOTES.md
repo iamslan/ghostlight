@@ -1,3 +1,8 @@
+### New in 0.23.1
+- The Destiny 2 page is simpler. Your next step comes first, and nothing is folded away.
+- Connecting your account now happens in a small window, one step at a time.
+- Volume and mute are always in view, under the Ghost. A running focus timer shows there too.
+
 ### New in 0.23.0
 - Back in Destiny 2 after years away? Ask "What should I do next?" Your Ghost tells you the next step to your next Guardian Rank.
 - New switch: Guide me while I play.

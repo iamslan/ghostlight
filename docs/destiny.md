@@ -46,13 +46,13 @@ Ask in English, French, German or Spanish, whichever language Ghostlight is set 
 
 A legend that is heard or written a little wrong is usually still found. Bungie only shows what your privacy settings there allow.
 
-A key from Bungie is free. You enter two things, your Bungie name and the key. Only *signing in* needs more. The page explains both step by step: *Destiny 2*,
-*Connect your Destiny 2 account*.
+A key from Bungie is free. You enter two things, your Bungie name and the key. Only *signing in* needs more. On the page *Destiny 2*, click *Connect*:
+a small window takes you through it.
 
 ## Back after years away
 
 Ask *What should I do next?* or simply say *I'm lost*. The steps are the game's own: your Ghost looks up which ones you still need for your next Guardian Rank
-and reads you the first. The page *Destiny 2* lists them all, and what changed while you were away.
+and reads you the first. The page *Destiny 2* shows that step and what comes after it. Ask *What has changed?* for what is new since you left.
 
 Turn on **Guide me while I play** and it tells you the next step when you are in orbit, and when you have finished one. Bungie can be a few minutes late.
 
