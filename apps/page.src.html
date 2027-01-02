@@ -40,7 +40,7 @@ ul{list-style:none;padding:0;display:grid;gap:6px}.view ul:empty{display:none}li
 details{border-top:1px solid var(--line);padding-top:16px}summary{font:600 1.05rem/1.2 var(--head);cursor:pointer}details form,.keyform{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;gap:8px 14px;align-items:center;margin:14px 0 22px}details form .go,.keyform .go{grid-column:2;justify-self:start}[hidden]{display:none!important}details p{color:var(--soft);font-size:.92rem;margin-top:12px}details a{color:var(--link)}
 .mic{padding:10px 14px;display:grid;place-items:center}.mic[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;animation:mic 1.4s ease-in-out infinite}html[data-theme=dark] .mic[aria-pressed=true]{color:#17191D}@keyframes mic{50%{opacity:.65}}
 .vol{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
-.up{border-left:4px solid var(--wave)}.up .row2{margin-top:4px}
+.up{border-left:4px solid var(--wave)}#upnotes{display:grid;gap:6px;margin:0;padding:0;list-style:none}#update{min-width:0;overflow-wrap:anywhere}#upmore a{color:var(--link)}.up .row2{margin-top:4px}
 .switch{appearance:none;width:46px;height:26px;border-radius:13px;background:#A7AEB9;position:relative;cursor:pointer;flex:none}.switch::after{content:"";position:absolute;inset:3px auto 3px 3px;width:20px;border-radius:50%;background:#fff;transition:left .15s}.switch:checked{background:var(--wave)}.switch:checked::after{left:23px}
 select{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:8px 10px}
 /* one place tells how it went: working (with a bar), done, or not */
@@ -64,7 +64,7 @@ select{background:var(--card);border:1px solid var(--line);border-radius:3px;pad
 </aside>
 <main>
 <nav class="views" id="views" role="tablist" aria-label="Sections"></nav>
-<div class="card hero up" id="update" hidden><div><h2 id="uptitle"></h2><p class="now" id="upnotes"></p></div><div class="row2"><button class="go" type="button" id="upapp" hidden></button><button class="go quiet" type="button" id="upghost" hidden></button></div></div>
+<div class="card up" id="update" hidden><h2 id="uptitle"></h2><ul class="dots now" id="upnotes"></ul><p id="upmore"><a target="_blank" rel="noopener noreferrer" data-t="Read everything on GitHub">Read everything on GitHub</a></p><div class="row2"><button class="go" type="button" id="upapp" hidden></button><button class="go quiet" type="button" id="upghost" hidden></button></div></div>
 <div class="view" id="v-ghost">
 <div class="card warn" id="away" hidden><h2 data-t="Your Ghost is not connected">Your Ghost is not connected</h2><ol class="steps" style="margin-top:0"><li><span data-t="Is it plugged in? Its eye should be lit.">Is it plugged in? Its eye should be lit.</span></li><li><span data-t="Just started? Give it a minute to join your Wi-Fi.">Just started? Give it a minute to join your Wi-Fi.</span></li><li><span data-t="Is this PC at home, on the same network as the Ghost?">Is this PC at home, on the same network as the Ghost?</span></li></ol><p class="hint" data-t="Still looking. This page goes on by itself.">Still looking. This page goes on by itself.</p><div class="bar"><i></i></div></div>
 <button class="card status" type="button" id="now" hidden><b id="nowt"></b><span id="nows"></span></button>
@@ -195,7 +195,9 @@ function more(){for(const x of document.querySelectorAll("[data-s]"))x.checked=!
  if(pc)$("appver").textContent=S.app_version?F("Ghostlight {0} is installed.",S.app_version):"";
  const u=S.update,ua=u?.app,ug=u?.ghost,have=pc&&(ua?.have||ug?.have);$("update").hidden=!have;
  if(have){$("uptitle").textContent=ua?.have?F("Ghostlight {0} is ready",ua.version):F("A newer Ghostlight for your Ghost: {0}",ug.version);
-  $("upnotes").textContent=ua?.have?(ua.notes||T("A new version of the PC program is ready to install.")):T("Update your Ghost to the latest firmware. The PC program does it for you.");
+  const n=ua?.have?(ua.notes||T("A new version of the PC program is ready to install.")):T("Update your Ghost to the latest firmware. The PC program does it for you.");
+  if($("upnotes").dataset.n!=n){$("upnotes").dataset.n=n;$("upnotes").replaceChildren(...n.split("\n").map(x=>{const l=document.createElement("li");l.textContent=x;return l}))}
+  const more=ua?.have&&/^https:\/\/github\.com\//.test(ua.page||"");$("upmore").hidden=!more;if(more)$("upmore").firstChild.href=ua.page;
   $("upapp").hidden=!ua?.have;$("upapp").textContent=T("Update Ghostlight");$("upghost").hidden=!ug?.have;$("upghost").textContent=ua?.have?T("Update the Ghost too"):T("Update the Ghost");}
  for(const i of document.querySelectorAll("[data-f] input"))if(document.activeElement!=i&&!i.value){if(["bungie_name","twitch"].includes(i.name)&&!i.dataset.d&&S[i.name]){i.value=S[i.name];i.dataset.d=1}else if(has(i.name)&&!S[i.name])i.placeholder=T("Saved. Type to replace it.")}}
 for(const f of document.querySelectorAll("[data-f]"))f.onsubmit=e=>{e.preventDefault();const a={};for(const i of f.querySelectorAll("input"))if(i.value||i.dataset.d)a[i.name]=i.value;if(!Object.keys(a).length)return oops("Nothing to save yet. Fill in a field first.");send(f,async()=>{if(await tell("setup",a,T("Saved.")))for(const i of f.querySelectorAll("input"))if(!i.dataset.d)i.value=""})};

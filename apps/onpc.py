@@ -35,8 +35,8 @@ def shortcut(exe, args="--open", name=NAME):
     """A Start-menu shortcut that opens the page (starting the companion first if it is not already running)."""
     link = os.path.join(_programs(), name + ".lnk")
     ps = ("$w=New-Object -ComObject WScript.Shell;$s=$w.CreateShortcut($env:GL_LINK);$s.TargetPath=$env:GL_EXE;"
-          "$s.Arguments=$env:GL_ARGS;$s.WorkingDirectory=Split-Path $env:GL_EXE;$s.IconLocation=$env:GL_EXE;$s.Save()")
-    env = dict(os.environ, GL_LINK=link, GL_EXE=exe, GL_ARGS=args)
+          "$s.Arguments=$env:GL_ARGS;$s.WorkingDirectory=$env:GL_HOME;$s.IconLocation=$env:GL_EXE;$s.Save()")
+    env = dict(os.environ, GL_LINK=link, GL_EXE=exe, GL_ARGS=args, GL_HOME=data_dir())       # never inside app/: Windows does not move a folder that a program works in
     try: subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", ps], env=env, check=True, capture_output=True, timeout=30, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except Exception: pass
     return link
@@ -58,17 +58,32 @@ def _stop_running():
         try: s.connect(("127.0.0.1", port)); s.close(); time.sleep(0.3)
         except OSError: s.close(); time.sleep(1.5); return            # its window closes with it
 
-def install(src_exe):
+def _move(a, b, wait=20):
+    """os.replace, but patient: the old program, its window or a virus scanner may hold a file for some seconds more."""
+    import time
+    end = time.monotonic() + wait
+    while True:
+        try: return os.replace(a, b)
+        except PermissionError:
+            if time.monotonic() > end: raise
+            time.sleep(0.3)
+
+def install(src_exe, wait=20):
     """Copy the companion into the user's own folder and make it start with Windows. Returns the installed exe."""
     folder = os.path.dirname(os.path.abspath(src_exe)); dst = os.path.join(data_dir(), "app")
     here = os.path.normcase(os.path.abspath(folder)) == os.path.normcase(os.path.abspath(dst))
     if not here:
+        os.chdir(data_dir())                                         # an update is started by the old program and may still stand in its folder
         _stop_running()                                              # a copy already running must let go first
         tmp, old = dst + ".new", dst + ".old"
         shutil.rmtree(tmp, ignore_errors=True); shutil.copytree(folder, tmp)
         shutil.rmtree(old, ignore_errors=True)
-        if os.path.exists(dst): os.replace(dst, old)                 # move the old copy aside whole, never delete it piece by piece
-        os.replace(tmp, dst)                                         # then drop the new one in; a half-replaced folder is impossible
+        if os.path.exists(dst): _move(dst, old, wait)                 # move the old copy aside whole, never delete it piece by piece
+        try: _move(tmp, dst, wait)
+        except OSError:
+            if os.path.exists(old) and not os.path.exists(dst): os.replace(old, dst)     # the old one works: put it back
+            raise
+        # a half-replaced folder is impossible: the new one goes in whole
         shutil.rmtree(old, ignore_errors=True)                      # tidy up; if the old exe is still running, its folder lingers harmlessly
     exe = os.path.join(dst, os.path.basename(src_exe))
     set_autostart(True, exe); shortcut(exe)

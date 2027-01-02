@@ -1201,6 +1201,10 @@ es Hay una nueva versión del programa de PC lista para instalar.
 fr Mettez votre Spectre à la dernière version. Le programme PC s'en charge.
 de Bring deinen Geist auf die neueste Version. Das PC-Programm erledigt das.
 es Actualiza tu Espectro a la última versión. El programa de PC lo hace por ti.
+= Read everything on GitHub
+fr Tout lire sur GitHub
+de Alles auf GitHub lesen
+es Leer todo en GitHub
 = Update Ghostlight
 fr Mettre Ghostlight à jour
 de Ghostlight aktualisieren

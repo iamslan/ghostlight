@@ -8,7 +8,7 @@ replaces itself, and the Ghost is updated by the installer, which holds the matc
 Nothing private leaves the PC: a plain GET to GitHub's public API, a generic User-Agent, no name or address.
 While the repository is still private the API answers "not found", which here simply means "no update".
 """
-import hashlib, json, os, urllib.request
+import hashlib, json, os, re, urllib.request
 
 REPO = os.environ.get("GHOST_REPO", "iamslan/ghostlight")
 API = "https://api.github.com/repos/%s/releases/latest" % REPO
@@ -35,6 +35,24 @@ def newer(a, b):
     n = max(len(pa), len(pb))                                   # pad to the same width so 0.20 is not read as older than 0.20.0
     return pa + (0,) * (n - len(pa)) > pb + (0,) * (n - len(pb))
 
+def brief(notes, version, most=5):
+    """The release page in a few plain lines for the card: only what is new in this version, without markdown or addresses."""
+    lines, on, found = [], False, False
+    for l in (notes or "").splitlines():
+        head = re.match(r"\s*#+\s*(.*)", l)
+        if head: on = bool(re.search(r"(?<![\d.])%s(?![\d.])" % re.escape(version), head[1])); found |= on
+        elif on: lines.append(l)
+    if not found:                                                # no heading names the version: the lines before the first heading
+        for l in (notes or "").splitlines():
+            if l.lstrip().startswith("#"): break
+            lines.append(l)
+    plain = []
+    for l in lines:
+        l = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", re.sub(r"^\s*(?:[-*+]|\d+\.)\s+", "", l))
+        l = re.sub(r"\s+", " ", re.sub(r"https?://\S+|\*\*|`", "", l)).strip()
+        if l: plain.append(l if len(l) <= 240 else l[:239].rsplit(" ", 1)[0] + "…")
+    return "\n".join(plain[:most])
+
 def latest(get_json=_get_json, timeout=6):
     """The newest release as {version, notes, page, zip:{name,url,size}, sha} or None when there is none.
 
@@ -54,7 +72,7 @@ def latest(get_json=_get_json, timeout=6):
             man = get_json(assets["manifest.json"]["browser_download_url"], timeout)
             sha, fw = man.get("sha256", {}) or {}, man.get("fw_version", "") or ""
         except Exception: sha, fw = {}, ""
-    return {"version": version, "notes": (rel.get("body") or "")[:4000], "page": rel.get("html_url") or "",
+    return {"version": version, "notes": brief(rel.get("body"), version), "page": rel.get("html_url") or "",
             "zip": zip_a and {"name": zip_a.get("name"), "url": zip_a.get("browser_download_url"), "size": zip_a.get("size")},
             "sha": sha, "fw": fw}
 

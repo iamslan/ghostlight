@@ -61,11 +61,25 @@ def run(open_page):
     try: s.serve_forever()
     except KeyboardInterrupt: pass
 
+SORRY = {"en": "Windows still uses the old files, so Ghostlight was not updated. Restart the PC and try again.",
+         "fr": "Windows utilise encore les anciens fichiers : Ghostlight n'a pas été mis à jour. Redémarrez le PC et réessayez.",
+         "de": "Windows benutzt noch die alten Dateien, deshalb wurde Ghostlight nicht aktualisiert. Starte den PC neu und versuche es noch einmal.",
+         "es": "Windows sigue usando los archivos antiguos, así que Ghostlight no se ha actualizado. Reinicia el PC e inténtalo de nuevo."}
+def sorry():
+    import ctypes
+    try: lang = json.load(open(os.path.join(onpc.data_dir(), "config.json"), encoding="utf-8")).get("lang")
+    except (OSError, ValueError): lang = "en"
+    ctypes.windll.user32.MessageBoxW(None, SORRY.get(lang, SORRY["en"]), "Ghostlight", 0x30 | 0x10000)
+
 def main():
+    if FROZEN: os.chdir(onpc.data_dir())                      # not in our own folder, which an update has to move
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "--install":
-        exe = onpc.install(sys.executable)
-        subprocess.Popen([exe, "--open"], close_fds=True)
+        try: exe = onpc.install(sys.executable)
+        except OSError as e:                                  # say it in plain words, and go on with the version that is there
+            print("The update could not replace the old files: %s" % e); exe = os.path.join(onpc.data_dir(), "app", os.path.basename(sys.executable))
+            sorry(); exe = exe if os.path.exists(exe) else None
+        if exe: subprocess.Popen([exe, "--open"], cwd=onpc.data_dir(), close_fds=True)
         return
     if arg == "--uninstall": onpc.uninstall(sys.executable); return
     run(open_page=arg == "--open")

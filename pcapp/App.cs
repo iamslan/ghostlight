@@ -21,6 +21,7 @@ public class App : Window {
     [STAThread] public static int Main(string[] a) {
         if (a.Length == 3 && a[0] == "--helper") return Helper.Run(int.Parse(a[1]), a[2]);
         if (a.Length == 1 && a[0] == "--restore") { try { Helper.Off(); } catch (Exception) { return 1; } return 0; }
+        if (a.Contains("--update-app") || a.Contains("--update-ghost")) Environment.CurrentDirectory = Path.GetTempPath();       // started by the old program, in the folder that the update has to move
         Lang.Load(Encoding.UTF8.GetString(Asset("texts.txt"))); Lang.Now = Lang.Usual(); bool first; using (new Mutex(true, "Local\\GhostlightApp" + string.Concat(a).Replace("\\", ""), out first)) {
             if (!first) { MessageBox.Show(Lang.T("Ghostlight is already open."), "Ghostlight"); return 0; }
             var app = new Application(); var w = new App(a.Contains("--demo"), a.Length >= 3 && a[1] == "--shots" ? a[2] : null, a.Length == 5 ? a[3] : null, a.Length == 5 ? a[4] : null, a.Contains("--update-app") ? "app" : a.Contains("--update-ghost") ? "ghost" : null);

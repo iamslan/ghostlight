@@ -408,7 +408,7 @@ class Ghostlight:
                 paths = updates.stage(self._latest, onpc.data_dir())
                 if not paths["updater"]: raise ValueError("This release has no Windows installer.")
                 flag = "--update-app" if which == "app" else "--update-ghost"
-                __import__("subprocess").Popen([paths["updater"], flag], close_fds=True)
+                __import__("subprocess").Popen([paths["updater"], flag], cwd=onpc.data_dir(), close_fds=True)
                 if which == "app":                                   # the installer will replace this program's folder: step aside so its files are free
                     threading.Thread(target=lambda: (time.sleep(1.2), os._exit(0)), daemon=True).start()
                 return {"started": True}

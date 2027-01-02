@@ -39,6 +39,24 @@ t("latest finds the zip", info["zip"]["url"] == "https://x/zip")
 t("latest reads the sha from the manifest", info["sha"]["Ghostlight-0.20.0-windows.zip"] == SHA)
 t("latest reads the firmware version", info["fw"] == "0.20.0")
 
+# --- the notes on the card: this version only, in plain words
+LONG = """**All about it.**
+
+### New in 0.20.1
+- **Stuck?** See the [questions](https://github.com/iamslan/ghostlight/blob/main/docs/faq.md#a-very-long-address-without-any-space).
+* `Faster`, see https://example.com/more
+
+### New in 0.20.0
+- Old news.
+## Install
+Get the zip."""
+b = updates.brief(LONG, "0.20.1")
+t("notes: only this version", b == "Stuck? See the questions.\nFaster, see")
+t("notes: no markdown, no address", not any(x in b for x in ("**", "](", "http", "#", "`")))
+t("notes: 0.20.1 is not 0.20.10", updates.brief(LONG.replace("0.20.1", "0.20.10"), "0.20.1") == "All about it.")
+t("notes: never long", len(updates.brief("# 1.0\n" + "- word %s\n" % ("word " * 200) * 40, "1.0")) < 1300)
+t("notes: none", updates.brief(None, "1.0") == "" == updates.brief("", "1.0"))
+
 # a draft, or trouble, means no update
 t("a draft release is ignored", updates.latest(get_json=lambda u, timeout=6: dict(REL, draft=True)) is None)
 def boom(url, timeout=6): raise OSError("offline")

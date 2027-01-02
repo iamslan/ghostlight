@@ -101,4 +101,18 @@ exe2 = onpc.install(os.path.join(src, "GhostlightCompanion.exe"))
 ok("re-install replaces cleanly", exe2 == exe and open(os.path.join(app_dir, "page.html")).read() == "v2")
 ok("no half-finished folders left", not os.path.exists(app_dir + ".new") and not os.path.exists(app_dir + ".old"))
 
+# the update is started by the old program, which may have been standing in the very folder that must move
+os.chdir(app_dir); open(os.path.join(src, "page.html"), "w").write("v3")
+onpc.install(os.path.join(src, "GhostlightCompanion.exe"), wait=1)
+ok("an update started inside the old folder works", open(os.path.join(app_dir, "page.html")).read() == "v3")
+import subprocess
+if os.name == "nt":
+    hold = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(1.5)"], cwd=app_dir); time.sleep(.4)
+    open(os.path.join(src, "page.html"), "w").write("v4"); onpc.install(os.path.join(src, "GhostlightCompanion.exe"), wait=15)
+    ok("it waits for a program that is still closing", open(os.path.join(app_dir, "page.html")).read() == "v4")
+    hold = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"], cwd=app_dir); time.sleep(.4); bad = None
+    try: onpc.install(os.path.join(src, "GhostlightCompanion.exe"), wait=.5)
+    except PermissionError as e: bad = e
+    hold.kill(); hold.wait(); ok("a folder that stays busy leaves the old version whole", bad and os.path.isfile(exe))
+
 print("ALL %d PASS" % n)
