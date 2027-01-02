@@ -1,4 +1,7 @@
 ### New in 0.23.2
+- Say "Equip my strongest gear". Your Ghost compares what you carry with your vault and your other Guardians, and puts on the best. Add "but keep my exotic" if you like. Nothing is ever dismantled.
+- Ask "Where is my Thorn?" It tells you who has it, and brings it if you say yes.
+- When you stop playing, it sums up your session: games, wins, finished steps, and what comes next. Ask for it any time with "How was my session?"
 - The Destiny 2 page shows your next step at once, instead of an empty box while it asks Bungie.
 
 ### New in 0.23.1

@@ -921,10 +921,10 @@ es Parar el sonido
 fr Suivre ma partie de Destiny 2
 de Mein Destiny-2-Spiel verfolgen
 es Seguir mi partida de Destiny 2
-= Says where you arrive, how it went, and what waits for you in orbit.
-fr Annonce où vous arrivez, votre bilan et ce qui vous attend en orbite.
-de Sagt, wo du ankommst, wie es lief und was im Orbit auf dich wartet.
-es Dice adónde llegas, cómo te fue y qué te espera en órbita.
+= Says where you arrive, how it went, and what waits for you in orbit. Sums up your session when you stop.
+fr Annonce où vous arrivez, votre bilan et ce qui vous attend en orbite. Résume votre session quand vous arrêtez.
+de Sagt, wo du ankommst, wie es lief und was im Orbit auf dich wartet. Fasst deine Sitzung zusammen, wenn du aufhörst.
+es Dice adónde llegas, cómo te fue y qué te espera en órbita. Resume tu sesión cuando lo dejas.
 = Lights fit the activity
 fr Lumières selon l'activité
 de Lichter passen zur Aktivität
@@ -1433,6 +1433,18 @@ es ¿Cuál es mi poder?
 fr Quand a lieu la réinitialisation ?
 de Wann ist der Wochen-Reset?
 es ¿Cuándo es el reinicio semanal?
+= Equip my strongest gear
+fr Équipe ce que j'ai de plus puissant
+de Leg meine stärkste Ausrüstung an
+es Equipa lo más potente que tengo
+= Where is my Gjallarhorn?
+fr Où est mon Gjallarhorn ?
+de Wo ist mein Gjallarhorn?
+es ¿Dónde está mi Gjallarhorn?
+= How was my session?
+fr Comment était ma session ?
+de Wie war meine Sitzung?
+es ¿Cómo fue mi sesión?
 = Who is online?
 fr Qui est en ligne ?
 de Wer ist online?

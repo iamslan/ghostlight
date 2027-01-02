@@ -16,6 +16,8 @@ from tongue import spoken_list
 from gamesound import SoundLights
 from guide import CHANGED, Guide
 from ghostclient import Ghost
+from evening import Evening
+from gear import Gear
 from thinker import Thinker
 from twitch import Twitch
 import journal, tongue, updates
@@ -43,7 +45,7 @@ class Ghostlight:
         journal.knows(config); self.why = ""
         self.c, self.connect, self.ghost, self.sounds, self.lock, self.stop, self.exe = config, connect, None, {}, threading.Lock(), False, exe
         self.voice, self.said = voice or Voice(config["style"], config["voices"], config["gender"], config["people"]), ""; tongue.usual["lang"] = config["lang"] if config["lang"] in LANGS else "en"; self.destiny = Destiny(config["bungie_key"], config["bungie_name"])
-        self.account = Account(config, config.save); self.destiny.api.token = self.account.token; self.companion = Companion(self.destiny.api, self.account); self.guide = Guide(self.companion); self.desk = Desk(config, config.save); self.chatter = Chatter(config, notes=self.companion.notes); self.claude = claudelink.ClaudeLink(); self.assistant = Assistant(config); self.thinker = Thinker(config)
+        self.account = Account(config, config.save); self.destiny.api.token = self.account.token; self.companion = Companion(self.destiny.api, self.account); self.guide = Guide(self.companion); self.gear = Gear(self.companion); self.evening = Evening(self.companion, self.guide); self.desk = Desk(config, config.save); self.chatter = Chatter(config, notes=self.companion.notes); self.claude = claudelink.ClaudeLink(); self.assistant = Assistant(config); self.thinker = Thinker(config)
         self.sound = SoundLights(lambda: self.ghost, lambda: self.wish is None and self.painted is None); self.wish = self.painted = self.base = None; self.twitch = None; self.problem = ""; self.queue, self.more = [], threading.Condition(); self.speaker = None
         self.now = lambda: datetime.now().astimezone(); self._looked = (-1e9, []); self.fetch = {"part": None, "problem": ""}; self.fetch_ear = {"part": None, "problem": ""}; self.key_taken = False; self.mics = []; self.live = threading.Condition(); self._next = self._voice = None; self._turn = 0; self._gen = 0        # bumps whenever the address is set by hand
         self._seen = 0.0; self._last = {"version": None, "lights": {}, "player": {}}   # hold "connected" over a brief drop on a weak link
@@ -156,14 +158,17 @@ class Ghostlight:
             if self.c["follow_game"] or self.c["guide"]:
                 try:
                     now = datetime.now(timezone.utc); lines = self.companion.look(now)
-                    if not self.c["follow_game"]: lines = []
+                    if not self.c["follow_game"]: lines = []; self.evening.reset()
                     for line in lines + (self.guide.watch(now) if self.c["guide"] else []): self.tell(line)
+                    if self.c["follow_game"]:
+                        for line in self.evening.tick(now):
+                            if not self.quiet_now(now): self.tell(line)
                     self.problem = ""
                 except NoKey: self.problem = "Following your game needs a Bungie key."
                 except LookupError as e: self.problem = str(e) if " " in str(e) else "Bungie's answer made no sense."; wait = pause * 4
                 except (OSError, ValueError, TypeError, AttributeError) as e: self.problem = str(e) + "." if str(e).startswith("Bungie") else "Bungie does not answer."; wait = pause * 4
                 except Exception: self.problem = "Bungie does not answer."; wait = pause * 4      # a cut-off reply or the like must not kill this thread
-            elif self.companion.where or self.companion.show: self.companion.reset(); self.guide.reset()
+            elif self.companion.where or self.companion.show: self.companion.reset(); self.guide.reset(); self.evening.reset()
             time.sleep(wait)
     def lights_wanted(self, now):
         left = self.desk.left(now)
@@ -228,7 +233,7 @@ class Ghostlight:
         if order: ai = None                                         # an order for the house is no question: it never leaves
         m = LEGEND.search(q); legend = m and not OURS.match(m["x"])
         if not order and self.destiny.api.key:                       # the way through the game: before the AI, which does not know how far this player is
-            try: a = self.guide.answer(q)
+            try: a = self.guide.answer(q) or self.gear.answer(q, asked) or self.evening.answer(q)
             except LookupError as e: a = T(str(e) if " " in str(e) else "Bungie's answer made no sense to me.")
             except (OSError, ValueError, TypeError) as e: a = T(str(e) + "." if str(e).startswith("Bungie") else "I can't reach Bungie right now.")
             if a: return a

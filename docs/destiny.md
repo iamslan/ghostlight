@@ -39,6 +39,9 @@ It prints a link for this PC and one for your phone.
 | How did my last game go? What weapons do I carry? How is my clan? | the same |
 | How full is my vault? How much glimmer do I have? What is at my postmaster? Any weekly rewards waiting? | also signing in with Bungie |
 | Who is online? Who is in my fireteam? Put on my raid loadout. | also signing in with Bungie |
+| Equip my strongest gear. My strongest weapons. My strongest gear, but keep my exotic. | also signing in with Bungie |
+| Where is my Thorn? Bring me my Thorn. | also signing in with Bungie |
+| How was my session? | a Bungie API key and your Bungie name |
 | Focus for 25 minutes. Remind me in ten minutes to check the oven. | nothing |
 | Anything else | [an AI](#answers-from-an-ai), with your own key or through Home Assistant |
 

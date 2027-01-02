@@ -4,7 +4,7 @@ The weekly and daily resets and Xûr's visits follow a fixed clock, so they need
 With a Bungie API key (free, from bungie.net/en/Application) it also answers about Xûr's wares, the raids and events of
 the week, your Guardian, rank, triumphs, clan and career, and it tells the legend of any weapon or armour that has one.  python destiny.py "when is the reset?"
 """
-import difflib, http.client, json, random, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import difflib, gzip, http.client, json, random, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 from tongue import T, fold, now_in, plural, spoken_list, use
 UTC = timezone.utc
@@ -45,7 +45,10 @@ class Bungie:
     def __init__(self, key="", player="", fetch=None): self.token = lambda: None; self.key, self.player, self.kept, self.names, self.fetch, self.lock = key, player, {}, {}, fetch or self._fetch, threading.Lock(); self.tales, self.load = {}, self._load
     def _load(self, path):
         """One of the big tables of the game, a plain file on bungie.net."""
-        try: return json.loads(urllib.request.urlopen(urllib.request.Request("https://www.bungie.net" + path, headers={"User-Agent": "Ghostlight"}), timeout=30).read(60_000_000))
+        try:
+            with urllib.request.urlopen(urllib.request.Request("https://www.bungie.net" + path, headers={"User-Agent": "Ghostlight", "Accept-Encoding": "gzip"}), timeout=30) as r:
+                with (gzip.GzipFile(fileobj=r) if r.headers.get("Content-Encoding") == "gzip" else r) as f: return json.loads(f.read(200_000_000))
+        except (EOFError, gzip.BadGzipFile) as e: raise OSError("Bungie's answer was cut off") from e
         except http.client.HTTPException as e: raise OSError("Bungie's answer was cut off") from e
     def _fetch(self, path, body):
         r = urllib.request.Request(API + path, None if body is None else json.dumps(body).encode(), {"X-API-Key": self.key, "Content-Type": "application/json", "User-Agent": "Ghostlight"}); t = self.token()
@@ -61,7 +64,7 @@ class Bungie:
         with self.lock:
             if not fresh and k in self.kept and self.kept[k][0] > time.monotonic(): return self.kept[k][1]
         d = self.fetch(path, body)
-        if d.get("ErrorCode") != 1: raise OSError({5: "Bungie is doing maintenance", 2101: "Bungie does not accept the key", 2102: "Bungie does not accept the key"}.get(d.get("ErrorCode"), "Bungie said: %s" % d.get("Message", "nothing useful")))
+        if d.get("ErrorCode") != 1: raise OSError({5: "Bungie is doing maintenance", 2101: "Bungie does not accept the key", 2102: "Bungie does not accept the key", 1642: "Bungie found no room for it"}.get(d.get("ErrorCode"), "Bungie said: %s" % d.get("Message", "nothing useful")))
         if not fresh:
             with self.lock: self.kept[k] = (time.monotonic() + 600, d["Response"])
         return d["Response"]

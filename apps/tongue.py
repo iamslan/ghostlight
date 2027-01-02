@@ -14,6 +14,28 @@ def use(lang):
 
 # English | French | German | Spanish
 LINES = """
+You now wear {0}.|Vous portez maintenant {0}.|Du trägst jetzt {0}.|Ahora llevas {0}.
+Your average goes from {0} to {1} power.|Votre moyenne passe de {0} à {1} de puissance.|Dein Durchschnitt steigt von {0} auf {1} Power.|Tu media pasa de {0} a {1} de poder.
+I could not change the rest.|Je n'ai pas pu changer le reste.|Den Rest konnte ich nicht wechseln.|No pude cambiar el resto.
+You already wear the strongest you have.|Vous portez déjà ce que vous avez de plus puissant.|Du trägst schon das Stärkste, was du hast.|Ya llevas lo más potente que tienes.
+You don't have {0}.|Vous n'avez pas {0}.|Du hast {0} nicht.|No tienes {0}.
+You have {0} of them.|Vous en avez {0}.|Du hast {0} davon.|Tienes {0}.
+You are wearing {0} right now.|Vous portez {0} en ce moment.|Du trägst {0} gerade.|Ahora mismo llevas {0}.
+You have {0} with you.|Vous avez {0} sur vous.|Du hast {0} dabei.|Llevas {0} contigo.
+{0} is at the postmaster of your {1}.|{0} est chez le commis des postes de votre {1}.|{0} liegt bei der Poststelle deines {1}.|{0} está en la administración de correos de tu {1}.
+Your {1} is wearing {0}. I can't take it from there.|Votre {1} porte {0}. Je ne peux pas l'y prendre.|Dein {1} trägt {0}. Von dort kann ich es nicht holen.|Tu {1} lleva {0}. No puedo cogerlo de ahí.
+{0} cannot be moved.|{0} ne peut pas être déplacé.|{0} lässt sich nicht bewegen.|{0} no se puede mover.
+{0} is in your vault, at {1} power.|{0} est dans votre coffre, à {1} de puissance.|{0} liegt in deinem Tresor, mit {1} Power.|{0} está en tu depósito, con {1} de poder.
+Your {1} has {0}, at {2} power.|Votre {1} a {0}, à {2} de puissance.|Dein {1} hat {0}, mit {2} Power.|Tu {1} tiene {0}, con {2} de poder.
+Shall I bring it?|Je vous l'apporte ?|Soll ich es dir bringen?|¿Te lo traigo?
+I can't find it any more.|Je ne le trouve plus.|Ich finde es nicht mehr.|Ya no lo encuentro.
+{0} is with you now.|{0} est sur vous.|{0} ist jetzt bei dir.|{0} ya está contigo.
+Then it stays where it is.|Alors je n'y touche pas.|Dann bleibt es, wo es ist.|Entonces se queda donde está.
+Bungie found no room for it.|Bungie n'a pas trouvé de place.|Bungie hat keinen Platz dafür gefunden.|Bungie no encontró sitio.
+Your session lasted {0}.|Votre session a duré {0}.|Deine Sitzung dauerte {0}.|Tu sesión duró {0}.
+Activities: {0}.|Activités : {0}.|Aktivitäten: {0}.|Actividades: {0}.
+Crucible matches won: {0} of {1}.|Matchs de l'Épreuve gagnés : {0} sur {1}.|Gewonnene Schmelztiegel-Spiele: {0} von {1}.|Partidas del Crisol ganadas: {0} de {1}.
+Next time: {0}.|La prochaine fois : {0}.|Nächstes Mal: {0}.|La próxima vez: {0}.
 Your power starts at 10 again. That is normal: new gear drops at 300 or more, and the highest power is 550.|Votre puissance repart à 10. C'est normal : le nouvel équipement tombe à 300 ou plus, et le maximum est de 550.|Deine Power beginnt wieder bei 10. Das ist normal: Neue Ausrüstung kommt mit 300 oder mehr, und das Maximum ist 550.|Tu poder vuelve a empezar en 10. Es normal: el equipo nuevo sale con 300 o más, y el máximo es 550.
 In the Tower, the Monument of Triumph in the middle starts a quest that shows you around.|À la Tour, le Monument du Triomphe, au centre, lance une quête qui vous remet dans le bain.|Im Turm startet das Monument des Triumphs in der Mitte eine Quest, die dir alles zeigt.|En la Torre, el Monumento del Triunfo, en el centro, inicia una misión que te lo enseña todo.
 To find other players, use the Fireteam Finder on the roster screen.|Pour trouver d'autres joueurs, utilisez la recherche d'escouade, sur l'écran des amis.|Andere Spieler findest du mit der Einsatztrupp-Suche im Freunde-Bildschirm.|Para encontrar a otros jugadores, usa el buscador de escuadras en la pantalla de amigos.
@@ -271,19 +293,25 @@ HOME = {"fr": r"^(?:allume|eteins?|ouvre|ferme|reinitialise|redemarre|regle|bais
 LEGEND = {"fr": r"\b(?:(?P<sure>(?:histoire|legende|lore)) (?:de |d'|du |des |derriere )|parle[sz]?[- ]moi (?:de |d'|du |des )|que sais[- ]tu (?:de |d'|du |des ))(?P<x>.+)", "de": r"\b(?:(?P<sure>(?:geschichte|legende|lore)) (?:von |vom |der |des |uber |hinter )|(?:erzahl\w*|sag) mir (?:etwas |was )?(?:von |vom |uber )|was weis{1,2}t du uber )(?P<x>.+)",
           "es": r"\b(?:(?P<sure>(?:historia|leyenda|lore)) (?:de |del |detras de )|habla(?:me)? (?:de |del |sobre )|que sabes (?:de |del |sobre ))(?P<x>.+)"}
 OURS = {"fr": r"^(?:ta|ton|tes|toi|votre|vos|vous|ma|mon|mes|moi|un|une|ca)\b", "de": r"^(?:dein\w*|dir|dich|mein\w*|mir|mich|ein\w*|das$)\b", "es": r"^(?:tu|tus|ti|su|mi|mis|un|una|eso)\b"}
-NEW = {"fr": ((r"\b(?:que|quoi|qu'est-ce que) (?:dois|doit|devrais|puis)[- ]?(?:je|on) (?:faire|jouer)\b|\bon (?:fait|joue) (?:a )?quoi\b|\b(?:je suis|suis) (?:\w+ )?perdue?\b|\bpar ou (?:je )?commenc\w*|\bguide[- ]moi\b|\bprochaine etape\b|\bje fais quoi\b", "what should i do next"),
+# "where is my Thorn", "bring me my Thorn": here too the name stays as it was said, unless it is a word of another question
+FIND = {"fr": r"\b(?:ou (?:est|sont|se trouven?t?|ai[- ]je mis|j'ai mis)) (?:(?:mon|ma|mes|le|la|les) |l')(?P<x>.+)", "de": r"\bwo (?:ist|sind|liegt|liegen|hab\w* ich) (?:mein\w* |das |die |der )(?P<x>.+)", "es": r"\bdonde (?:esta|estan|tengo|deje|puse) (?:mis?|el|la|los|las) (?P<x>.+)"}
+BRING = {"fr": r"\b(?:apporte|ramene|donne|passe|envoie|transfere|sors)(?:[rz]|nt)?(?:[- ]moi)? (?:mon|ma|mes) (?P<x>.+)", "de": r"\b(?:bring|hol|gib|schick)\w*(?: mir)? mein\w* (?P<x>.+)", "es": r"\b(?:trae|dame|pasa|envia)\w*(?: me)? mis? (?P<x>.+)"}
+STRONG = {"fr": r"\b(?:equipe\w*|mets|mettre|enfile|porte\w*)\b.*\b(?:plus (?:puissant|fort)\w*|meilleure?s?|au mieux)\b", "de": r"\b(?:lege?|ruste?|ziehe?|trage?|nimm|anlegen|ausrusten)\b.*\b(?:starkst\w*|best\w*)\b|\b(?:starkst\w*|best\w*)\b.*\b(?:anlegen|ausrusten|anziehen)\b", "es": r"\b(?:equipa\w*|pon\w*|lleva\w*)\b.*\b(?:mas (?:potente|poderos|fuerte)\w*|mejor\w*)\b"}
+GUNS, ARMOR = r"\b(?:armes?|waffen?|armas?)\b", r"\b(?:armures?|rustung\w*|armaduras?)\b"
+KEEP = r"\b(?:gard\w*|behalt\w*|manten\w*|conserva\w*|guarda\w*)\b.*\bexoti\w*|\bexoti\w*\b.*\b(?:behalten|garder|mantener)\b"
+NEW = {"fr": ((r"\b(?:ma|notre|la) (?:soiree|session)\b(?! raid)|\bbilan\b", "how was my session"), (r"\b(?:que|quoi|qu'est-ce que) (?:dois|doit|devrais|puis)[- ]?(?:je|on) (?:faire|jouer)\b|\bon (?:fait|joue) (?:a )?quoi\b|\b(?:je suis|suis) (?:\w+ )?perdue?\b|\bpar ou (?:je )?commenc\w*|\bguide[- ]moi\b|\bprochaine etape\b|\bje fais quoi\b", "what should i do next"),
               (r"\bqu'?est[- ]ce qui a change\b|\bqu'?a change\b|\bquoi de neuf\b", "what changed"), (r"\b(?:mon|de|quel) rang\b|\brang de gardien\b", "what is my guardian rank"), (r"\btriomphes?\b", "what is my triumph score"), (r"\bclan\b", "how is my clan"), (r"\bcombien\b.*\b(?:raids?|donjons?)\b", "how many raids have i finished"),
               (r"\b(?:ma|notre|la) derniere? (?:partie|activite|mission)\b|\bdernier (?:match|raid|assaut)\b", "how did my last game go"), (r"\b(?:epreuve|pvp)\b(?!s)(?!.*osiris)", "my crucible record"), (r"\bcarriere\b|\bstat(?:istique)?s\b|\bcombien\b.*\b(?:ennemis|tue\w*|mort\w*|eliminations)\b|\barme (?:preferee|favorite)\b", "what are my career stats"),
               (r"\bosiris\b", "is trials of osiris on"), (r"\bbanniere de fer\b|\biron banner\b", "is iron banner on"), (r"\b(?:quels?|defis?)\b.*\b(?:raids?|donjons?)\b|\b(?:raids?|defis?)\b.*\bsemaine\b", "which raids have a challenge this week"), (r"\bsaison\b|\bextension\b", "what season is it"),
               (r"\bcommis\b|\bobjets perdus\b", "what is at my postmaster"), (r"\brecompenses?\b", "any weekly rewards waiting for me"), (r"\bcoffre\b(?!.*\bverre\b)", "how full is my vault"), (r"\blumens?\b|\bpoussieres? brillantes?\b", "how much glimmer do i have"), (r"\bescouade\b", "who is in my fireteam"),
               (r"\b(?:quelles?|mes)\b.*\barmes\b", "what weapons do i carry")),
-       "de": ((r"\bwas (?:soll(?:en|te)?|muss|machen|spielen) (?:ich|wir)\b.*|\bwo (?:fange|soll|beginne) ich\b.*|\bich bin (?:\w+ )?verloren\b|\bfuhr(?:e)? mich\b|\bnachster? schritt\b", "what should i do next"),
+       "de": ((r"\bmein\w* (?:abend|sitzung|session)\b|\bbilanz\b", "how was my session"), (r"\bwas (?:soll(?:en|te)?|muss|machen|spielen) (?:ich|wir)\b.*|\bwo (?:fange|soll|beginne) ich\b.*|\bich bin (?:\w+ )?verloren\b|\bfuhr(?:e)? mich\b|\bnachster? schritt\b", "what should i do next"),
               (r"\bwas (?:hat sich geandert|ist neu|ist anders)\b", "what changed"), (r"\b(?:huter-?rang|mein rang|welchen rang)\b", "what is my guardian rank"), (r"\btriumph\w*\b", "what is my triumph score"), (r"\bclan\b", "how is my clan"), (r"\bwie ?viele\b.*\b(?:raids?|dungeons?)\b", "how many raids have i finished"),
               (r"\bletzte[ns]? (?:spiel|runde|match|aktivitat|mission|raid|strike)\b", "how did my last game go"), (r"\b(?:schmelztiegel\w*|pvp)\b", "my crucible record"), (r"\blaufbahn\b|\bkarriere\b|\bstatistik\w*\b|\bwie ?(?:viele|oft)\b.*\b(?:feinde|gegner|kills|gestorben)\b|\blieblingswaffe\b", "what are my career stats"),
               (r"\bosiris\b|\btrials\b", "is trials of osiris on"), (r"\beisenbanner\b|\biron banner\b", "is iron banner on"), (r"\b(?:welche\w*|herausforderung\w*)\b.*\b(?:raids?|dungeons?)\b|\braids?\b.*\bwoche\b", "which raids have a challenge this week"), (r"\bsaison\b|\bseason\b|\berweiterung\b", "what season is it"),
               (r"\bpoststelle\b|\bpostmeister\w*\b", "what is at my postmaster"), (r"\b(?:wochen)?belohnung\w*\b", "any weekly rewards waiting for me"), (r"\btresor\b", "how full is my vault"), (r"\bglimmer\b|\bglanzstaub\b", "how much glimmer do i have"), (r"\beinsatztrupp\b", "who is in my fireteam"),
               (r"\b(?:welche|meine)\b.*\bwaffen\b", "what weapons do i carry")),
-       "es": ((r"\bque (?:debo|deberia|tengo que|hago|hacemos|jugamos)\b|\bpor donde empiezo\b|\bestoy (?:\w+ )?perdid[oa]\b|\bguiame\b|\bproximo paso\b", "what should i do next"),
+       "es": ((r"\b(?:mi|nuestra) (?:noche|sesion|tarde)\b|\bresumen\b", "how was my session"), (r"\bque (?:debo|deberia|tengo que|hago|hacemos|jugamos)\b|\bpor donde empiezo\b|\bestoy (?:\w+ )?perdid[oa]\b|\bguiame\b|\bproximo paso\b", "what should i do next"),
               (r"\bque (?:ha cambiado|cambio|hay de nuevo)\b", "what changed"), (r"\b(?:mi|de|que) rango\b|\brango de guardian\b", "what is my guardian rank"), (r"\btriunfos?\b", "what is my triumph score"), (r"\bclan\b", "how is my clan"), (r"\bcuant[oa]s\b.*\b(?:raids?|incursion\w*|mazmorras?)\b", "how many raids have i finished"),
               (r"\bultim[oa] (?:partida|actividad|mision|incursion|raid|asalto)\b", "how did my last game go"), (r"\b(?:crisol|pvp)\b", "my crucible record"), (r"\bcarrera\b|\bestadisticas\b|\bcuant[oa]s\b.*\b(?:enemigos|bajas|veces|muert\w*)\b|\barma (?:preferida|favorita)\b", "what are my career stats"),
               (r"\bosiris\b", "is trials of osiris on"), (r"\bestandarte de hierro\b|\biron banner\b", "is iron banner on"), (r"\b(?:que|cuales|desafios?)\b.*\b(?:raids?|incursion\w*|mazmorras?)\b|\bincursion\w*\b.*\bsemana\b", "which raids have a challenge this week"), (r"\btemporada\b|\bexpansion\b", "what season is it"),
@@ -321,6 +349,10 @@ def understand(lang, text):
     if re.search(HOME[lang], q): return text
     m = re.search(LEGEND[lang], f); x = m and text[m.start("x"):].strip(" ?!.,¿¡«»\"")
     if x and not re.search(OURS[lang], fold(x)): return ("lore of " if m["sure"] else "tell me about ") + x
+    if re.search(STRONG[lang], q) and not re.search(r"\bloadouts?\b", q): return "equip my strongest " + ("weapons" if re.search(GUNS, q) and not re.search(ARMOR, q) else "armor" if re.search(ARMOR, q) and not re.search(GUNS, q) else "gear") + (" but keep my exotic" if re.search(KEEP, q) else "")
+    for what, english in ((BRING, "bring me my "), (FIND, "where is my ")):
+        m = re.search(what[lang], f); x = m and text[m.start("x"):].strip(" ?!.,¿¡«»\"")
+        if x and not any(re.search(rule, fold(x)) for rule, _ in NEW[lang] + RULES[lang]): return english + x
     for rule, english in NEW[lang] + RULES[lang]:
         if re.search(rule, q):
             if english == "focus": m = re.search(SPAN[lang], q); return "focus for %d minutes" % _minutes(lang, m) if m else "focus"
