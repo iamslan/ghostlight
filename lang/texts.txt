@@ -1217,18 +1217,78 @@ es Leer todo en GitHub
 fr Votre Spectre est de retour. On le compte ?
 de Dein Geist ist zurück. Dürfen wir ihn zählen?
 es Tu Espectro ha vuelto. ¿Lo contamos?
-= We would like to know how many Ghosts work again. This adds one to a public number on GitHub. Nothing about you or your Ghost is sent.
-fr Nous aimerions savoir combien de Spectres remarchent. Cela ajoute un à un nombre public sur GitHub. Rien sur vous ni sur votre Spectre n'est envoyé.
-de Wir wüssten gern, wie viele Geister wieder laufen. Das erhöht eine öffentliche Zahl auf GitHub um eins. Nichts über dich oder deinen Geist wird gesendet.
-es Nos gustaría saber cuántos Espectros vuelven a funcionar. Esto suma uno a un número público en GitHub. No se envía nada sobre ti ni sobre tu Espectro.
-= May we count your Ghost? *Count my Ghost* adds one to a public number on GitHub. Nothing about you or your Ghost is sent.
-fr Pouvons-nous compter votre Spectre ? *Compter mon Spectre* ajoute un à un nombre public sur GitHub. Rien sur vous ni sur votre Spectre n'est envoyé.
-de Dürfen wir deinen Geist zählen? *Meinen Geist zählen* erhöht eine öffentliche Zahl auf GitHub um eins. Nichts über dich oder deinen Geist wird gesendet.
-es ¿Podemos contar tu Espectro? *Contar mi Espectro* suma uno a un número público en GitHub. No se envía nada sobre ti ni sobre tu Espectro.
-= Count my Ghost
-fr Compter mon Spectre
-de Meinen Geist zählen
-es Contar mi Espectro
+= We would like to know how many Ghosts came back to life. This adds one to a public number on GitHub. Nothing about you or your Ghost is sent.
+fr Nous aimerions savoir combien de Spectres ont repris vie. Cela ajoute un à un nombre public sur GitHub. Rien sur vous ni sur votre Spectre n'est envoyé.
+de Wir wüssten gern, wie viele Geister wieder zum Leben erwacht sind. Das erhöht eine öffentliche Zahl auf GitHub um eins. Nichts über dich oder deinen Geist wird gesendet.
+es Nos gustaría saber cuántos Espectros han vuelto a la vida. Esto suma uno a un número público en GitHub. No se envía nada sobre ti ni sobre tu Espectro.
+= Yes, count my Ghost
+fr Oui, comptez mon Spectre
+de Ja, zählt meinen Geist
+es Sí, contad mi Espectro
+= Your way back into the game
+fr Votre retour dans le jeu
+de Dein Weg zurück ins Spiel
+es Tu regreso al juego
+= What should I do next?
+fr Que dois-je faire maintenant ?
+de Was soll ich als Nächstes tun?
+es ¿Qué debo hacer ahora?
+= Guide me while I play
+fr Me guider pendant que je joue
+de Führe mich, während ich spiele
+es Guíame mientras juego
+= In orbit it tells you your next step, and when you have finished one.
+fr En orbite, il vous dit la prochaine étape, et quand vous en avez fini une.
+de Im Orbit sagt er dir den nächsten Schritt, und wenn du einen geschafft hast.
+es En órbita te dice el próximo paso y cuándo has terminado uno.
+= Away for a long time? What changed
+fr Longtemps absent ? Ce qui a changé
+de Lange weg gewesen? Was sich geändert hat
+es ¿Mucho tiempo fuera? Qué ha cambiado
+= Guardian Rank {0}, {1}. {2} of {3} steps to rank {4} are done.
+fr Rang de Gardien {0}, {1}. Étapes faites vers le rang {4} : {2} sur {3}.
+de Hüter-Rang {0}, {1}. {2} von {3} Schritten zu Rang {4} sind geschafft.
+es Rango de guardián {0}, {1}. Pasos hechos hacia el rango {4}: {2} de {3}.
+= Guardian Rank {0}, {1}.
+fr Rang de Gardien {0}, {1}.
+de Hüter-Rang {0}, {1}.
+es Rango de guardián {0}, {1}.
+= Connect
+fr Connecter
+de Verbinden
+es Conectar
+= Found your {0}, at {1} power.
+fr Trouvé : votre {0}, à {1} de puissance.
+de Gefunden: dein {0} mit {1} Power.
+es Encontrado: tu {0}, con {1} de poder.
+= Also your vault, loadouts and friends
+fr Aussi votre coffre, vos équipements et vos amis
+de Auch dein Tresor, deine Loadouts und Freunde
+es También tu depósito, tus equipamientos y tus amigos
+= Get a free key from Bungie
+fr Obtenez une clé gratuite chez Bungie
+de Hol dir einen kostenlosen Schlüssel bei Bungie
+es Consigue una clave gratuita en Bungie
+= Sign in, choose Create New App, give it any name, accept the terms and create it. Leave the rest as it is. Then copy the API Key.
+fr Connectez-vous, choisissez Create New App, donnez un nom au choix, acceptez les conditions et validez. Laissez le reste tel quel. Copiez ensuite l'API Key.
+de Melde dich an, wähle Create New App, gib irgendeinen Namen ein, stimme den Bedingungen zu und erstelle sie. Lass den Rest, wie er ist. Kopiere dann den API Key.
+es Inicia sesión, elige Create New App, ponle cualquier nombre, acepta las condiciones y créala. Deja el resto como está. Luego copia la API Key.
+= Enter your name and the key
+fr Saisissez votre nom et la clé
+de Gib deinen Namen und den Schlüssel ein
+es Escribe tu nombre y la clave
+= The name with its number, as in the game and on bungie.net. The key stays on this PC.
+fr Le nom avec son numéro, comme dans le jeu et sur bungie.net. La clé reste sur ce PC.
+de Der Name mit Nummer, wie im Spiel und auf bungie.net. Der Schlüssel bleibt auf diesem PC.
+es El nombre con su número, como en el juego y en bungie.net. La clave se queda en este PC.
+= Change your app at Bungie
+fr Modifiez votre app chez Bungie
+de Ändere deine App bei Bungie
+es Cambia tu aplicación en Bungie
+= Open the app you made there, and set:
+fr Ouvrez l'app que vous y avez créée, et réglez :
+de Öffne die App, die du dort erstellt hast, und stelle ein:
+es Abre la aplicación que creaste allí y ajusta:
 = No, thanks
 fr Non merci
 de Nein danke
@@ -1433,10 +1493,6 @@ es Te avisa media hora antes y cuando empieza.
 fr Votre Spectre reste malin sans que vous y pensiez.
 de So bleibt dein Geist schlau, ohne dass du daran denkst.
 es Tu Espectro sigue siendo listo sin que tengas que pensarlo.
-= Make a key at Bungie
-fr Créez une clé chez Bungie
-de Erstelle einen Schlüssel bei Bungie
-es Crea una clave en Bungie
 = More connections
 fr Autres connexions
 de Weitere Verbindungen
@@ -1513,10 +1569,6 @@ es Avisa del reinicio semanal y de la llegada de Xûr. En silencio de 22:00 a 8:
 fr Scopes : cochez les cases pour lire votre coffre et votre inventaire, déplacer ou équiper des objets, et lire vos données d'utilisateur.
 de Scopes: Setz die Häkchen zum Lesen von Tresor und Inventar, zum Bewegen oder Ausrüsten von Gegenständen und zum Lesen deiner Nutzerdaten.
 es Scopes: marca las casillas para leer tu depósito e inventario, mover o equipar objetos y leer tus datos de usuario.
-= Sign in there, choose Create New App and give it any name. Then set:
-fr Connectez-vous, choisissez Create New App et donnez-lui un nom au choix. Réglez ensuite :
-de Melde dich dort an, wähle Create New App und gib einen beliebigen Namen ein. Stell dann ein:
-es Inicia sesión allí, elige Create New App y ponle cualquier nombre. Luego ajusta:
 = Sign in with Bungie
 fr Se connecter avec Bungie
 de Bei Bungie anmelden
@@ -1577,10 +1629,6 @@ es Qué significan las luces
 fr Fonctionne tout de suite
 de Geht sofort
 es Funciona al instante
-= You do this once. It takes about 5 minutes and is free. Do it on the PC that runs Ghostlight.
-fr À faire une seule fois. Environ 5 minutes, gratuit. Faites-le sur le PC où tourne Ghostlight.
-de Das machst du einmal. Es dauert etwa 5 Minuten und ist kostenlos. Mach es auf dem PC, auf dem Ghostlight läuft.
-es Se hace una sola vez. Tarda unos 5 minutos y es gratis. Hazlo en el PC donde funciona Ghostlight.
 = You don't need these. Open one if you use it.
 fr Vous n'en avez pas besoin. Ouvrez celle que vous utilisez.
 de Die brauchst du nicht. Öffne eine, wenn du sie nutzt.
@@ -1593,10 +1641,6 @@ es Tu nombre de Bungie
 fr Votre compte Destiny 2 : connecté
 de Dein Destiny-2-Konto: verbunden
 es Tu cuenta de Destiny 2: conectada
-= Your Destiny 2 account: sign in to finish
-fr Votre compte Destiny 2 : connectez-vous pour terminer
-de Dein Destiny-2-Konto: zum Abschluss anmelden
-es Tu cuenta de Destiny 2: inicia sesión para terminar
 = Your Ghost did not confirm this. Try again.
 fr Votre Spectre n'a pas confirmé. Réessayez.
 de Dein Geist hat das nicht bestätigt. Versuch es noch einmal.

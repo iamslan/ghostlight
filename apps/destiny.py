@@ -51,7 +51,7 @@ class Bungie:
         r = urllib.request.Request(API + path, None if body is None else json.dumps(body).encode(), {"X-API-Key": self.key, "Content-Type": "application/json", "User-Agent": "Ghostlight"}); t = self.token()
         if t: r.add_header("Authorization", "Bearer " + t)
         try:
-            try: raw = urllib.request.urlopen(r, timeout=8).read(4_000_000)
+            try: raw = urllib.request.urlopen(r, timeout=8).read(25_000_000)
             except urllib.error.HTTPError as e: raw = e.read(100_000)
         except http.client.HTTPException as e: raise OSError("Bungie's answer was cut off") from e   # a dropped body is a network problem, not a crash
         return json.loads(raw)
@@ -71,9 +71,9 @@ class Bungie:
         return self.names[k]
     def xur_sells(self):
         sales = self.ask("/Destiny2/Vendors/?components=402")["sales"]["data"].get(str(XUR), {}).get("saleItems", {})
+        from guide import together
         out = []
-        for i in list(sales.values())[:40]:
-            d = self.define("InventoryItem", i["itemHash"])
+        for d in together(lambda i: self.define("InventoryItem", i["itemHash"]), list(sales.values())[:40]):        # one by one this took ten seconds
             if d.get("inventory", {}).get("tierType") == 6 and d.get("itemType") in (2, 3) and d["displayProperties"]["name"] not in out: out.append(d["displayProperties"]["name"])
         return out
     def nightfall(self):

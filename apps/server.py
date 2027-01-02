@@ -14,13 +14,14 @@ from desk import Desk
 from destiny import HOME, LEGEND, OURS, UNKNOWN, Destiny, NoKey
 from tongue import spoken_list
 from gamesound import SoundLights
+from guide import CHANGED, Guide
 from ghostclient import Ghost
 from thinker import Thinker
 from twitch import Twitch
 import journal, tongue, updates
 from tongue import LANGS, T
 from voice import STYLES, Voice, levels, listening, package
-SWITCHES = ("speak_up", "follow_game", "game_lights", "pc_sound", "twitch_chat", "claude_lights", "check_updates")
+SWITCHES = ("speak_up", "guide", "follow_game", "game_lights", "pc_sound", "twitch_chat", "claude_lights", "check_updates")
 SETUP = ("bungie_key", "bungie_name", "bungie_client", "bungie_secret", "ha_url", "ha_token", "ha_agent", "ai_key", "twitch")
 # questions for advice or an explanation: our keywords would only catch a word of them, so the AI goes first when there is one
 ADVICE = re.compile(r"\b(?:how (?:do|to|can|should|does)|should i|why|explain|recommend|best (?!ever)|better|comment (?:battre|faire|obtenir|avoir|fonctionne|marche|on|je|tuer|reussir|puis)|pourquoi|explique\w*|conseill\w*|meilleure?s?|wie (?:besiege|bekomme|kriege|kann|funktioniert|macht|schaffe)|warum|erklar\w*|empfiehl\w*|beste[nrs]?|como (?:consigo|puedo|se|funciona|derroto|hago|vencer)|por que|explica\w*|recomiend\w*|mejor(?:es)?)\b")
@@ -29,7 +30,7 @@ KEYS = re.compile(r"(?=.*\+.*\+)(?:Ctrl\+)?(?:Alt\+)?(?:Shift\+)?(?:[A-Z0-9]|Spa
 class Config(dict):
     def __init__(self, path):
         self.path = path; super().__init__(ghost="", port=8750, code="", bungie_key="", bungie_name="", style="ghost", gender="female", lang="en", voices={}, people={}, speak_up=False, chatter="some", claude_lights=True, check_updates=True, quiet=[22, 8],
-                         follow_game=False, game_lights=True, pc_sound=False, twitch="", twitch_chat=True, talk_key="Ctrl+Alt+G", always_listen=False, mic="", bungie_client="", bungie_secret="", bungie_pass={}, ha_url="", ha_token="", ha_agent="", ai_key="", reminders=[], raid_nights=[]); self.lock = threading.RLock()
+                         follow_game=False, guide=False, game_lights=True, pc_sound=False, twitch="", twitch_chat=True, talk_key="Ctrl+Alt+G", always_listen=False, mic="", bungie_client="", bungie_secret="", bungie_pass={}, ha_url="", ha_token="", ha_agent="", ai_key="", reminders=[], raid_nights=[]); self.lock = threading.RLock()
         if os.path.exists(path): self.update(json.load(open(path, encoding="utf-8"))); self.pop("serial", None); self.pop("light_sound", None)      # older versions could also use a cable, and send the sound uncompressed
         if not self["code"]: self["code"] = secrets.token_urlsafe(9)
     def save(self):
@@ -42,7 +43,7 @@ class Ghostlight:
         journal.knows(config); self.why = ""
         self.c, self.connect, self.ghost, self.sounds, self.lock, self.stop, self.exe = config, connect, None, {}, threading.Lock(), False, exe
         self.voice, self.said = voice or Voice(config["style"], config["voices"], config["gender"], config["people"]), ""; tongue.usual["lang"] = config["lang"] if config["lang"] in LANGS else "en"; self.destiny = Destiny(config["bungie_key"], config["bungie_name"])
-        self.account = Account(config, config.save); self.destiny.api.token = self.account.token; self.companion = Companion(self.destiny.api, self.account); self.desk = Desk(config, config.save); self.chatter = Chatter(config, notes=self.companion.notes); self.claude = claudelink.ClaudeLink(); self.assistant = Assistant(config); self.thinker = Thinker(config)
+        self.account = Account(config, config.save); self.destiny.api.token = self.account.token; self.companion = Companion(self.destiny.api, self.account); self.guide = Guide(self.companion); self.desk = Desk(config, config.save); self.chatter = Chatter(config, notes=self.companion.notes); self.claude = claudelink.ClaudeLink(); self.assistant = Assistant(config); self.thinker = Thinker(config)
         self.sound = SoundLights(lambda: self.ghost, lambda: self.wish is None and self.painted is None); self.wish = self.painted = self.base = None; self.twitch = None; self.problem = ""; self.queue, self.more = [], threading.Condition(); self.speaker = None
         self.now = lambda: datetime.now().astimezone(); self._looked = (-1e9, []); self.fetch = {"part": None, "problem": ""}; self.fetch_ear = {"part": None, "problem": ""}; self.key_taken = False; self.mics = []; self.live = threading.Condition(); self._next = self._voice = None; self._turn = 0; self._gen = 0        # bumps whenever the address is set by hand
         self._seen = 0.0; self._last = {"version": None, "lights": {}, "player": {}}   # hold "connected" over a brief drop on a weak link
@@ -152,15 +153,17 @@ class Ghostlight:
         """The game companion: asks Bungie every quarter of a minute, less often when that fails."""
         while not self.stop:
             wait = pause
-            if self.c["follow_game"]:
+            if self.c["follow_game"] or self.c["guide"]:
                 try:
-                    for line in self.companion.look(datetime.now(timezone.utc)): self.tell(line)
+                    now = datetime.now(timezone.utc); lines = self.companion.look(now)
+                    if not self.c["follow_game"]: lines = []
+                    for line in lines + (self.guide.watch(now) if self.c["guide"] else []): self.tell(line)
                     self.problem = ""
                 except NoKey: self.problem = "Following your game needs a Bungie key."
                 except LookupError as e: self.problem = str(e) if " " in str(e) else "Bungie's answer made no sense."; wait = pause * 4
                 except (OSError, ValueError, TypeError, AttributeError) as e: self.problem = str(e) + "." if str(e).startswith("Bungie") else "Bungie does not answer."; wait = pause * 4
                 except Exception: self.problem = "Bungie does not answer."; wait = pause * 4      # a cut-off reply or the like must not kill this thread
-            elif self.companion.where or self.companion.show: self.companion.reset()
+            elif self.companion.where or self.companion.show: self.companion.reset(); self.guide.reset()
             time.sleep(wait)
     def lights_wanted(self, now):
         left = self.desk.left(now)
@@ -224,9 +227,14 @@ class Ghostlight:
         ai = self.thinker.answer if self.thinker.ready else None; order = HOME.search(q.lower()) or tongue.now_in() in tongue.HOME and re.search(tongue.HOME[tongue.now_in()], tongue.fold(asked))
         if order: ai = None                                         # an order for the house is no question: it never leaves
         m = LEGEND.search(q); legend = m and not OURS.match(m["x"])
+        if not order and self.destiny.api.key:                       # the way through the game: before the AI, which does not know how far this player is
+            try: a = self.guide.answer(q)
+            except LookupError as e: a = T(str(e) if " " in str(e) else "Bungie's answer made no sense to me.")
+            except (OSError, ValueError, TypeError) as e: a = T(str(e) + "." if str(e).startswith("Bungie") else "I can't reach Bungie right now.")
+            if a: return a
         if ai and not legend and ADVICE.search(tongue.fold(asked)): return ai(asked)
         if not legend and re.search(r"\btell me (?:something|more|a (?:story|joke)|about (?:yourself|your life))\b|\ba (?:joke|story)\b", q.lower()): return self.chatter.line()
-        if self.c["bungie_key"]:
+        if self.destiny.api.key:
             try: a = self.companion.answer(q)
             except LookupError as e: a = T(str(e) if " " in str(e) else "Bungie's answer made no sense to me.")
             except (OSError, ValueError, TypeError) as e: a = T(str(e) + "." if str(e).startswith("Bungie") else "I can't reach Bungie right now.")
@@ -262,6 +270,10 @@ class Ghostlight:
         while not self.stop:
             try: self._check_updates()
             except Exception: pass
+            try:                                                                 # the owner said yes in the installer, but GitHub did not answer then
+                onpc = __import__("onpc")
+                if self.exe and onpc.counted() == "later": updates.count(); onpc.counted("yes")
+            except Exception: pass
             time.sleep(pause)
     def phone_link(self):
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -277,7 +289,7 @@ class Ghostlight:
         last = self._last if on else {"version": None, "lights": {}, "player": {}}
         return {"connected": on, "version": (g.info.get("version") if live else last["version"]) if on else None,
                 "lights": (g.lights if live else last["lights"]) if on else {}, "own": self.own_lights(g.lights) if live else None, "player": (g.player if live else last["player"]) if on else {}, "said": self.said,
-                "speak_up": self.c["speak_up"], "bungie": bool(self.c["bungie_key"]), "style": self.voice.style, "styles": list(STYLES), "gender": self.voice.gender, "natural": {"can": natural.can(), "have": natural.have(), "person": self.voice.people[self.voice.gender], "people": natural.VOICES[self.voice.gender], "size": natural.SIZE, **self.fetch}, "ear": {"can": hearing.can(), "have": hearing.have(), "size": hearing.SIZE, **self.fetch_ear}, "talk": {"key": self.c["talk_key"], "taken": self.key_taken, "always": self.c["always_listen"], "mic": self.c["mic"], "mics": self.mics}, "chatter": self.c["chatter"], "lang": self.c["lang"], "speaks": self.voice.speaks(),
+                "speak_up": self.c["speak_up"], "bungie": bool(self.destiny.api.key), "style": self.voice.style, "styles": list(STYLES), "gender": self.voice.gender, "natural": {"can": natural.can(), "have": natural.have(), "person": self.voice.people[self.voice.gender], "people": natural.VOICES[self.voice.gender], "size": natural.SIZE, **self.fetch}, "ear": {"can": hearing.can(), "have": hearing.have(), "size": hearing.SIZE, **self.fetch_ear}, "talk": {"key": self.c["talk_key"], "taken": self.key_taken, "always": self.c["always_listen"], "mic": self.c["mic"], "mics": self.mics}, "chatter": self.c["chatter"], "lang": self.c["lang"], "speaks": self.voice.speaks(),
                 **{k: self.c[k] for k in SWITCHES}, "set": [k for k in SETUP if self.c[k]], "bungie_name": self.c["bungie_name"], "twitch": self.c["twitch"], "twitch_joined": bool(self.twitch and self.twitch.joined),
                 "focus": f and {"left": max(0, int((f["end"] - self.now()).total_seconds())), "rest": f["rest"]}, "reminders": sorted(self.c["reminders"], key=lambda r: r["at"]), "raid_nights": self.c["raid_nights"],
                 "game": {"where": c.name, "kind": c.show, "problem": self.problem, "behind": c.lag, "signed_in": self.account.signed_in}, "sound_problem": self.sound.problem,
@@ -397,6 +409,14 @@ class Ghostlight:
             g = self.ghost; self.ghost = None
             if g: g.close()                                                                   # reconnect to the new address at once
             return {}
+        if what in ("who", "guide"):                                 # for the page: is the name right, and the way ahead
+            with tongue.use(a.get("lang") if a.get("lang") in LANGS else self.c["lang"]):
+                try:
+                    if what == "guide": return {**self.guide.steps(), "changed": [T(x) for x in CHANGED]}
+                    g = self.destiny.api.guardians()[0]; return {"who": T(g[0]), "power": g[1]}
+                except NoKey: raise ValueError(T("For that I need a Bungie key. You can add one in my settings."))
+                except LookupError as e: raise ValueError(T(str(e) if " " in str(e) else "Bungie's answer made no sense to me."))
+                except (OSError, TypeError, ValueError) as e: raise ValueError(T(str(e) + "." if str(e).startswith("Bungie") else "I can't reach Bungie right now."))
         if what == "count":
             if not here or not self.exe: raise ValueError("That can only be done on the PC that runs Ghostlight.")
             import onpc
@@ -433,7 +453,7 @@ class Ghostlight:
                 return {"open": self.account.link()}
             new = {k: str(a[k]).strip()[:600] for k in SETUP if k in a}
             if new.get("ha_url") and not new["ha_url"].startswith(("http://", "https://")): raise ValueError("The Home Assistant address starts with http:// or https://")
-            self.c.update(new); self.c.save(); self.destiny.api.key, self.destiny.api.player = self.c["bungie_key"], self.c["bungie_name"]
+            self.c.update(new); self.c.save(); self.destiny.api.key, self.destiny.api.player = self.c["bungie_key"], self.c["bungie_name"]; self.guide.reset()
             if "twitch" in new: self.listen()
             return {}
         raise LookupError(what)

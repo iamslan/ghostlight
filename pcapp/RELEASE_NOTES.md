@@ -1,8 +1,9 @@
-### New in 0.22.3
-- Installation, step 2: a protected Windows file no longer stops it.
-- Installation, step 4: the PC's hotspot now always uses WPA2, the only kind the Ghost knows, and opens again if Windows closes it.
-- If your phone joins the wrong network, or Windows blocks the app, the installer now says so.
-- The report file tells much more about a failed installation. It still holds no passwords, names or addresses.
+### New in 0.23.0
+- Back in Destiny 2 after years away? Ask "What should I do next?" Your Ghost tells you the next step to your next Guardian Rank.
+- New switch: Guide me while I play.
+- Connecting Destiny 2 is shorter: your Bungie name and one free key. Only your vault, loadouts and friends need more.
+- Xûr's wares are read out much faster.
+- You can have your Ghost counted among those that came back to life. One click, only if you want.
 
 Your Ghost's own firmware is unchanged (0.19.1). If your Ghost already works, nothing changes for you.
 

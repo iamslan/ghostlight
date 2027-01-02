@@ -30,6 +30,7 @@ It prints a link for this PC and one for your phone.
 
 | Question | Needs |
 |---|---|
+| What should I do next? I'm lost. What changed? | a Bungie API key and your Bungie name |
 | When is the weekly reset? The daily one? Is Xûr here? | nothing |
 | What is Xûr selling? What's this week's Nightfall? Which raids have a challenge? Are Trials or the Iron Banner on? What season is it? | a Bungie API key |
 | Tell me the legend of Thorn. | a Bungie API key |
@@ -45,7 +46,15 @@ Ask in English, French, German or Spanish, whichever language Ghostlight is set 
 
 A legend that is heard or written a little wrong is usually still found. Bungie only shows what your privacy settings there allow.
 
-A key from Bungie is free. The page explains it step by step: *Destiny 2*, *Connect your Destiny 2 account*.
+A key from Bungie is free. You enter two things, your Bungie name and the key. Only *signing in* needs more. The page explains both step by step: *Destiny 2*,
+*Connect your Destiny 2 account*.
+
+## Back after years away
+
+Ask *What should I do next?* or simply say *I'm lost*. The steps are the game's own: your Ghost looks up which ones you still need for your next Guardian Rank
+and reads you the first. The page *Destiny 2* lists them all, and what changed while you were away.
+
+Turn on **Guide me while I play** and it tells you the next step when you are in orbit, and when you have finished one. Bungie can be a few minutes late.
 
 ## Ask with your voice
 
