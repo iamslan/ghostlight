@@ -11,6 +11,13 @@ def data_dir():
     base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
     d = os.path.join(base, NAME); os.makedirs(d, exist_ok=True); return d
 
+def counted(say=None):
+    """Whether this owner was asked to be counted: "yes", "no" or "" (not yet). The installer writes the same file."""
+    f = os.path.join(data_dir(), "counted.txt")
+    if say: open(f, "w").write(say)
+    try: return open(f).read().strip()
+    except OSError: return ""
+
 def _programs():
     base = os.environ.get("APPDATA") or os.path.expanduser("~")
     return os.path.join(base, "Microsoft", "Windows", "Start Menu", "Programs")

@@ -87,6 +87,20 @@ except ValueError: ok("rejects nonsense", True)
 try: app5.do("ghost", {"address": "1.2.3.4"}, here=False); ok("refuses a foreign device", False)
 except ValueError: ok("refuses a foreign device", True)
 
+# --- being counted: only once, only after a click, and "no" is remembered too
+import onpc, updates
+os.environ["LOCALAPPDATA"] = tempfile.mkdtemp(); hits = []; updates.count = lambda: hits.append(1)
+c6, app6 = world(set()); app6.exe = "x.exe"
+ok("not asked yet", onpc.counted() == "" and not hits)
+app6.do("count", {"yes": False}); ok("no means no, for good", onpc.counted() == "no" and not hits)
+app6.do("count", {"yes": True}); ok("a click counts once", onpc.counted() == "yes" and len(hits) == 1)
+try: app6.do("count", {"yes": True}, here=False); ok("a phone cannot count", False)
+except ValueError: ok("a phone cannot count", len(hits) == 1)
+def down(): raise OSError()
+os.remove(os.path.join(onpc.data_dir(), "counted.txt")); updates.count = down
+try: app6.do("count", {"yes": True}); ok("offline is not counted", False)
+except ValueError: ok("offline is not counted, and may be tried again", onpc.counted() == "")
+
 # --- installing copies the app and a re-install never corrupts it (no registry, no network: all stubbed)
 import onpc
 onpc.set_autostart = lambda *a, **k: None; onpc.shortcut = lambda *a, **k: ""; onpc._stop_running = lambda *a, **k: None

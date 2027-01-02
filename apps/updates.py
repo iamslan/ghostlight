@@ -12,6 +12,7 @@ import hashlib, json, os, re, urllib.request
 
 REPO = os.environ.get("GHOST_REPO", "iamslan/ghostlight")
 API = "https://api.github.com/repos/%s/releases/latest" % REPO
+COUNTER = "https://github.com/%s/releases/download/counter/counted.txt" % REPO      # one fetch = one Ghost: GitHub counts how often this tiny file was downloaded
 AGENT = "Ghostlight"                                           # never the user's name: see the privacy rule
 
 def _open(url, timeout):
@@ -75,6 +76,10 @@ def latest(get_json=_get_json, timeout=6):
     return {"version": version, "notes": brief(rel.get("body"), version), "page": rel.get("html_url") or "",
             "zip": zip_a and {"name": zip_a.get("name"), "url": zip_a.get("browser_download_url"), "size": zip_a.get("size")},
             "sha": sha, "fw": fw}
+
+def count(get_bytes=_get_bytes):
+    """Adds this Ghost to the public number of Ghosts that are back. Only after the owner's click; nothing about them is sent."""
+    get_bytes(COUNTER, 15)
 
 def download(url, dest, sha=None, get_bytes=_get_bytes, timeout=180):
     """Fetch the zip to dest and, when a SHA-256 is known, refuse a file that does not match. Returns dest."""

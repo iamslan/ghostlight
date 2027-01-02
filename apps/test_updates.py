@@ -57,6 +57,9 @@ t("notes: 0.20.1 is not 0.20.10", updates.brief(LONG.replace("0.20.1", "0.20.10"
 t("notes: never long", len(updates.brief("# 1.0\n" + "- word %s\n" % ("word " * 200) * 40, "1.0")) < 1300)
 t("notes: none", updates.brief(None, "1.0") == "" == updates.brief("", "1.0"))
 
+asked = []; updates.count(lambda u, t: asked.append(u))
+t("counting fetches the counter file once, and nothing else", asked == ["https://github.com/iamslan/ghostlight/releases/download/counter/counted.txt"])
+
 # a draft, or trouble, means no update
 t("a draft release is ignored", updates.latest(get_json=lambda u, timeout=6: dict(REL, draft=True)) is None)
 def boom(url, timeout=6): raise OSError("offline")

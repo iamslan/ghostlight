@@ -96,7 +96,8 @@ It always plays at half volume, whatever the volume is set to. Mute the Ghost, w
 ### Does it send anything to the internet?
 The Ghost does not call any company's server. The program on your PC asks Bungie for Destiny 2, and Twitch if you enter a channel. If you
 choose the natural voices or the microphone, what they need is downloaded once from Hugging Face. If you enter a key for [an AI](destiny.md#answers-from-an-ai),
-questions the Ghost cannot answer itself go to Anthropic. Your voice never does. What your [AI assistant](assistants.md) sends stays on your PC.
+questions the Ghost cannot answer itself go to Anthropic. *Count my Ghost* fetches one tiny file from GitHub, which counts how often that
+happens. It is only sent when you click it, and says nothing about you. Your voice never does. What your [AI assistant](assistants.md) sends stays on your PC.
 
 ### Which AI assistants work with it?
 Claude Code, Codex, Cursor, GitHub Copilot CLI and Google Antigravity, on the same PC as Ghostlight. One click connects each. [What each one can tell](assistants.md#connect-them)

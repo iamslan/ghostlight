@@ -281,7 +281,7 @@ class Ghostlight:
                 **{k: self.c[k] for k in SWITCHES}, "set": [k for k in SETUP if self.c[k]], "bungie_name": self.c["bungie_name"], "twitch": self.c["twitch"], "twitch_joined": bool(self.twitch and self.twitch.joined),
                 "focus": f and {"left": max(0, int((f["end"] - self.now()).total_seconds())), "rest": f["rest"]}, "reminders": sorted(self.c["reminders"], key=lambda r: r["at"]), "raid_nights": self.c["raid_nights"],
                 "game": {"where": c.name, "kind": c.show, "problem": self.problem, "behind": c.lag, "signed_in": self.account.signed_in}, "sound_problem": self.sound.problem,
-                "claude": self.watched(), "app_version": journal.VERSION, "update": self.updates if self.exe else None,
+                "claude": self.watched(), "app_version": journal.VERSION, "update": self.updates if self.exe else None, "count": bool(here and self.exe and on and not __import__("onpc").counted()),
                 "on_pc": self.exe and {"autostart": __import__("onpc").autostart_on(self.exe), "ghost": self.c["ghost"], **({"link": self.phone_link(), "pid": os.getpid()} if here else {})}}
     def watched(self):
         """The assistants on this PC, and what the one that matters most is doing."""
@@ -397,6 +397,13 @@ class Ghostlight:
             g = self.ghost; self.ghost = None
             if g: g.close()                                                                   # reconnect to the new address at once
             return {}
+        if what == "count":
+            if not here or not self.exe: raise ValueError("That can only be done on the PC that runs Ghostlight.")
+            import onpc
+            if a.get("yes"):
+                try: updates.count()
+                except (OSError, ValueError): raise ValueError("GitHub did not answer. Try again later.")
+            onpc.counted("yes" if a.get("yes") else "no"); return {}
         if what == "update":
             if not here or not self.exe: raise ValueError("Updates can only be installed on the PC that runs Ghostlight.")
             which = a.get("what")

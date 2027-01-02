@@ -1213,6 +1213,34 @@ es Actualiza tu Espectro a la última versión. El programa de PC lo hace por ti
 fr Tout lire sur GitHub
 de Alles auf GitHub lesen
 es Leer todo en GitHub
+= Your Ghost is back. Shall we count it?
+fr Votre Spectre est de retour. On le compte ?
+de Dein Geist ist zurück. Dürfen wir ihn zählen?
+es Tu Espectro ha vuelto. ¿Lo contamos?
+= We would like to know how many Ghosts work again. This adds one to a public number on GitHub. Nothing about you or your Ghost is sent.
+fr Nous aimerions savoir combien de Spectres remarchent. Cela ajoute un à un nombre public sur GitHub. Rien sur vous ni sur votre Spectre n'est envoyé.
+de Wir wüssten gern, wie viele Geister wieder laufen. Das erhöht eine öffentliche Zahl auf GitHub um eins. Nichts über dich oder deinen Geist wird gesendet.
+es Nos gustaría saber cuántos Espectros vuelven a funcionar. Esto suma uno a un número público en GitHub. No se envía nada sobre ti ni sobre tu Espectro.
+= May we count your Ghost? *Count my Ghost* adds one to a public number on GitHub. Nothing about you or your Ghost is sent.
+fr Pouvons-nous compter votre Spectre ? *Compter mon Spectre* ajoute un à un nombre public sur GitHub. Rien sur vous ni sur votre Spectre n'est envoyé.
+de Dürfen wir deinen Geist zählen? *Meinen Geist zählen* erhöht eine öffentliche Zahl auf GitHub um eins. Nichts über dich oder deinen Geist wird gesendet.
+es ¿Podemos contar tu Espectro? *Contar mi Espectro* suma uno a un número público en GitHub. No se envía nada sobre ti ni sobre tu Espectro.
+= Count my Ghost
+fr Compter mon Spectre
+de Meinen Geist zählen
+es Contar mi Espectro
+= No, thanks
+fr Non merci
+de Nein danke
+es No, gracias
+= Thank you. Your Ghost is counted.
+fr Merci. Votre Spectre est compté.
+de Danke. Dein Geist ist gezählt.
+es Gracias. Tu Espectro está contado.
+= GitHub did not answer. Try again later.
+fr GitHub n'a pas répondu. Réessayez plus tard.
+de GitHub hat nicht geantwortet. Versuche es später noch einmal.
+es GitHub no respondió. Inténtalo más tarde.
 = Update Ghostlight
 fr Mettre Ghostlight à jour
 de Ghostlight aktualisieren

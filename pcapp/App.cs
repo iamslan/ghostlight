@@ -259,11 +259,18 @@ public class App : Window {
     }
     async Task Welcome(Found f) {
         Lights(1, 1, 0);
-        bool can = shots != null || Companion() != null; const string open = "Open Ghostlight on this PC", save = "Save a copy of the key";
+        bool can = shots != null || Companion() != null; const string open = "Open Ghostlight on this PC", save = "Save a copy of the key", count = "-Count my Ghost"; var tally = P("May we count your Ghost? *Count my Ghost* adds one to a public number on GitHub. Nothing about you or your Ghost is sent.", Soft); bool counted = false;
         while (true) {
-            var c = await Show(null, "Your Ghost is back", new Page[] { P(Lang.F("It works, and runs Ghostlight {0}.", f.Version)), P("*Save a copy of its key*, for example on a USB stick. Only with this key can you change your Ghost later, on this PC or another one."), P("Do you use *Home Assistant*? It finds the Ghost by itself.", Soft) }, can ? new[] { open, save, "Finish" } : new[] { "Finish", save });
-            if (c == save) SaveKey(); else { if (c == open && shots == null) await RunOnPc(); return; }
+            var c = await Show(null, "Your Ghost is back", new Page[] { P(Lang.F("It works, and runs Ghostlight {0}.", f.Version)), P("*Save a copy of its key*, for example on a USB stick. Only with this key can you change your Ghost later, on this PC or another one."), P("Do you use *Home Assistant*? It finds the Ghost by itself.", Soft), tally }, (can ? new[] { open, save, "-Finish" } : new[] { "Finish", save }).Concat(counted ? new string[0] : new[] { count }).ToArray());
+            if (c == save) SaveKey(); else if (c == "Count my Ghost") { counted = await Task.Run((Func<bool>)Count); Put(tally, counted ? "Thank you. Your Ghost is counted." : "GitHub did not answer. Try again later."); var old = VisualTreeHelper.GetParent(tally) as Panel; if (old != null) old.Children.Remove(tally); } else { if (c == open && shots == null) await RunOnPc(); return; }
         }
+    }
+    /// One download of a tiny file: GitHub counts those, and that is the number of Ghosts that are back.
+    static bool Count() {
+        try {
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; using (var w = new WebClient()) { w.Headers["User-Agent"] = "Ghostlight"; w.DownloadData("https://github.com/iamslan/ghostlight/releases/download/counter/counted.txt"); }
+            Directory.CreateDirectory(Log.Folder); File.WriteAllText(Path.Combine(Log.Folder, "counted.txt"), "yes"); return true;
+        } catch (Exception e) { Log.Write("Count", e); return false; }
     }
     static Page Secret(string s) { var t = new TextBox { Text = s, IsReadOnly = true, FontFamily = Mono, FontSize = 28, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Foreground = Ink, Padding = new Thickness(0), Margin = new Thickness(0) }; System.Windows.Automation.AutomationProperties.SetName(t, Lang.T("Password")); return new Border { Background = Pale, Padding = new Thickness(16, 8, 16, 10), Margin = new Thickness(30, 0, 0, 14), HorizontalAlignment = HorizontalAlignment.Left, Child = t }; }
     async Task<string[]> AskWifi(string step, string title) {
